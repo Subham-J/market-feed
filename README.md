@@ -1,30 +1,78 @@
-# Market feed
+# Market Flash
 
-A web page that shows CNBC-TV18 market headlines as a live, timestamped feed.
+A live, flash-style news feed for Indian markets. Headlines from 20 RSS feeds
+across 8 sources, newest first, with exact times in IST.
+
+**Live site:** https://vedansh-hub.github.io/market-feed/
+
+## Features
+
+- Headlines from CNBC-TV18, Economic Times, Livemint, Business Standard,
+  Hindu BusinessLine, NDTV Profit, RBI and SEBI
+- New headlines within about a minute of a source publishing them
+  (the page checks every 30 seconds; a green **Live** badge shows it's working)
+- Live IST clock; times shown in Indian time on any device
+- Important news in red (RBI, SEBI, Sensex, Nifty, rates, inflation, FII
+  flows, big moves…), with an **Important only** switch
+- Filters by section, topic (Nifty, Bank Nifty, RBI, rupee, gold, crude,
+  IPOs, results…) and source, plus search
+- Bell: a sound and desktop alert for new important news while the page is open
+- Share and copy buttons on every headline
+- Light and dark mode
 
 ## How it works
 
-1. `feeds.json` lists the RSS feeds to follow.
-2. Every 10 minutes, a GitHub Actions job (`.github/workflows/update-feed.yml`)
-   runs `scripts/fetch-feeds.mjs`, which reads the feeds and saves the
-   headlines to `docs/feed.json`.
-3. GitHub Pages serves the `docs/` folder. The page (`docs/index.html`) reads
-   `feed.json` and checks for new headlines every 2 minutes.
+```
+                   every 30 s                     
+  Web page  ───────────────────▶  Cloudflare Worker  ──▶  20 RSS feeds
+ (docs/)    ◀── newest headlines ─  (worker/worker.js)
+     │
+     │ on load, then every 10 min
+     ▼
+ docs/feed.json  ◀── GitHub Actions, every ~10 min: scripts/fetch-feeds.mjs
+ (history, last 800 headlines)
+```
 
-## Setup
+- **`worker/worker.js`**: the feed list and the RSS reader. Runs on
+  Cloudflare as the live source. It skips feeds that haven't changed, to stay
+  within Cloudflare's free limits.
+- **`scripts/fetch-feeds.mjs`**: uses the same feed list and reader to keep
+  a history of the last 800 headlines in `docs/feed.json`. If the Worker is
+  unreachable, the page falls back to this and shows **Delayed**.
+- **`docs/index.html`**: the whole web page, served by GitHub Pages.
 
-1. Put the feed link(s) in `feeds.json`.
-2. Push this folder to a **public** GitHub repository.
-3. In the repository: **Settings → Pages → Deploy from a branch →** `main`, folder `/docs`.
-4. **Actions → Update feed → Run workflow** to fetch the first headlines now.
+## Adding or removing a feed
+
+1. Edit the `FEEDS` list at the top of `worker/worker.js`.
+2. Push. GitHub's **Check worker** run tests every feed.
+3. Paste the new `worker/worker.js` into the Cloudflare dashboard
+   (Workers & Pages → market-flash → Edit code → Deploy).
+
+To try candidate feeds first, list them in a JSON file under `test/` and run
+**Actions → Probe feeds → Run workflow** with that file.
+
+## Checks
+
+GitHub runs these automatically:
+
+| Workflow | When | What |
+|---|---|---|
+| Update feed | every ~10 min | Saves new headlines to the history |
+| Check worker | every code change | Reader tests, every real feed, the deployed Worker |
+| Probe feeds | by hand | Tests a list of candidate feeds |
+
+A failed check emails the repository owner.
 
 ## Run it on your own computer
 
 ```bash
-npm install
-node scripts/fetch-feeds.mjs
-npx serve docs
+node test/test-parser.mjs        # reader tests
+node scripts/fetch-feeds.mjs     # update docs/feed.json
+npx serve docs                   # open the page at http://localhost:3000
 ```
 
-Headlines and summaries belong to CNBC-TV18; the page links each one to the
-original article.
+## Content
+
+Headlines and summaries belong to their publishers. Each item links to the
+original article. Feeds are used for personal reading; check each publisher's
+RSS terms before any public or commercial use.
