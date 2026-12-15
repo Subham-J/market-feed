@@ -9,8 +9,13 @@ across 8 sources, newest first, with exact times in IST.
 
 - Headlines from CNBC-TV18, Economic Times, Livemint, Business Standard,
   Hindu BusinessLine, NDTV Profit, RBI and SEBI
-- New headlines within about a minute of a source publishing them
-  (the page checks every 30 seconds; a green **Live** badge shows it's working)
+- Built for speed: each site's breaking feed is read every 5 seconds and the
+  page checks every 3 seconds, so a headline reaches you a few seconds after
+  it appears in a site's RSS feed (a green **Live** badge shows it's working)
+- **⚡ Speed labels**: each live headline shows how long after its publish
+  time it reached you, with a per-source speed summary at the bottom
+- Light on data: a check with nothing new is 32 bytes (about 20–25 MB a day
+  for a tab open all day)
 - Live IST clock; times shown in Indian time on any device
 - Important news in red (RBI, SEBI, Sensex, Nifty, rates, inflation, FII
   flows, big moves…), with an **Important only** switch
@@ -23,9 +28,9 @@ across 8 sources, newest first, with exact times in IST.
 ## How it works
 
 ```
-                   every 30 s                     
+                   every 3 s                        fast feeds every 5 s
   Web page  ───────────────────▶  Cloudflare Worker  ──▶  20 RSS feeds
- (docs/)    ◀── newest headlines ─  (worker/worker.js)
+ (docs/)    ◀── only what's new ──  (worker/worker.js)     others every 20 s
      │
      │ on load, then every 10 min
      ▼
@@ -34,8 +39,12 @@ across 8 sources, newest first, with exact times in IST.
 ```
 
 - **`worker/worker.js`**: the feed list and the RSS reader. Runs on
-  Cloudflare as the live source. It skips feeds that haven't changed, to stay
-  within Cloudflare's free limits.
+  Cloudflare as the live source. Feeds marked `fast: true` (each site's
+  breaking feed) are read every 5 seconds, the others every 20. It skips
+  re-reading feeds that haven't changed, to stay within Cloudflare's free
+  limits. Each answer carries a short version code: the page sends it back
+  (`?v=`) and gets `{"same":true}` if nothing changed, or asks only for
+  headlines after a time (`?since=`).
 - **`scripts/fetch-feeds.mjs`**: runs every ~30 minutes and uses the same feed list and reader to keep
   a history of the last 800 headlines in `docs/feed.json`. If the Worker is
   unreachable, the page falls back to this and shows **Delayed**.
@@ -58,14 +67,16 @@ GitHub runs these automatically:
 | Workflow | When | What |
 |---|---|---|
 | Update feed | every ~30 min | Saves new headlines to the history |
-| Check worker | every code change | Reader tests, every real feed, the deployed Worker |
+| Check worker | every code change | Page script, reader tests, every real feed, the deployed Worker |
 | Probe feeds | by hand | Tests a list of candidate feeds |
 
-A failed check emails the repository owner.
+A failed check emails the repository owner. A feed that fails only from
+GitHub's servers (while the live Worker reads it fine) is shown as a warning.
 
 ## Run it on your own computer
 
 ```bash
+node test/check-page.mjs         # page script syntax
 node test/test-parser.mjs        # reader tests
 node scripts/fetch-feeds.mjs     # update docs/feed.json
 npx serve docs                   # open the page at http://localhost:3000
