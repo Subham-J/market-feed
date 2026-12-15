@@ -38,6 +38,8 @@ across 8 sources, newest first, with exact times in IST.
 - **Aa**: Large, Normal, Compact or Headlines only (up to ~10 headlines per
   laptop screen)
 - Light / dark mode switch (follows the device until you choose)
+- **Installable as an app** (no app store): an icon on the home screen, full
+  screen, opens offline with the last saved headlines
 - Designed for phones and desktop alike; bottom sheets on phones
 - Share and copy buttons on every headline; lightning-bolt site icon
 

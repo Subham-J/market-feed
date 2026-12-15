@@ -74,8 +74,15 @@ README.md describes the features; this file holds what the code doesn't say.
   first across all sources.
 - Headlines without a readable date are **skipped**, never stamped "now"
   (Livemint once served an undated feed; old stories showed as new).
+- **Installable app (PWA)**: docs/manifest.json, icons (icon-*.png incl.
+  maskable), docs/sw.js. The service worker is **network-first** (saved copy
+  only when offline) and never touches the Worker's requests — keep it that
+  way, or users get stale news. The install banner shows only when Chrome
+  offers install (beforeinstallprompt) or on iPhone (Share → Add to Home
+  Screen); "Not now" hides it for good (installDismissed), the Aa panel
+  still offers it.
 - Settings kept in the browser (`localStorage`): theme, view, impOnly,
-  alerts, lastSeen, speed. Theme and view are applied in `<head>` (no flash).
+  alerts, lastSeen, speed, installDismissed. Theme and view are applied in `<head>` (no flash).
 
 ## Testing (do this before every push)
 

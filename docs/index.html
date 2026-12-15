@@ -7,7 +7,12 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#c0392f">
+<meta name="theme-color" id="themeColor" content="#171a1e">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Market Flash">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
   const v = localStorage.getItem("view"); if (["large", "compact", "headlines"].includes(v)) document.documentElement.dataset.view = v; } catch {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -113,6 +118,15 @@ button{font:inherit;color:inherit}
 /* Feed */
 #away{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 20px 0;padding:10px 14px;border-radius:10px;background:light-dark(#eef3fb,#18202b);font-size:14px}
 #away[hidden]{display:none}
+#install{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 20px 0;padding:10px 14px;border-radius:10px;background:light-dark(#fbefee,#2a1a1b);font-size:14px}
+#install[hidden]{display:none}
+#install svg{width:16px;height:16px;vertical-align:-3px}
+#install button{min-height:32px;padding:4px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);cursor:pointer;font-size:13px}
+#install button[data-i=install]{background:var(--on);color:#fff;border-color:var(--on);font-weight:600}
+#install button[data-i=close]{margin-left:auto}
+.vinstall{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:13px;color:var(--grey)}
+.vinstall button{margin-left:6px;padding:4px 12px;border:0;border-radius:14px;background:var(--on);color:#fff;font-weight:600;cursor:pointer}
+@media(max-width:720px){#install{margin:10px 12px 0}}
 #away .hotn{color:var(--red);font-weight:600}
 #away button{min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);cursor:pointer;font-size:13px}
 #away button:last-child{margin-left:auto}
@@ -303,6 +317,7 @@ button{font:inherit;color:inherit}
     </div>
   </nav>
 
+  <div id="install" hidden></div>
   <div id="away" hidden></div>
   <button id="more" hidden></button>
   <main id="feed"></main>
@@ -645,7 +660,7 @@ button{font:inherit;color:inherit}
   function renderViewPanel() {
     $("#viewPanel").innerHTML = `<div class="tp-grip"></div><div class="tp-head"><span class="tp-title">Text size</span><button data-tp="done">Done</button></div>` +
       `<div class="tp-body"><div class="vopts">${VIEWS.map(([v, name, desc]) =>
-        `<button class="vopt" data-v="${v}" aria-pressed="${currentView() === v}"><b>${name}</b><small>${desc}</small></button>`).join("")}</div></div>`;
+        `<button class="vopt" data-v="${v}" aria-pressed="${currentView() === v}"><b>${name}</b><small>${desc}</small></button>`).join("")}</div>${installLine()}</div>`;
   }
   function setView(v) {
     if (v === "normal") delete document.documentElement.dataset.view;
@@ -947,6 +962,7 @@ button{font:inherit;color:inherit}
     e.stopPropagation();
     const o = e.target.closest(".vopt");
     if (o) return setView(o.dataset.v);
+    if (e.target.closest("[data-i=install]")) return installApp();
     if (e.target.closest('[data-tp="done"]')) openPicker("view", false);
   });
   document.addEventListener("click", e => { if (anyPickerOpen() && !e.target.closest(".tpk")) openPicker(null, false); });
@@ -1053,7 +1069,10 @@ button{font:inherit;color:inherit}
   // ---------- Light / dark mode: follows the device until you choose ----------
   const darkQuery = matchMedia("(prefers-color-scheme: dark)");
   const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : darkQuery.matches; };
-  const paintTheme = () => document.documentElement.classList.toggle("is-dark", isDark());
+  const paintTheme = () => {
+    document.documentElement.classList.toggle("is-dark", isDark());
+    $("#themeColor").content = isDark() ? "#171a1e" : "#fdfcfa"; // phone status bar matches the page
+  };
   paintTheme();
   darkQuery.addEventListener("change", paintTheme);
   $("#themeBtn").addEventListener("click", () => {
@@ -1064,6 +1083,49 @@ button{font:inherit;color:inherit}
   });
   tick();
   setInterval(tick, 1000);
+
+  // ---------- Install as an app (PWA) ----------
+  // Android / desktop Chrome & Edge offer a one-tap install; iPhone needs
+  // Share → Add to Home Screen. Nothing is shown inside the installed app.
+  const SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>';
+  const inApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let installPrompt = null;
+  const iosSteps = `tap ${SHARE_ICON} <b>Share</b>, then <b>Add to Home Screen</b>`;
+  function installLine() {
+    if (inApp) return "";
+    if (installPrompt) return `<div class="vinstall">Use Market Flash like an app<button data-i="install">Install</button></div>`;
+    if (isIOS) return `<div class="vinstall">Get the app: ${iosSteps}</div>`;
+    return "";
+  }
+  function showInstallBanner() {
+    if (inApp || store("installDismissed") === "1") return;
+    const el = $("#install");
+    el.innerHTML = installPrompt
+      ? `<span>📲 <b>Install Market Flash</b> as an app: an icon on your home screen, full screen</span><button data-i="install">Install</button><button data-i="close">Not now</button>`
+      : `<span>📲 <b>Get the app:</b> ${iosSteps}</span><button data-i="close">Not now</button>`;
+    el.hidden = false;
+  }
+  async function installApp() {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice.catch(() => {});
+    installPrompt = null;
+    $("#install").hidden = true;
+    if (!$("#viewPanel").hidden) renderViewPanel();
+  }
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; showInstallBanner(); });
+  addEventListener("appinstalled", () => { installPrompt = null; $("#install").hidden = true; });
+  if (isIOS && !inApp) showInstallBanner();
+  $("#install").addEventListener("click", e => {
+    const b = e.target.closest("[data-i]");
+    if (!b) return;
+    if (b.dataset.i === "install") installApp();
+    else { store("installDismissed", "1"); $("#install").hidden = true; }
+  });
+
+  // The service worker lets the installed app open offline (with the last saved headlines).
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
   start();
 }
