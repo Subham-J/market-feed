@@ -68,6 +68,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 .item.hot h3{color:var(--red);font-weight:700}
 .item p{margin:6px 0 0;color:var(--grey);line-height:1.65;overflow-wrap:anywhere}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px}
+.lag{display:block;font-size:12px;font-weight:600;color:#1f8a4c;margin-top:2px}
 .tag{padding:2px 8px;border-radius:4px;background:var(--chip);font-weight:600;letter-spacing:.02em}
 .secs{color:var(--grey);margin-right:4px}
 .site{color:var(--ink);font-weight:600}
@@ -93,6 +94,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   .sep{display:none}
   .item{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:14px 12px}
   .t{grid-column:1/-1;font-size:13px}
+  .lag{display:inline;margin:0 0 0 8px}
   .day{padding:10px 12px}
   .acts{opacity:1;flex-direction:column}
 }
@@ -129,6 +131,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 
   <button id="more" hidden></button>
   <main id="feed"></main>
+  <p class="foot" id="speed" hidden></p>
   <p class="foot">Headlines and summaries from the RSS feeds of CNBC-TV18, Economic Times, Livemint, Business Standard, Hindu BusinessLine, NDTV Profit, RBI and SEBI. Each item links to the original article. Times in IST. “Important” and topic tags are matched by keywords, not editorial judgement.</p>
 </div>
 <div id="toast" role="status"></div>
@@ -138,7 +141,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   // ---------- Settings you can edit ----------
   const FEED_URL = "feed.json";        // history, saved by GitHub every ~30 minutes
   const LIVE_URL = "https://market-flash.vedanshinfomarket.workers.dev/"; // the Cloudflare Worker (worker/worker.js)
-  const LIVE_EVERY = 10 * 1000;          // ask the Worker every 10 seconds (a "same" answer is 32 bytes)
+  const LIVE_EVERY = 3 * 1000;           // ask the Worker every 3 seconds (a "same" answer is 32 bytes)
   const HISTORY_EVERY = 30 * 60 * 1000;  // re-read the history every 30 minutes (when GitHub updates it)
   const OVERLAP = 2 * 60 * 60 * 1000;    // ask for 2 hours before our newest headline: sites sometimes add stories late
 
@@ -221,7 +224,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
       return head + `<article class="item${it.hot ? " hot" : ""}${it.fresh ? " fresh" : ""}" data-id="${esc(it.id)}">
         ${it.dateOnly
           ? `<time class="t" datetime="${it.date.toISOString()}" title="This source gives the date but not the time">—</time>`
-          : `<time class="t" datetime="${it.date.toISOString()}">${fTime.format(it.date)}</time>`}
+          : `<time class="t" datetime="${it.date.toISOString()}">${fTime.format(it.date)}${it.lag != null ? `<span class="lag" title="Reached you ${fmtLag(it.lag)} after its publish time">⚡ ${fmtLag(it.lag)}</span>` : ""}</time>`}
         <div>
           <h3><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
           ${it.summary ? `<p>${esc(it.summary)}</p>` : ""}
@@ -332,7 +335,29 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     t.hidden = !LIVE_URL;
     t.classList.toggle("down", !ok);
     t.textContent = ok ? "Live" : "Delayed";
-    t.title = ok ? "Checking for news every 10 seconds" : "Live updates unavailable: showing headlines saved every ~30 minutes";
+    t.title = ok ? "Checking for news every 3 seconds" : "Live updates unavailable: showing headlines saved every ~30 minutes";
+  }
+
+  // ---------- Speed: how long after its publish time each live headline reached us ----------
+  const fmtLag = ms => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? s + "s" : s < 3600 ? Math.round(s / 60) + "m" : Math.round(s / 3600) + "h"; };
+  let speed = [];
+  try { speed = JSON.parse(store("speed") || "[]"); } catch {}
+  function recordSpeed(list) {
+    for (const it of list) if (it.lag != null && it.lag >= 0 && it.lag < 6 * 3600e3) speed.push([it.site, it.lag, Date.now()]);
+    speed = speed.slice(-1000);
+    store("speed", JSON.stringify(speed));
+    renderSpeed();
+  }
+  function renderSpeed() {
+    const el = $("#speed");
+    if (!speed.length) { el.hidden = true; return; }
+    const median = a => { const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; };
+    const bySite = {};
+    for (const [site, lag] of speed) (bySite[site] ||= []).push(lag);
+    const parts = Object.entries(bySite).sort((a, b) => median(a[1]) - median(b[1]))
+      .map(([site, l]) => `${site} ${fmtLag(median(l))} (${l.length})`);
+    el.hidden = false;
+    el.textContent = `⚡ Speed: live headlines reached you a median ${fmtLag(median(speed.map(x => x[1])))} after their publish time. By source: ${parts.join(" · ")}`;
   }
 
   // Newest headline we have (ignoring date-only ones and any dated in the future).
@@ -359,7 +384,13 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
       liveVersion = data.v || "";
       oldWorker = !data.v;
       if (oldWorker) lastFull = Date.now();
-      if (!data.same) arrived(ingest(data));
+      if (!data.same) {
+        const incoming = ingest(data);
+        const now = Date.now();
+        for (const it of incoming) if (!it.dateOnly) it.lag = now - it.date.getTime();
+        recordSpeed(incoming);
+        arrived(incoming);
+      }
       setLive(true);
     } catch {
       if (liveOk !== false) checkHistory(); // just lost the Worker: fall back to the history now
@@ -401,6 +432,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     items = [...byId.values()];
     if (items.length) { renderFilters(); renderFeed(); }
     else $("#feed").innerHTML = `<p class="none">Can't load headlines right now. Retrying…</p>`;
+    renderSpeed();
     scheduleLive();
     setInterval(checkHistory, HISTORY_EVERY);
   }

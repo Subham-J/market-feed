@@ -1,9 +1,9 @@
 // Market Flash: live headlines from Indian market news RSS feeds.
 //
-// A Cloudflare Worker. The web page asks it for news every 10 seconds; it
+// A Cloudflare Worker. The web page asks it for news every 3 seconds; it
 // reads the feeds, turns them into the same JSON as docs/feed.json, and
-// answers. It reuses its answer for 5 seconds, and re-reads each feed only
-// as often as that site's own cache allows (between 5 and 60 seconds).
+// answers. It reuses its answer for 2 seconds, reads the "fast" feeds every
+// 5 seconds and the others every 20 seconds.
 //
 // This file is also used by the GitHub fetcher (scripts/fetch-feeds.mjs),
 // so the feed list below is the ONLY place to add or remove feeds.
@@ -13,41 +13,41 @@
 // Sections shown as filter buttons, in this order.
 export const SECTIONS = ["Latest", "Markets", "Economy", "Business", "Tech", "India", "Regulators"];
 
+// "fast: true" marks the feeds where new stories appear first (each site's
+// latest/markets feed, RBI press releases): they are read every 5 seconds.
+// The others mostly add section labels to the same stories: every 20 seconds.
 export const FEEDS = [
-  { site: "CNBC-TV18", section: "Latest",   url: "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/latest.xml" },
-  { site: "CNBC-TV18", section: "Markets",  url: "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/market.xml" },
+  { site: "CNBC-TV18", section: "Latest",   url: "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/latest.xml", fast: true },
+  { site: "CNBC-TV18", section: "Markets",  url: "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/market.xml", fast: true },
   { site: "CNBC-TV18", section: "Economy",  url: "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/economy.xml" },
   { site: "CNBC-TV18", section: "Business", url: "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/business.xml" },
   { site: "CNBC-TV18", section: "Tech",     url: "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/technology.xml" },
   { site: "CNBC-TV18", section: "India",    url: "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/india.xml" },
 
-  { site: "Economic Times", section: "Markets", url: "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms" },
-  { site: "Economic Times", section: "Markets", url: "https://economictimes.indiatimes.com/markets/stocks/news/rssfeeds/2146842.cms" },
+  { site: "Economic Times", section: "Markets", url: "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms", fast: true },
+  { site: "Economic Times", section: "Markets", url: "https://economictimes.indiatimes.com/markets/stocks/news/rssfeeds/2146842.cms", fast: true },
   { site: "Economic Times", section: "Economy", url: "https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms" },
 
-  { site: "Livemint", section: "Markets",  url: "https://www.livemint.com/rss/markets" },
+  { site: "Livemint", section: "Markets",  url: "https://www.livemint.com/rss/markets", fast: true },
   { site: "Livemint", section: "Economy",  url: "https://www.livemint.com/rss/economy" },
   { site: "Livemint", section: "Business", url: "https://www.livemint.com/rss/companies" },
 
-  { site: "Business Standard", section: "Markets", url: "https://www.business-standard.com/rss/markets-106.rss" },
+  { site: "Business Standard", section: "Markets", url: "https://www.business-standard.com/rss/markets-106.rss", fast: true },
   { site: "Business Standard", section: "Economy", url: "https://www.business-standard.com/rss/economy-102.rss" },
 
-  { site: "Hindu BusinessLine", section: "Markets", url: "https://www.thehindubusinessline.com/markets/feeder/default.rss" },
+  { site: "Hindu BusinessLine", section: "Markets", url: "https://www.thehindubusinessline.com/markets/feeder/default.rss", fast: true },
   { site: "Hindu BusinessLine", section: "Economy", url: "https://www.thehindubusinessline.com/economy/feeder/default.rss" },
 
-  { site: "NDTV Profit", section: "Latest", url: "https://feeds.feedburner.com/ndtvprofit-latest" },
+  { site: "NDTV Profit", section: "Latest", url: "https://feeds.feedburner.com/ndtvprofit-latest", fast: true },
 
-  { site: "RBI",  section: "Regulators", url: "https://www.rbi.org.in/pressreleases_rss.xml" },
+  { site: "RBI",  section: "Regulators", url: "https://www.rbi.org.in/pressreleases_rss.xml", fast: true },
   { site: "RBI",  section: "Regulators", url: "https://www.rbi.org.in/notifications_rss.xml" },
   { site: "SEBI", section: "Regulators", url: "https://www.sebi.gov.in/sebirss.xml" },
 ];
 
-const FRESH_FOR = 5 * 1000;    // reuse the whole answer for 5 seconds
-// Each feed is re-read when its site says its copy may have changed (its
-// "max-age"), but at least every MAX_WAIT and at most every MIN_WAIT.
-// Asking a site more often than that only returns the same copy.
-const MIN_WAIT = 5 * 1000;
-const MAX_WAIT = 60 * 1000;
+const FRESH_FOR = 2 * 1000;    // reuse the whole answer for 2 seconds
+const FAST_EVERY = 5 * 1000;   // read "fast" feeds every 5 seconds
+const SLOW_EVERY = 20 * 1000;  // read the other feeds every 20 seconds
 const PER_FEED = 60;           // the Worker reads only the newest items of each feed
 const ALLOW_ORIGIN = "*";      // which websites may read this; "*" = any
 
@@ -200,28 +200,26 @@ export async function fetchFeed(f) {
 // costly work of turning them into text and reading the items.
 const seen = new Map(); // url -> { etag, modified, hash, items, next }
 
-// How long a site says its feed may be reused, within our limits.
-function waitFor(res) {
-  const m = /max-age=(\d+)/i.exec(res.headers.get("cache-control") || "");
-  const secs = m ? +m[1] : 0;
-  return Math.min(MAX_WAIT, Math.max(MIN_WAIT, secs * 1000));
-}
-
 async function readFeed(f) {
   const prev = seen.get(f.url);
   if (prev && Date.now() < prev.next) return prev.items.map(x => ({ ...x, sources: [...x.sources] }));
   const headers = { "User-Agent": "Mozilla/5.0 (personal RSS reader)" };
   if (prev?.etag) headers["If-None-Match"] = prev.etag;
   if (prev?.modified) headers["If-Modified-Since"] = prev.modified;
-  const res = await fetch(f.url, { headers });
+  // "no-store": no cache in between (Cloudflare's included) may hand us an
+  // older copy. Older Workers that don't know this option skip it.
+  let res;
+  try { res = await fetch(f.url, { headers, cache: "no-store" }); }
+  catch (e) { if (!/cache/i.test(e.message)) throw e; res = await fetch(f.url, { headers }); }
+  const next = Date.now() + (f.fast ? FAST_EVERY : SLOW_EVERY);
   let items;
-  if (res.status === 304 && prev) { items = prev.items; prev.next = Date.now() + waitFor(res); }
+  if (res.status === 304 && prev) { items = prev.items; prev.next = next; }
   else {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const bytes = await res.arrayBuffer();
     const hash = new Uint8Array(await crypto.subtle.digest("SHA-1", bytes)).join(",");
     items = prev?.hash === hash ? prev.items : parseFeed(new TextDecoder().decode(bytes), f, PER_FEED);
-    seen.set(f.url, { etag: res.headers.get("etag"), modified: res.headers.get("last-modified"), hash, items, next: Date.now() + waitFor(res) });
+    seen.set(f.url, { etag: res.headers.get("etag"), modified: res.headers.get("last-modified"), hash, items, next });
   }
   return items.map(x => ({ ...x, sources: [...x.sources] }));
 }
