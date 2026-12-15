@@ -138,8 +138,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   // ---------- Settings you can edit ----------
   const FEED_URL = "feed.json";        // history, saved by GitHub every ~30 minutes
   const LIVE_URL = "https://market-flash.vedanshinfomarket.workers.dev/"; // the Cloudflare Worker (worker/worker.js)
-  const LIVE_EVERY = 30 * 1000;          // ask the Worker every 30 seconds…
-  const HIDDEN_EVERY = 5 * 60 * 1000;    // …or every 5 minutes while the tab is hidden and the bell is off
+  const LIVE_EVERY = 10 * 1000;          // ask the Worker every 10 seconds (a "same" answer is 32 bytes)
   const HISTORY_EVERY = 30 * 60 * 1000;  // re-read the history every 30 minutes (when GitHub updates it)
   const OVERLAP = 2 * 60 * 60 * 1000;    // ask for 2 hours before our newest headline: sites sometimes add stories late
 
@@ -330,7 +329,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     t.hidden = !LIVE_URL;
     t.classList.toggle("down", !ok);
     t.textContent = ok ? "Live" : "Delayed";
-    t.title = ok ? "Checking for news every 30 seconds" : "Live updates unavailable: showing headlines saved every ~30 minutes";
+    t.title = ok ? "Checking for news every 10 seconds" : "Live updates unavailable: showing headlines saved every ~30 minutes";
   }
 
   // Newest headline we have (ignoring date-only ones and any dated in the future).
@@ -363,17 +362,25 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     }
   }
 
-  // Check again after 30 seconds, or 5 minutes in a hidden tab with the bell off.
-  let liveTimer;
-  function scheduleLive() {
-    clearTimeout(liveTimer);
-    const wait = document.hidden && !alerts ? HIDDEN_EVERY : LIVE_EVERY;
-    liveTimer = setTimeout(async () => { await checkLive(); scheduleLive(); }, wait);
+  // Check every 10 seconds, also in a background tab. Browsers slow down
+  // timers in hidden tabs (to once a minute), but not in a background
+  // "Web Worker", so a tiny one keeps the beat.
+  let checking = false;
+  async function poll() {
+    if (checking) return; // the previous check is still running
+    checking = true;
+    try { await checkLive(); } finally { checking = false; }
   }
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) checkLive(); // back on the tab: check right away
-    scheduleLive();
-  });
+  function scheduleLive() {
+    try {
+      const code = `setInterval(() => postMessage(0), ${LIVE_EVERY})`;
+      const beat = new Worker(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
+      beat.onmessage = poll;
+    } catch {
+      setInterval(poll, LIVE_EVERY); // no Web Workers: an ordinary timer
+    }
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); }); // back on the tab: check right away
 
   async function checkHistory() {
     try { arrived(ingest(await getJSON(FEED_URL))); }

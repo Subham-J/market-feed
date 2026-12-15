@@ -1,9 +1,9 @@
 // Market Flash: live headlines from Indian market news RSS feeds.
 //
-// A Cloudflare Worker. The web page asks it for news every 30 seconds; it
+// A Cloudflare Worker. The web page asks it for news every 10 seconds; it
 // reads the feeds, turns them into the same JSON as docs/feed.json, and
-// answers. It remembers its last answer for 30 seconds, so each news site
-// gets at most ~2 requests a minute however many people have the page open.
+// answers. It reuses its answer for 5 seconds, and re-reads each feed only
+// as often as that site's own cache allows (between 5 and 60 seconds).
 //
 // This file is also used by the GitHub fetcher (scripts/fetch-feeds.mjs),
 // so the feed list below is the ONLY place to add or remove feeds.
@@ -42,7 +42,12 @@ export const FEEDS = [
   { site: "SEBI", section: "Regulators", url: "https://www.sebi.gov.in/sebirss.xml" },
 ];
 
-const FRESH_FOR = 30 * 1000;   // reuse a result for 30 seconds
+const FRESH_FOR = 5 * 1000;    // reuse the whole answer for 5 seconds
+// Each feed is re-read when its site says its copy may have changed (its
+// "max-age"), but at least every MAX_WAIT and at most every MIN_WAIT.
+// Asking a site more often than that only returns the same copy.
+const MIN_WAIT = 5 * 1000;
+const MAX_WAIT = 60 * 1000;
 const PER_FEED = 60;           // the Worker reads only the newest items of each feed
 const ALLOW_ORIGIN = "*";      // which websites may read this; "*" = any
 
@@ -193,22 +198,30 @@ export async function fetchFeed(f) {
 // we ask the site "changed since?" (it answers 304 Not Modified with no
 // body), and otherwise compare a fingerprint of the bytes before doing the
 // costly work of turning them into text and reading the items.
-const seen = new Map(); // url -> { etag, modified, hash, items }
+const seen = new Map(); // url -> { etag, modified, hash, items, next }
+
+// How long a site says its feed may be reused, within our limits.
+function waitFor(res) {
+  const m = /max-age=(\d+)/i.exec(res.headers.get("cache-control") || "");
+  const secs = m ? +m[1] : 0;
+  return Math.min(MAX_WAIT, Math.max(MIN_WAIT, secs * 1000));
+}
 
 async function readFeed(f) {
   const prev = seen.get(f.url);
+  if (prev && Date.now() < prev.next) return prev.items.map(x => ({ ...x, sources: [...x.sources] }));
   const headers = { "User-Agent": "Mozilla/5.0 (personal RSS reader)" };
   if (prev?.etag) headers["If-None-Match"] = prev.etag;
   if (prev?.modified) headers["If-Modified-Since"] = prev.modified;
   const res = await fetch(f.url, { headers });
   let items;
-  if (res.status === 304 && prev) items = prev.items;
+  if (res.status === 304 && prev) { items = prev.items; prev.next = Date.now() + waitFor(res); }
   else {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const bytes = await res.arrayBuffer();
     const hash = new Uint8Array(await crypto.subtle.digest("SHA-1", bytes)).join(",");
     items = prev?.hash === hash ? prev.items : parseFeed(new TextDecoder().decode(bytes), f, PER_FEED);
-    seen.set(f.url, { etag: res.headers.get("etag"), modified: res.headers.get("last-modified"), hash, items });
+    seen.set(f.url, { etag: res.headers.get("etag"), modified: res.headers.get("last-modified"), hash, items, next: Date.now() + waitFor(res) });
   }
   return items.map(x => ({ ...x, sources: [...x.sources] }));
 }
