@@ -21,6 +21,7 @@ const rows = await Promise.all(feeds.map(async f => {
     r.ms = Date.now() - t0;
     r.status = res.status;
     r.changeCheck = !!(res.headers.get("etag") || res.headers.get("last-modified"));
+    r.cache = ["cache-control", "age", "expires"].map(h => res.headers.get(h) ? `${h}: ${res.headers.get(h)}` : "").filter(Boolean).join("; ").slice(0, 120);
     const xml = await res.text();
     r.kb = Math.round(xml.length / 1024);
     const items = parseFeed(xml, f);
@@ -42,6 +43,7 @@ const rows = await Promise.all(feeds.map(async f => {
 for (const r of rows) {
   console.log(`${r.ok ? "OK  " : "FAIL"} | ${r.f.site} — ${r.f.section} | HTTP ${r.status ?? "-"} | ${r.items ?? "-"} items | newest ${r.newestMin ?? "-"} min ago | ${r.last24h ?? "-"} in 24h${r.dateOnly ? ` | ${r.dateOnly} date-only` : ""}${r.future ? ` | ${r.future} IN THE FUTURE` : ""} | ${r.ms ?? "-"} ms ${r.kb ?? "-"} KB | "changed since?" ${r.changeCheck ? "yes" : "no"}`);
   console.log(`       ${r.f.url}`);
+  if (r.cache) console.log(`       cache: ${r.cache}`);
   if (r.sample) console.log(`       e.g. "${r.sample}"`);
   if (r.error) console.log(`       error: ${r.error}`);
   if (r.head) console.log(`       starts: ${r.head}`);
