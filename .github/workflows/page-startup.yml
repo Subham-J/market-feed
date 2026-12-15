@@ -14,3 +14,5 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: node test/page-startup.mjs
+      - name: Installable as an app
+        run: node test/check-app.mjs
