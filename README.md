@@ -7,27 +7,39 @@ across 8 sources, newest first, with exact times in IST.
 
 ## Features
 
+**Speed**
 - Headlines from CNBC-TV18, Economic Times, Livemint, Business Standard,
-  Hindu BusinessLine, NDTV Profit, RBI and SEBI
-- Built for speed: each site's breaking feed is read every 5 seconds and the
-  page checks every 3 seconds, so a headline reaches you a few seconds after
-  it appears in a site's RSS feed (a green **Live** badge shows it's working)
+  Hindu BusinessLine, NDTV Profit, RBI and SEBI (20 RSS feeds)
+- Each site's breaking feed is read every 5 seconds and the page checks every
+  3 seconds, so a headline reaches you a few seconds after it appears in a
+  site's RSS feed (a green **Live** badge shows it's working)
+- Fast start: the saved history shows in ~0.3 s, then only newer headlines
+  are fetched; the Worker answers within 0.7 s even when a site is slow
 - **⚡ Speed labels**: each live headline shows how long after its publish
   time it reached you, with a per-source speed summary at the bottom
-- Light on data: a check with nothing new is 32 bytes (about 20–25 MB a day
-  for a tab open all day)
-- Live IST clock; times shown in Indian time on any device
+- Light on data: a check with nothing new is 32 bytes
+
+**Finding what matters**
 - Important news in red (RBI, SEBI, Sensex, Nifty, rates, inflation, FII
   flows, big moves…), with an **Important only** switch
-- Filters by section, topic (Nifty, Bank Nifty, RBI, rupee, gold, crude,
-  IPOs, results…) and source, plus search
-- Bell: a sound and desktop alert for new important news while the page is open
+- 70+ topic tags from the headline, in 7 colour groups: company events,
+  policy & economy, indices & market, global, commodities
+  (**COMMODITY - GOLD**, **- OIL**…), money flows, sectors
+- Sections: Markets, Economy, Commodities, Business, Tech, India, Regulators
+- Topic and source pickers (coloured chips, several at once, search) and
+  headline search
 - The same story from several sources is shown once, under the source that
-  published it first ("+2 more sources" lists the others and how much later)
+  published it first ("+2 more" lists the others and how much later)
 - "While you were away": a summary and a marker in the feed when you return
-- Market status next to the clock (pre-open, open, closing session, closed)
-- Share and copy buttons on every headline
-- Light and dark mode
+- Bell: a sound and desktop alert for new important news while the page is open
+
+**Comfort**
+- Market status in IST ("Indian markets open · close in 2h 15m", holidays)
+- **Aa**: Large, Normal, Compact or Headlines only (up to ~10 headlines per
+  laptop screen)
+- Light / dark mode switch (follows the device until you choose)
+- Designed for phones and desktop alike; bottom sheets on phones
+- Share and copy buttons on every headline; lightning-bolt site icon
 
 ## How it works
 
