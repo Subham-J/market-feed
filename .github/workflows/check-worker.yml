@@ -4,7 +4,7 @@ name: Check worker
 # like the GitHub fetcher does.
 on:
   push:
-    paths: ["worker/**", "scripts/**", "test/**", "feeds.json"]
+    paths: ["worker/**", "scripts/**", "test/**", "feeds.json", "docs/index.html"]
   workflow_dispatch:
 
 jobs:
@@ -21,3 +21,5 @@ jobs:
         run: node test/compare-parsers.mjs
       - name: Real CNBC-TV18 feeds
         run: node test/compare-parsers.mjs --live
+      - name: Deployed Worker
+        run: node test/check-live.mjs
