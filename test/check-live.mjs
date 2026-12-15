@@ -19,6 +19,19 @@ console.log(`HTTP ${res.status} in ${ms} ms, CORS: ${cors}`);
 console.log(`Items: ${data.items?.length}, sections: ${data.sections?.join(", ")}, feed errors: ${JSON.stringify(data.errors)}`);
 console.log(`Newest: "${newest?.title}" (${ageMin} min old)`);
 
-const ok = res.ok && (cors === "*" || cors === "https://vedansh-hub.github.io") && data.items?.length > 0;
+let ok = res.ok && (cors === "*" || cors === "https://vedansh-hub.github.io") && data.items?.length > 0;
+
+// Newer Workers: version codes and "only what's new".
+if (data.v) {
+  const same = await (await fetch(`${url}?v=${data.v}`)).text();
+  console.log(`?v=<current version> -> ${same.length} bytes: ${same}`);
+  const since = new Date(Date.now() - 2 * 3600e3).toISOString();
+  const delta = await (await fetch(`${url}?since=${encodeURIComponent(since)}`)).json();
+  console.log(`?since=<2 hours ago> -> ${delta.items.length} items (of ${data.items.length})`);
+  const t1 = Date.now(); await fetch(`${url}?v=${data.v}`); console.log(`a "same" check took ${Date.now() - t1} ms`);
+  ok = ok && /"same":true/.test(same) || /"same"/.test(same) === false; // a new version may land between calls
+} else {
+  console.log("This Worker is the older version (no version codes).");
+}
 if (!ok) { console.error("Worker check FAILED"); process.exit(1); }
 console.log("Worker check passed");
