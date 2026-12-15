@@ -94,6 +94,8 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 .tag.pol{background:light-dark(#f0ebf8,#251f30);color:light-dark(#69479e,#bfa6e4)}
 .tag.com{background:light-dark(#f9f0e1,#2b2417);color:light-dark(#8f5f17,#dcb06c)}
 .tag.fx{background:light-dark(#e4f3f0,#172b28);color:light-dark(#1f7469,#82c9bd)}
+.tag.glb{background:light-dark(#f9e9ee,#2e1b22);color:light-dark(#9c3a5a,#e49ab3)}
+.tag.sec{background:light-dark(#eceef2,#22262d);color:light-dark(#4b5563,#b4bcc8)}
 .tag.corp{background:light-dark(#e8f4e8,#1a291c);color:light-dark(#2f7637,#93cf9a)}
 .secs{color:var(--grey);margin-right:4px}
 .site{color:var(--ink);font-weight:600}
@@ -175,31 +177,86 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   // A headline counts as "important" if it matches any of these.
   const IMPORTANT = /\b(sensex|nifty|rbi|repo rate|monetary policy|mpc|sebi|rate (cut|hike)s?|gdp|inflation|cpi|wpi|fii|fiis|fpi|fpis|budget|gst council|fed|federal reserve|record high|all-time high|crash(es|ed)?|plunges?|tanks?|slumps?|soars?|surges?|circuit|block deal|bulk deal|stocks to watch|closing bell|opening bell)\b/i;
 
-  // Topic tags: label and the words that switch it on.
+  // Topic tags: [label, pattern matched against the headline, colour group].
   const TOPICS = [
-    ["NIFTY", /(?<!bank )\bnifty\b(?! ?bank)/i],
-    ["BANK NIFTY", /\b(bank nifty|nifty bank)\b/i],
-    ["SENSEX", /\bsensex\b/i],
-    ["RBI", /\b(rbi|reserve bank|repo rate|mpc)\b/i],
-    ["SEBI", /\bsebi\b/i],
-    ["FII / FPI", /\b(fiis?|fpis?|foreign (institutional |portfolio )?investors)\b/i],
-    ["RUPEE", /\brupee\b/i],
-    ["GOLD", /(?<!sky )\bgold\b(?!\s+loans?\b)/i],
-    ["SILVER", /\bsilver\b/i],
-    ["CRUDE", /\b(crude|brent|oil prices?)\b/i],
+    // Company events (green)
+    ["RESULTS", /\b(q[1-4](\s*fy\d{2,4})?\s+(results?|earnings|profit|net profit|loss|revenue|numbers)|quarterly (results?|earnings|profit)|net profit|net loss|earnings (beat|miss|preview|season)|results? (preview|date|today))\b/i, "corp"],
     // "debut" only in a stock sense ("shares debut", "debuts at a 12% premium"), not a film debut
-    ["IPO", /\b(ipos?|listing|lists at|lists with|anchor investors?|gmp|grey market premium|subscribed|subscription status|issue price|price band|sme issue|public issue)\b|\b(shares?|stocks?)\b[^,;:]{0,30}\bdebuts?\b|\bdebuts?\s+(at|with)\b[^,;:]{0,25}(premium|discount|%)/i],
-    ["RESULTS", /\b(q[1-4](\s*fy\d{2,4})?\s+(results?|earnings|profit|net profit|loss|revenue|numbers)|quarterly (results?|earnings|profit)|net profit|earnings (beat|miss|preview|season)|results? (preview|date|today))\b/i],
-    ["US FED", /\b(fed|federal reserve|fomc|powell)\b/i],
+    ["IPO", /\b(ipos?|listing|lists at|lists with|anchor investors?|gmp|grey market premium|subscribed|subscription status|issue price|price band|sme issue|public issue|drhp)\b|\b(shares?|stocks?)\b[^,;:]{0,30}\bdebuts?\b|\bdebuts?\s+(at|with)\b[^,;:]{0,25}(premium|discount|%)/i, "corp"],
+    ["DIVIDEND", /\b(dividends?)\b/i, "corp"],
+    ["BONUS / SPLIT", /\b(bonus (issue|shares?)|(stock|share) split|splits? (its )?shares|sub-?division)\b/i, "corp"],
+    ["BUYBACK", /\bbuy-?backs?\b/i, "corp"],
+    ["M&A", /\b(acquires?|acquisition|acquired|merger|merges?|demerger|takeover|open offer|(buys?|picks? up|acquires?|sells?|offloads?) (an? )?(\d+(\.\d+)?% )?(majority |minority |controlling )?stake|stake (sale|buy|acquisition))\b/i, "corp"],
+    ["FUNDRAISE", /\b(raises?|raised|mops? up) (₹|rs\.?|\$|usd|inr|us\$)\s?[\d,.]+|\b(qip|rights issue|funding round|series [a-f] (round|funding)|private placement|preferential issue|fundraise|fund-?raising)\b/i, "corp"],
+    ["BLOCK DEAL", /\b(block deals?|bulk deals?)\b/i, "corp"],
+    ["ORDER WIN", /\b(bags?|wins?|won|secures?|secured|receives?|received|bagged|lands?) (an? |two |three |new |multiple |fresh )?(orders?|contracts?|projects?)\b|\border (worth|win|inflow|book)\b/i, "corp"],
+    ["MGMT CHANGE", /\b(resigns?|resignation|steps? down|to step down|appoint(s|ed|ment)|names? new|new (ceo|md|cfo|chairman|chief)|quits|elevated as|re-?appoint(s|ed|ment))\b/i, "corp"],
+    ["BROKER VIEW", /\b(target price|price target|(cut|cuts|raise|raises|lower|lowers|hike|hikes|trim|trims)\b[^,;:]{0,25}\btargets?|(buy|sell|hold|accumulate|reduce|overweight|underweight|outperform|underperform) (rating|call|calls)|upgrades?|downgrades?|initiates? coverage|top picks?|stocks? to buy|brokerages?)\b/i, "corp"],
+    ["CREDIT RATING", /\b(crisil|icra|moody'?s|fitch|credit rating|care ratings|india ratings|rating (upgrade|downgrade|outlook))\b/i, "corp"],
+
+    // Policy & economy (violet)
+    ["RBI", /\b(rbi|reserve bank|repo rate|mpc|monetary policy)\b/i, "pol"],
+    ["SEBI", /\bsebi\b/i, "pol"],
+    ["US FED", /\b(fed|federal reserve|fomc|powell)\b/i, "pol"],
+    ["INFLATION", /\b(inflation|cpi|wpi|retail prices|price index)\b/i, "pol"],
+    ["GDP & DATA", /\b(gdp|iip|industrial (output|production)|pmi|core sector|economic growth|growth (forecast|outlook|rate)|fiscal deficit|current account)\b/i, "pol"],
+    ["BONDS", /\b(bonds?|bond yields?|g-?secs?|government securities|treasury|10-year|t-?bills?|sdls?|state government securities)\b|(?<!dividend )\byields?\b/i, "pol"],
+    ["TRADE", /\b(trade (deal|pact|agreement|talks|deficit|gap|surplus|war|policy)|ftas?|tariffs?|exports?|imports?)\b/i, "pol"],
+    ["BUDGET & TAX", /\b(budget|gst|income tax|tax (cut|hike|rate|relief|demand|notice|evasion)|customs duty|excise duty|capital gains|ltcg|stcg|tds)\b/i, "pol"],
+
+    // Indices & market (blue)
+    ["NIFTY", /(?<!(bank|gift) )\bnifty\b(?! ?bank)(?!\s*(it|pharma|auto|fmcg|metal|realty|midcap|smallcap|financial|psu|media|energy|infra))/i, "idx"],
+    ["BANK NIFTY", /\b(bank nifty|nifty bank)\b/i, "idx"],
+    ["SENSEX", /\bsensex\b/i, "idx"],
+    ["MID / SMALLCAP", /\b(mid-?caps?|small-?caps?|micro-?caps?|penny stocks?|nifty (midcap|smallcap))\b/i, "idx"],
+    ["GIFT NIFTY", /\bgift nifty\b/i, "idx"],
+    ["PRE-MARKET", /\b(stocks to watch|stocks in focus|pre-?market|opening bell|market (outlook|setup|pulse)|trade setup|ahead of (the )?market|market may open|key triggers|what to expect)\b/i, "idx"],
+    ["MARKET WRAP", /\b(closing bell|market (highlights|wrap|close)|stock market highlights|markets? (ends?|closes?|settles?)|(sensex|nifty)[^,;:]{0,20}\b(ends?|closes?|settles?|end (higher|lower|flat)))\b/i, "idx"],
+    ["F&O", /\b(f&o|futures (and|&) options|expiry|options? (data|chain)|open interest|derivatives?|call writing|put writing)\b/i, "idx"],
+    ["NEW HIGH / LOW", /\b(52-?week (high|low)s?|record (high|low)s?|all-?time (high|low)s?|lifetime (high|low)s?)\b/i, "idx"],
+
+    // Global (rose)
+    ["US MARKETS", /\b(wall street|dow( jones)?|nasdaq|s&p 500|us (stocks?|markets?|stock market|equities|futures))\b/i, "glb"],
+    ["CHINA", /\b(china|chinese|beijing|yuan)\b/i, "glb"],
+    ["GEOPOLITICS", /(?<!(price|trade|talent|bidding|turf) )\bwars?\b(?! of words)|\b(iran|israel|russia|ukraine|gaza|missiles?|sanctions?|ceasefire|middle east|west asia|red sea|hormuz|attacks? on)\b/i, "glb"],
+
+    // Commodities (amber)
+    ["GOLD", /(?<!sky )\bgold\b(?!\s+loans?\b)/i, "com"],
+    ["SILVER", /\bsilver\b/i, "com"],
+    ["CRUDE", /\b(crude(?! palm)|brent|wti|oil prices?|oil (extends|falls|rises|slips|gains|jumps|drops|steadies|hits))\b/i, "com"],
+    ["BASE METALS", /\b(copper|alumin(i)?um|zinc|nickel|iron ore|lme)\b/i, "com"],
+    ["AGRI", /\b(agri(culture|cultural)?|edible oils?|palm oil|sugar|cotton|wheat|rice|pulses|monsoon|kharif|rabi|soybean|ncdex|dairy|butter|milk)\b/i, "com"],
+
+    // Money flows & currency (teal)
+    ["RUPEE", /\brupee\b/i, "fx"],
+    ["FII / FPI", /\b(fiis?|fpis?|foreign (institutional |portfolio )?investors)\b/i, "fx"],
+    ["DII", /\b(diis?|domestic institutional)\b/i, "fx"],
+    ["MUTUAL FUNDS", /\b(mutual funds?|mfs?|sips?|nfos?|amfi|amcs?|index funds?|etfs?)\b/i, "fx"],
+    ["CRYPTO", /\b(crypto(currenc(y|ies))?|bitcoin|ethereum|btc)\b/i, "fx"],
+
+    // Sectors (slate)
+    ["BANKS", /(?<!(world|reserve|central|development|investment|power) )\b(banks?|banking(?! on)|lenders?|psu banks?|sbi)\b(?! ?nifty)/i, "sec"],
+    ["NBFC & FINTECH", /\b(nbfcs?|microfin(ance)?|housing finance|gold loans?|fintech|bajaj finance|paytm|upi|lending)\b/i, "sec"],
+    ["IT", /\b(it (stocks?|services|sector|companies|firms?|majors?|index|shares?|giants?)|nifty it|infosys|tcs|wipro|hcl ?tech|tech mahindra|ltimindtree|coforge|mphasis)\b/i, "sec"],
+    ["TECH & AI", /\b(ai|artificial intelligence|openai|nvidia|semiconductors?|chips?|chipmakers?|cybersecurity|cloud|data cent(er|re)s?|startups?|unicorns?)\b/i, "sec"],
+    ["AUTO", /\b(autos?|automobiles?|automakers?|carmakers?|cars?|two-?wheelers?|evs?|electric vehicles?|maruti|tata motors|bajaj auto|hero motocorp|tvs motor|eicher|ola electric|nifty auto)\b/i, "sec"],
+    ["PHARMA & HEALTH", /\b(pharma(ceuticals?)?|drugs?|drugmakers?|usfda|healthcare|hospitals?|diagnostics?|sun pharma|cipla|dr\.? reddy'?s|lupin|biocon|zydus|nifty pharma)\b/i, "sec"],
+    ["FMCG & RETAIL", /\b(fmcg|consumer (goods|durables|staples)|hul|hindustan unilever|itc|nestle|britannia|dabur|marico|retail(ers?)?(?! (inflation|investors?|traders?|participation|prices?|loans?))|e-?commerce|quick commerce|nykaa|dmart|zomato|swiggy|eternal)\b/i, "sec"],
+    ["METALS & MINING", /\b(steel|metal stocks?|metals|tata steel|jsw steel|hindalco|vedanta|sail|nmdc|coal india|mining|miners?|nifty metal)\b/i, "sec"],
+    ["ENERGY & POWER", /\b(oil (and|&) gas|ongc|reliance industries|bpcl|hpcl|indian ?oil|gail|petronet|power (sector|stocks?|demand|tariffs?|generation|plants?|projects?|utilit(y|ies)|companies|transmission|purchase|supply|shortage|minister|ministry|producers?)|renewables?|renewable energy|solar|wind (energy|power)|green energy|green hydrogen|ntpc|power ?grid|tata power|adani green|electricity|ppa)\b/i, "sec"],
+    ["REALTY", /\b(real estate|realty|realtors?|property (market|prices?|buyers?|sellers?|developers?|registrations?|sales)|dlf|godrej properties|reits?|homebuyers?|housing (sales|prices|demand|market)|circle rates?|luxury homes?)\b/i, "sec"],
+    ["TELECOM", /\b(telecom|telcos?|airtel|reliance jio|jio(?! (credit|financial|blackrock|finance))|vodafone idea|5g|spectrum|trai)\b/i, "sec"],
+    ["INFRA & CEMENT", /\b(infra(structure)?|road (projects?|construction|sector|ministry)|highways?|expressways?|railways?|construction|l&t|larsen|ports?|airports?|cement|ultratech|ambuja|invits?|warehous(e|es|ing)|logistics)\b/i, "sec"],
+    ["DEFENCE", /\b(defen[cs]e|hal|bharat electronics|bel|bharat dynamics|mazagon|shipbuilding|shipyard|drdo)\b/i, "sec"],
+    ["AVIATION", /\b(aviation|airlines?|indigo|spicejet|air india|akasa|dgca)\b/i, "sec"],
+    ["INSURANCE", /\b(insurance|insurers?|irdai|lic|life insurer)\b/i, "sec"],
   ];
-  // Colour group of each topic tag.
-  const TAG_KIND = {
-    "NIFTY": "idx", "BANK NIFTY": "idx", "SENSEX": "idx",
-    "RBI": "pol", "SEBI": "pol", "US FED": "pol",
-    "GOLD": "com", "SILVER": "com", "CRUDE": "com",
-    "FII / FPI": "fx", "RUPEE": "fx",
-    "IPO": "corp", "RESULTS": "corp",
-  };
+  // Colour groups, in the order tags are shown (at most MAX_TAGS per headline).
+  const KINDS = [["corp", "Company events"], ["pol", "Policy & economy"], ["idx", "Indices & market"],
+    ["glb", "Global"], ["com", "Commodities"], ["fx", "Money flows & currency"], ["sec", "Sectors"]];
+  const MAX_TAGS = 4;
+  const TAG_KIND = Object.fromEntries(TOPICS.map(([l, , k]) => [l, k]));
+  const TAG_RANK = Object.fromEntries(TOPICS.map(([l, , k], i) => [l, KINDS.findIndex(x => x[0] === k) * 100 + i]));
 
   // NSE trading holidays, "YYYY-MM-DD", from NSE's official holiday list
   // (nseindia.com → Resources → Exchange Communication → Holidays).
@@ -341,7 +398,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
           <h3><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
           ${it.summary ? `<p>${esc(it.summary)}</p>` : ""}
           ${dupsHtml(it)}
-          <div class="meta"><span class="secs"><b class="site">${esc(it.site)}</b>${it.dups.length ? ' <span class="first">first</span>' : ""} · ${esc(it.sources.join(" · "))}</span>${it.tags.map(t => `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span>`).join("")}</div>
+          <div class="meta"><span class="secs"><b class="site">${esc(it.site)}</b>${it.dups.length ? ' <span class="first">first</span>' : ""} · ${esc(it.sources.join(" · "))}</span>${it.tags.slice().sort((a, b) => TAG_RANK[a] - TAG_RANK[b]).slice(0, MAX_TAGS).map(t => `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span>`).join("")}</div>
         </div>
         <div class="acts">
           <button class="icon" data-act="share" title="Share" aria-label="Share">${ICON_SHARE}</button>
@@ -371,8 +428,9 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     $("#sections").innerHTML = ["All", ...sections].map(s =>
       `<button class="pill${sel === s ? " on" : ""}" data-s="${esc(s)}" aria-pressed="${sel === s}">${esc(s)}</button>`).join("");
     const counts = Object.fromEntries(TOPICS.map(([l]) => [l, items.filter(it => it.tags.includes(l)).length]));
-    $("#topic").innerHTML = `<option value="">All topics</option>` +
-      TOPICS.map(([l]) => `<option value="${esc(l)}"${topic === l ? " selected" : ""}>${esc(l)} (${counts[l]})</option>`).join("");
+    $("#topic").innerHTML = `<option value="">All topics</option>` + KINDS.map(([k, name]) =>
+      `<optgroup label="${esc(name)}">` + TOPICS.filter(t => t[2] === k && (counts[t[0]] || topic === t[0])).map(([l]) =>
+        `<option value="${esc(l)}"${topic === l ? " selected" : ""}>${esc(l)} (${counts[l]})</option>`).join("") + `</optgroup>`).join("");
     $("#topic").classList.toggle("on", !!topic);
     const perSite = {};
     for (const it of items) perSite[it.site] = (perSite[it.site] || 0) + 1;

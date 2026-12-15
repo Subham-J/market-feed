@@ -9,21 +9,37 @@ const TOPICS = eval(block.replace("const TOPICS =", "").replace(/;\s*$/, ""));
 const tags = title => TOPICS.filter(([, re]) => re.test(title)).map(([l]) => l);
 
 const cases = [
-  ["JP Morgan, Jefferies cut S&P 500 targets as AI risks and Fed uncertainty cloud outlook", ["US FED"]],
-  ["Stocks to Watch for December 16: Maruti Suzuki, Groww, Grasim Industries, Craftsman Automation and more", []],
-  ["Top 10@10: Stocks dip despite FII buying, SpiceJet loses SAT case, dairy shortage hits butter supply", ["FII / FPI"]],
+  // Wrong tags reported or found on real headlines (summary mentions, ambiguous words)
+  ["JP Morgan, Jefferies cut S&P 500 targets as AI risks and Fed uncertainty cloud outlook", ["BROKER VIEW", "US FED", "US MARKETS", "TECH & AI"]],
+  ["Stocks to Watch for December 16: Maruti Suzuki, Groww, Grasim Industries, Craftsman Automation and more", ["PRE-MARKET", "AUTO"]],
+  ["Top 10@10: Stocks dip despite FII buying, SpiceJet loses SAT case, dairy shortage hits butter supply", ["FII / FPI", "AGRI", "AVIATION"]],
   ["Ektaa Kapoor Drops Hero Ki Horrorine Surprise As Sunita Ahuja Joins Yashvardhan’s Debut", []],
+  ["India-US trade deal: Govt, Oppn in war of words over sensitive sectors", ["TRADE"]],
+  ["Over 60% of CPI groups record higher retail inflation in rural areas", ["INFLATION"]],
+  ["'Typing error' stalls production, sales at India's biggest power bank maker", []],
+  ["Big Setback For India? Cricket, Hockey Miss IOC's First Brisbane 2032 Olympics List", []],
+  ["Balakot, Operation Sindoor underscore decisive role of air power in conflicts, says Air Marshal", []],
+  ["Lemon Tree Hotels signs 64-room property in Chandrapur, Maharashtra", []],
+  ["CCI okays BofA's proposal to acquire 49.9% stake in Jio Credit for ₹18,268 crore", ["M&A"]],
+  ["India's road to 2047: Why growth alone won't be enough without jobs", []],
+  ["Endurance Technologies banking on braking business as proposed ABS norms create fresh growth opportunity", []],
+  ["Cholamandalam Finance expects gold loan stress to ease in Q4 FY27, plans 300-plus branches", ["NBFC & FINTECH"]],
+  // Should be tagged
   ["Mehta Hitech Industries shares debut at a 12.5% premium to their issue price on the bourses", ["IPO"]],
-  ["Ananya Birla-led Svatantra Microfin raises ₹631 cr from anchor investors", ["IPO"]],
-  ["Cholamandalam Finance expects gold loan stress to ease in Q4 FY27, plans 300-plus branches", []],
+  ["Ananya Birla-led Svatantra Microfin raises ₹631 cr from anchor investors", ["IPO", "FUNDRAISE", "NBFC & FINTECH"]],
   ["Gold, silver prices rebound on MCX after sharp fall: What is driving the recovery", ["GOLD", "SILVER"]],
-  ["TCS Q3 results: net profit rises 8%", ["RESULTS"]],
-  ["Oracle shares climb 11% after Q2 earnings beat estimates; cloud revenue jumps 80%", ["RESULTS"]],
+  ["TCS Q3 results: net profit rises 8%", ["RESULTS", "IT"]],
+  ["Oracle shares climb 11% after Q2 earnings beat estimates; cloud revenue jumps 80%", ["RESULTS", "TECH & AI"]],
   ["Kotak Neo sees Nifty 50 at 28,980 by December 2027 on earnings recovery", ["NIFTY"]],
-  ["Bank Nifty slips 1% as PSU banks drag", ["BANK NIFTY"]],
-  ["Sensex, Nifty end lower on weekly expiry", ["NIFTY", "SENSEX"]],
+  ["Bank Nifty slips 1% as PSU banks drag", ["BANK NIFTY", "BANKS"]],
+  ["Sensex, Nifty end lower on weekly expiry", ["NIFTY", "SENSEX", "MARKET WRAP", "F&O"]],
   ["RBI keeps repo rate unchanged at 5.5%", ["RBI"]],
   ["Rupee hits two-week high as inflows blunt upbeat dollar", ["RUPEE"]],
+  ["Kalpataru Projects International bags new orders worth ₹2,534 crore, but stock falls", ["ORDER WIN"]],
+  ["Patanjali Foods shares gain 5% ahead of December 16 board meet for share buyback", ["BUYBACK"]],
+  ["Tech Mahindra shares hit 52-week high as stock extends rally", ["NEW HIGH / LOW", "IT"]],
+  ["Dhanlaxmi Bank MD & CEO Ajith Kumar K.K to step down after current term ends in June 2027", ["MGMT CHANGE", "BANKS"]],
+  ["Powerica signs 25-year PPA with Gujarat Urja Vikas Nigam for 50 MW wind power project", ["ENERGY & POWER"]],
 ];
 let bad = 0;
 for (const [title, want] of cases) {
