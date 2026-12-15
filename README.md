@@ -22,6 +22,10 @@ across 8 sources, newest first, with exact times in IST.
 - Filters by section, topic (Nifty, Bank Nifty, RBI, rupee, gold, crude,
   IPOs, results…) and source, plus search
 - Bell: a sound and desktop alert for new important news while the page is open
+- The same story from several sources is shown once, under the source that
+  published it first ("+2 more sources" lists the others and how much later)
+- "While you were away": a summary and a marker in the feed when you return
+- Market status next to the clock (pre-open, open, closing session, closed)
 - Share and copy buttons on every headline
 - Light and dark mode
 
@@ -54,8 +58,10 @@ across 8 sources, newest first, with exact times in IST.
 
 1. Edit the `FEEDS` list at the top of `worker/worker.js`.
 2. Push. GitHub's **Check worker** run tests every feed.
-3. Paste the new `worker/worker.js` into the Cloudflare dashboard
-   (Workers & Pages → market-flash → Edit code → Deploy).
+3. GitHub's **Deploy worker** workflow deploys it to Cloudflare after the
+   tests pass (it needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+   repository secrets; without them, paste `worker/worker.js` into the
+   Cloudflare dashboard instead).
 
 To try candidate feeds first, list them in a JSON file under `test/` and run
 **Actions → Probe feeds → Run workflow** with that file.
@@ -68,6 +74,7 @@ GitHub runs these automatically:
 |---|---|---|
 | Update feed | every ~30 min | Saves new headlines to the history |
 | Check worker | every code change | Page script, reader tests, every real feed, the deployed Worker |
+| Deploy worker | Worker code changes | Tests, then deploys `worker/worker.js` to Cloudflare |
 | Probe feeds | by hand | Tests a list of candidate feeds |
 
 A failed check emails the repository owner. A feed that fails only from

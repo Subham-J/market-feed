@@ -1,0 +1,5 @@
+# Cloudflare Worker settings, used by the "Deploy worker" GitHub workflow.
+name = "market-flash"            # keeps the address market-flash.<account>.workers.dev
+main = "worker/worker.js"
+compatibility_date = "2026-06-01"
+workers_dev = true

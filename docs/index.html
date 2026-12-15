@@ -23,6 +23,10 @@ button{font:inherit;color:inherit}
 .brand{font-family:Archivo,Inter,sans-serif;font-weight:800;font-stretch:112%;font-size:22px;line-height:1;margin:0;white-space:nowrap}
 .brand span{color:var(--red)}
 #clock{color:var(--grey);font-variant-numeric:tabular-nums;font-size:16px;white-space:nowrap}
+.mkt{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px;white-space:nowrap;color:var(--grey);background:var(--chip)}
+.mkt::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.mkt.open{color:#1f8a4c;background:light-dark(#e9f6ee,#16261d)}
+.mkt.pre,.mkt.post{color:light-dark(#9a6212,#e4b56a);background:light-dark(#fbf1e2,#2b2417)}
 .livetag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#1f8a4c;background:light-dark(#e9f6ee,#16261d);padding:3px 10px;border-radius:12px}
 .livetag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 2s infinite}
 .livetag.down{color:var(--grey);background:var(--chip)}
@@ -55,6 +59,12 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 #q{margin-left:auto;width:220px;min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:19px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
 
 /* Feed */
+#away{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 20px 0;padding:10px 14px;border-radius:10px;background:light-dark(#eef3fb,#18202b);font-size:14px}
+#away[hidden]{display:none}
+#away .hotn{color:var(--red);font-weight:600}
+#away button{min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);cursor:pointer;font-size:13px}
+#away button:last-child{margin-left:auto}
+.since{margin:0;padding:6px 20px;font-size:13px;font-weight:600;color:light-dark(#2f5d9e,#93b5e6);background:light-dark(#eef3fb,#18202b);text-align:center}
 #more{position:sticky;top:76px;z-index:4;display:block;margin:10px auto;min-height:40px;padding:8px 20px;border:0;border-radius:20px;background:var(--red);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #more[hidden]{display:none}
 .day{margin:0;padding:12px 20px;color:var(--grey);font-size:14px;font-weight:500;border-bottom:1px solid var(--line)}
@@ -69,7 +79,22 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 .item p{margin:6px 0 0;color:var(--grey);line-height:1.65;overflow-wrap:anywhere}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px}
 .lag{display:block;font-size:12px;font-weight:600;color:#1f8a4c;margin-top:2px}
+.first{font-size:11px;font-weight:700;color:#1f8a4c;background:light-dark(#e9f6ee,#16261d);padding:1px 6px;border-radius:4px;margin-left:2px}
+.dupbtn{margin-top:8px;padding:4px 10px;min-height:30px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--grey);font-size:13px;cursor:pointer}
+.dupbtn:hover{color:var(--ink);border-color:var(--grey)}
+.dups{margin:8px 0 0;padding:0;list-style:none;border-left:2px solid var(--line)}
+.dups li{padding:4px 0 4px 12px;font-size:14px}
+.dups a{color:var(--grey);text-decoration:none}
+.dups a:hover{color:var(--ink)}
+.dups b{color:var(--ink)}
+.later{font-size:12px}
 .tag{padding:2px 8px;border-radius:4px;background:var(--chip);font-weight:600;letter-spacing:.02em}
+/* Topic tags, coloured by kind: indices, policy, commodities, currency & flows, companies */
+.tag.idx{background:light-dark(#e8effa,#1a2433);color:light-dark(#2f5d9e,#93b5e6)}
+.tag.pol{background:light-dark(#f0ebf8,#251f30);color:light-dark(#69479e,#bfa6e4)}
+.tag.com{background:light-dark(#f9f0e1,#2b2417);color:light-dark(#8f5f17,#dcb06c)}
+.tag.fx{background:light-dark(#e4f3f0,#172b28);color:light-dark(#1f7469,#82c9bd)}
+.tag.corp{background:light-dark(#e8f4e8,#1a291c);color:light-dark(#2f7637,#93cf9a)}
 .secs{color:var(--grey);margin-right:4px}
 .site{color:var(--ink);font-weight:600}
 .acts{display:flex;gap:2px;align-items:start;opacity:.55}
@@ -106,6 +131,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   <header class="top">
     <h1 class="brand">Market <span>Flash</span></h1>
     <div id="clock">IST</div>
+    <span id="mkt" class="mkt"></span>
     <span id="live" class="livetag" hidden>Live</span>
     <div class="tools">
       <label class="switch" title="Show only important news">
@@ -129,6 +155,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     <input id="q" type="search" placeholder="Search" aria-label="Search headlines">
   </nav>
 
+  <div id="away" hidden></div>
   <button id="more" hidden></button>
   <main id="feed"></main>
   <p class="foot" id="speed" hidden></p>
@@ -164,6 +191,19 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     ["RESULTS", /\b(q[1-4]|quarterly results?|earnings|net profit)\b/i],
     ["US FED", /\b(fed|federal reserve|fomc|powell)\b/i],
   ];
+  // Colour group of each topic tag.
+  const TAG_KIND = {
+    "NIFTY": "idx", "BANK NIFTY": "idx", "SENSEX": "idx",
+    "RBI": "pol", "SEBI": "pol", "US FED": "pol",
+    "GOLD": "com", "SILVER": "com", "CRUDE": "com",
+    "FII / FPI": "fx", "RUPEE": "fx",
+    "IPO": "corp", "RESULTS": "corp",
+  };
+
+  // NSE trading holidays, "YYYY-MM-DD", from NSE's official holiday list
+  // (nseindia.com → Resources → Exchange Communication → Holidays).
+  // Weekends are handled automatically.
+  const HOLIDAYS = [];
   // -------------------------------------------
 
   const $ = s => document.querySelector(s);
@@ -194,21 +234,86 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     it.site ||= "CNBC-TV18";
     it.sources = (it.sources || []).map(s => s === "Market" ? "Markets" : s);
     const text = it.title + " " + it.summary;
-    it.hot = IMPORTANT.test(it.title);
-    it.tags = TOPICS.filter(([, re]) => re.test(text)).map(([l]) => l);
+    it.ownHot = IMPORTANT.test(it.title);
+    it.ownTags = TOPICS.filter(([, re]) => re.test(text)).map(([l]) => l);
+    it.hot = it.ownHot;
+    it.tags = it.ownTags;
+    it.words = keyWords(it.title);
     it.date = new Date(it.published);
     return it;
   }
 
+  // ---------- The same story from different sources ----------
+  // Headlines from different sources within 6 hours that share at least 3
+  // key words and half their key words are grouped under the one published
+  // first. (Tested on real headlines: looser rules start grouping different
+  // articles about the same big event.)
+  const STOP = new Set(("a an the and or of to in on for at by with from as is are was were be been its it this that these those " +
+    "after before over under into amid says said say will may can could would should new up down out than more most less via vs per " +
+    "about against what why how who when where which while india indian").split(" "));
+  function keyWords(title) {
+    return [...new Set(title.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9.%₹$ ]+/g, " ").split(/\s+/)
+      .map(w => w.replace(/^\.+|\.+$/g, "")).filter(w => w.length > 1 && !STOP.has(w)))];
+  }
+  const SAME_WINDOW = 6 * 3600e3, SAME_MIN_WORDS = 3, SAME_OVERLAP = 0.5;
+  function regroup() {
+    const all = [...byId.values()].sort((a, b) => a.date - b.date);
+    const firsts = [];
+    for (const it of all) { it.group = it; it.dups = []; }
+    for (const it of all) {
+      let best = null, bestScore = 0;
+      if (!it.dateOnly) for (let i = firsts.length - 1; i >= 0; i--) {
+        const f = firsts[i];
+        if (it.date - f.date > SAME_WINDOW) break;
+        if (f.dateOnly || f.siteSet.has(it.site)) continue;
+        const fw = new Set(f.words);
+        const shared = it.words.filter(w => fw.has(w)).length;
+        const score = shared / (it.words.length + f.words.length - shared);
+        if (shared >= SAME_MIN_WORDS && score >= SAME_OVERLAP && score > bestScore) { best = f; bestScore = score; }
+      }
+      if (best) { it.group = best; best.dups.push(it); best.siteSet.add(it.site); }
+      else { it.siteSet = new Set([it.site]); firsts.push(it); }
+    }
+    // A group is important if any of its headlines is, and shows all their topics.
+    for (const it of all) {
+      it.hot = it.ownHot || it.dups.some(d => d.ownHot);
+      it.tags = [...new Set([it.ownTags, ...it.dups.map(d => d.ownTags)].flat())];
+    }
+  }
+  const expanded = new Set();
+
+  // ---------- While you were away ----------
+  // Leaving the tab (or closing the page) for over a minute: on return, a
+  // summary of what arrived and a marker in the feed where you left off.
+  const AWAY_MIN = 60 * 1000;
+  let awayMark = 0, hiddenAt = 0;
+  function leaving() { hiddenAt = Date.now(); store("lastSeen", String(hiddenAt)); }
+  function showAway(since) {
+    const fresh = [...byId.values()].filter(it => it.group === it && !it.dateOnly && it.date.getTime() > since);
+    if (!fresh.length) return;
+    awayMark = since;
+    const hot = fresh.filter(it => it.hot).length;
+    const el = $("#away");
+    el.hidden = false;
+    el.innerHTML = `<span><b>While you were away</b> (since ${esc(fTime.format(new Date(since)).slice(0, 5))}): ` +
+      `${fresh.length} new headline${fresh.length === 1 ? "" : "s"}${hot ? `, <span class="hotn">${hot} important</span>` : ""}</span>` +
+      (hot ? `<button data-away="imp">Show important</button>` : "") + `<button data-away="close">Dismiss</button>`;
+    if (pending.length) { const p = pending; pending = []; renderMore(); showNew(p); }
+    else renderFeed();
+  }
+
   function shown() {
     const s = q.trim().toLowerCase();
-    return items.filter(it =>
+    const pass = it =>
       (sel === "All" || it.sources.includes(sel)) &&
       (!site || it.site === site) &&
       (!topic || it.tags.includes(topic)) &&
       (!impOnly || it.hot) &&
-      (!s || (it.title + " " + it.summary).toLowerCase().includes(s))
-    ).sort((a, b) => b.date - a.date);
+      (!s || (it.title + " " + it.summary).toLowerCase().includes(s));
+    const onPage = new Set(items);
+    // A later copy of a story is hidden when the first one is shown.
+    return items.filter(it => pass(it) && !(it.group !== it && onPage.has(it.group) && pass(it.group)))
+      .sort((a, b) => b.date - a.date);
   }
 
   const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>';
@@ -216,11 +321,15 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 
   function renderFeed() {
     const list = shown();
-    let last = "";
+    let last = "", marked = !awayMark || !list.length || list[0].date.getTime() <= awayMark;
     $("#feed").innerHTML = list.length ? list.map(it => {
       const k = fDayKey.format(it.date);
-      const head = k !== last ? `<h2 class="day">${esc(dayLabel(it.date))}</h2>` : "";
+      let head = k !== last ? `<h2 class="day">${esc(dayLabel(it.date))}</h2>` : "";
       last = k;
+      if (!marked && it.date.getTime() <= awayMark) {
+        marked = true;
+        head = `<p class="since">▲ New since you left at ${esc(fTime.format(new Date(awayMark)).slice(0, 5))}</p>` + head;
+      }
       return head + `<article class="item${it.hot ? " hot" : ""}${it.fresh ? " fresh" : ""}" data-id="${esc(it.id)}">
         ${it.dateOnly
           ? `<time class="t" datetime="${it.date.toISOString()}" title="This source gives the date but not the time">—</time>`
@@ -228,7 +337,8 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
         <div>
           <h3><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
           ${it.summary ? `<p>${esc(it.summary)}</p>` : ""}
-          <div class="meta"><span class="secs"><b class="site">${esc(it.site)}</b> · ${esc(it.sources.join(" · "))}</span>${it.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+          ${dupsHtml(it)}
+          <div class="meta"><span class="secs"><b class="site">${esc(it.site)}</b>${it.dups.length ? ' <span class="first">first</span>' : ""} · ${esc(it.sources.join(" · "))}</span>${it.tags.map(t => `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span>`).join("")}</div>
         </div>
         <div class="acts">
           <button class="icon" data-act="share" title="Share" aria-label="Share">${ICON_SHARE}</button>
@@ -237,6 +347,19 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
       </article>`;
     }).join("") : `<p class="none">${items.length ? "No headlines match these filters." : "Loading headlines…"}</p>`;
     items.forEach(it => it.fresh = false);
+  }
+
+  // "+2 more sources" under a story, and the list when opened.
+  function dupsHtml(it) {
+    if (!it.dups.length) return "";
+    const others = it.dups.slice().sort((a, b) => a.date - b.date);
+    const names = [...new Set(others.map(d => d.site))].join(", ");
+    const open = expanded.has(it.id);
+    const btn = `<button class="dupbtn" data-act="dups" aria-expanded="${open}">+${others.length} more · ${esc(names)} ${open ? "▴" : "▾"}</button>`;
+    if (!open) return btn;
+    return btn + `<ul class="dups">${others.map(d => `<li>
+      <a href="${esc(safeUrl(d.link))}" target="_blank" rel="noopener"><b>${esc(d.site)}</b> · ${d.dateOnly ? "—" : fTime.format(d.date)}
+      <span class="later">+${fmtLag(d.date - it.date)} later</span> — ${esc(d.title)}</a></li>`).join("")}</ul>`;
   }
 
   function renderFilters() {
@@ -257,8 +380,9 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   }
 
   function renderMore() {
+    const n = pending.filter(it => it.group === it).length || pending.length;
     $("#more").hidden = !pending.length;
-    $("#more").textContent = `↑ ${pending.length} new headline${pending.length === 1 ? "" : "s"}`;
+    $("#more").textContent = `↑ ${n} new headline${n === 1 ? "" : "s"}`;
   }
 
   function showNew(list) {
@@ -313,15 +437,22 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
       byId.set(it.id, enrich(it));
       incoming.push(it);
     }
+    if (incoming.length) regroup();
     return incoming;
   }
 
   function arrived(incoming) {
     if (!incoming.length) return;
-    alertFor(incoming);
+    // Another source's copy of a story we already show isn't new: it just
+    // joins that story ("+1 more").
+    const copies = incoming.filter(it => it.group !== it && byId.has(it.group.id) && items.includes(it.group));
+    const fresh = incoming.filter(it => !copies.includes(it));
+    if (copies.length) { items.push(...copies); renderFeed(); }
+    if (!fresh.length) return;
+    alertFor(fresh.filter(it => it.group === it));
     // At the top of the page: slide new headlines straight in. Scrolled down: offer a button.
-    if (window.scrollY < 200) showNew(incoming);
-    else { pending.push(...incoming); renderMore(); }
+    if (window.scrollY < 200) showNew(fresh);
+    else { pending.push(...fresh); renderMore(); }
   }
 
   let liveVersion = "", liveOk = null;
@@ -417,7 +548,12 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
       setInterval(poll, LIVE_EVERY); // no Web Workers: an ordinary timer
     }
   }
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); }); // back on the tab: check right away
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return leaving();
+    poll(); // back on the tab: check right away
+    if (hiddenAt && Date.now() - hiddenAt > AWAY_MIN) setTimeout(() => showAway(hiddenAt), 1500); // after that check lands
+  });
+  window.addEventListener("pagehide", leaving);
 
   async function checkHistory() {
     try { arrived(ingest(await getJSON(FEED_URL))); }
@@ -433,6 +569,8 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     if (items.length) { renderFilters(); renderFeed(); }
     else $("#feed").innerHTML = `<p class="none">Can't load headlines right now. Retrying…</p>`;
     renderSpeed();
+    const lastSeen = +store("lastSeen") || 0;
+    if (lastSeen && Date.now() - lastSeen > AWAY_MIN) showAway(lastSeen);
     scheduleLive();
     setInterval(checkHistory, HISTORY_EVERY);
   }
@@ -475,6 +613,14 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     checkLive();
     checkHistory();
   });
+  $("#away").addEventListener("click", e => {
+    const b = e.target.closest("[data-away]");
+    if (!b) return;
+    if (b.dataset.away === "imp") { impOnly = true; $("#imp").checked = true; store("impOnly", "1"); }
+    awayMark = 0;
+    $("#away").hidden = true;
+    renderFeed();
+  });
   $("#more").addEventListener("click", () => {
     const p = pending; pending = []; renderMore(); showNew(p);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -488,6 +634,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     if (!b) return;
     const it = items.find(x => x.id === b.closest(".item").dataset.id);
     if (!it) return;
+    if (b.dataset.act === "dups") { expanded.has(it.id) ? expanded.delete(it.id) : expanded.add(it.id); renderFeed(); return; }
     const text = `${it.title}\n${it.link}`;
     if (b.dataset.act === "share" && navigator.share) {
       try { await navigator.share({ title: it.title, url: it.link }); return; } catch (err) { if (err.name === "AbortError") return; }
@@ -497,7 +644,39 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   });
 
   // Live IST clock.
-  const tick = () => { const d = new Date(); $("#clock").textContent = `${fClock.format(d)} · ${fTime.format(d)} IST`; };
+  // ---------- Market status (NSE hours, IST) ----------
+  const fParts = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  function istNow(d) {
+    const p = Object.fromEntries(fParts.formatToParts(d).map(x => [x.type, x.value]));
+    return { date: `${p.year}-${p.month}-${p.day}`, wd: p.weekday, min: (+p.hour % 24) * 60 + +p.minute };
+  }
+  const tradingDay = t => t.wd !== "Sat" && t.wd !== "Sun" && !HOLIDAYS.includes(t.date);
+  const dur = m => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+  function marketStatus(now) {
+    const t = istNow(now);
+    if (tradingDay(t)) {
+      if (t.min < 540) return ["closed", `Closed · opens in ${dur(555 - t.min)}`];
+      if (t.min < 555) return ["pre", `Pre-open · opens in ${dur(555 - t.min)}`];
+      if (t.min < 930) return ["open", `Market open · closes in ${dur(930 - t.min)}`];
+      if (t.min < 960) return ["post", "Closing session · till 4:00 PM"];
+    }
+    for (let i = 1; i <= 14; i++) {
+      const n = istNow(new Date(now.getTime() + i * 864e5));
+      if (tradingDay(n)) return ["closed", `Closed${HOLIDAYS.includes(t.date) ? " (holiday)" : ""} · opens ${i === 1 ? "tomorrow" : n.wd} 9:15 AM`];
+    }
+    return ["closed", "Closed"];
+  }
+  let lastMkt = "";
+  function renderMarket(d) {
+    const [kind, text] = marketStatus(d);
+    if (kind + text === lastMkt) return;
+    lastMkt = kind + text;
+    const el = $("#mkt");
+    el.className = "mkt " + kind;
+    el.textContent = text;
+  }
+
+  const tick = () => { const d = new Date(); $("#clock").textContent = `${fClock.format(d)} · ${fTime.format(d)} IST`; renderMarket(d); };
   tick();
   setInterval(tick, 1000);
 
