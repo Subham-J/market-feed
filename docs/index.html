@@ -173,9 +173,12 @@ button{font:inherit;color:inherit}
   #searchBtn[aria-expanded=true]{color:var(--red)}
   .switch .x{display:none}
   .switch{font-size:13px;gap:6px;padding:6px 2px}
-  .filters{padding:8px 12px;gap:6px}
-  .tpk{order:-2}
-  .sep{order:-1;margin:0 2px}
+  /* Sections get a full-width swipeable row; Topics and Sources share the row below */
+  .filters{padding:8px 12px;gap:8px;flex-wrap:wrap}
+  .scroller{flex:1 0 100%}
+  .sep{display:none}
+  .tpk{flex:1 1 0}
+  .tpk .pill{width:100%;justify-content:space-between}
   .filters .pill{min-height:34px;padding:5px 13px;font-size:14px}
   .item{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:14px 12px}
   .t{grid-column:1/-1;font-size:13px}
