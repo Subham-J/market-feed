@@ -385,16 +385,18 @@ button{font:inherit;color:inherit}
   let audio = null;
 
   // Section buttons, in this order (others go at the end).
-  const SECTION_ORDER = ["Latest", "Markets", "Economy", "Commodities", "Business", "Tech", "India", "Regulators"];
+  const SECTION_ORDER = ["Markets", "Economy", "Commodities", "Business", "Tech", "India", "Regulators"];
 
   // Commodity stories get their own section, and leave Markets and Economy
   // so those stay clean. A story counts as a commodity story when a
   // commodity comes first in its headline ("Gold rises…", "Sugar output…"),
   // not when one is only mentioned ("Bond yields fall on lower oil prices").
+  // "Latest" (the name some sites give their main feed) isn't shown as a
+  // section: "All" already lists every story, newest first.
   function sectionsOf(it) {
-    if (!it.isCommodity) return it.sources;
-    const rest = it.sources.filter(s => s !== "Markets" && s !== "Economy");
-    return [...rest.filter(s => s === "Latest"), "Commodities", ...rest.filter(s => s !== "Latest")];
+    const own = it.sources.filter(s => s !== "Latest");
+    if (!it.isCommodity) return own;
+    return ["Commodities", ...own.filter(s => s !== "Markets" && s !== "Economy")];
   }
 
   function enrich(it) {
@@ -517,7 +519,7 @@ button{font:inherit;color:inherit}
           <h3><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
           ${it.summary ? `<p>${esc(it.summary)}</p>` : ""}
           ${dupsHtml(it)}
-          <div class="meta"><span class="secs"><b class="site">${esc(it.site)}</b>${it.dups.length ? ' <span class="first">first</span>' : ""} · ${esc(sectionsOf(it).join(" · "))}</span>${it.tags.slice().sort((a, b) => tagRank(it, a) - tagRank(it, b)).slice(0, MAX_TAGS).map(t => `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span>`).join("")}</div>
+          <div class="meta"><span class="secs"><b class="site">${esc(it.site)}</b>${it.dups.length ? ' <span class="first">first</span>' : ""}${sectionsOf(it).length ? " · " + esc(sectionsOf(it).join(" · ")) : ""}</span>${it.tags.slice().sort((a, b) => tagRank(it, a) - tagRank(it, b)).slice(0, MAX_TAGS).map(t => `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span>`).join("")}</div>
         </div>
         <div class="acts">
           <button class="icon" data-act="share" title="Share" aria-label="Share">${ICON_SHARE}</button>
