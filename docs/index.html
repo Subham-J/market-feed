@@ -322,6 +322,9 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   }
 
   let liveVersion = "", liveOk = null;
+  // An older Worker sends no version code and always the full list: then
+  // check only every 30 seconds, so as not to download it every 10.
+  let oldWorker = false, lastFull = 0;
 
   function setLive(ok) {
     liveOk = ok;
@@ -354,6 +357,8 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
       if (newest) params.set("since", new Date(newest - OVERLAP).toISOString());
       const data = await getJSON(LIVE_URL + "?" + params);
       liveVersion = data.v || "";
+      oldWorker = !data.v;
+      if (oldWorker) lastFull = Date.now();
       if (!data.same) arrived(ingest(data));
       setLive(true);
     } catch {
@@ -367,7 +372,8 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   // "Web Worker", so a tiny one keeps the beat.
   let checking = false;
   async function poll() {
-    if (checking) return; // the previous check is still running
+    if (checking) return;
+    if (oldWorker && Date.now() - lastFull < 29000) return; // older Worker: every 30 s // the previous check is still running
     checking = true;
     try { await checkLive(); } finally { checking = false; }
   }
@@ -389,7 +395,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 
   async function start() {
     const [live, hist] = await Promise.allSettled([LIVE_URL ? getJSON(LIVE_URL) : Promise.reject(), getJSON(FEED_URL)]);
-    if (live.status === "fulfilled") { ingest(live.value); liveVersion = live.value.v || ""; }
+    if (live.status === "fulfilled") { ingest(live.value); liveVersion = live.value.v || ""; oldWorker = !live.value.v; lastFull = Date.now(); }
     if (hist.status === "fulfilled") ingest(hist.value);
     if (LIVE_URL) setLive(live.status === "fulfilled");
     items = [...byId.values()];
