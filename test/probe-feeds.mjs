@@ -50,6 +50,19 @@ for (const r of rows) {
   if (r.raw) console.log(`       raw item: ${r.raw}`);
   if (r.rawDates !== undefined) console.log(`       dates we couldn't read: ${r.rawDates || "(no date tags at all)"}`);
 }
-const failed = rows.filter(r => !r.ok).length;
-console.log(`\n${rows.length - failed} of ${rows.length} feeds OK`);
-if (!file && failed) process.exitCode = 1;
+// A feed that fails from here (GitHub) but that the live Worker reads fine
+// is only a warning: some sites block GitHub's servers but not Cloudflare's.
+let workerErrors = null;
+if (!file) {
+  try {
+    const html = await readFile("docs/index.html", "utf8");
+    const live = /const LIVE_URL = "([^"]*)"/.exec(html)?.[1];
+    if (live) workerErrors = (await (await fetch(live, { signal: AbortSignal.timeout(20000) })).json()).errors || [];
+  } catch {}
+}
+const failed = rows.filter(r => !r.ok);
+const serious = failed.filter(r => !workerErrors || workerErrors.includes(`${r.f.site} ${r.f.section}`));
+for (const r of failed) if (!serious.includes(r))
+  console.log(`WARN | ${r.f.site} — ${r.f.section}: fails from GitHub, but the live Worker reads it fine`);
+console.log(`\n${rows.length - failed.length} of ${rows.length} feeds OK${failed.length > serious.length ? `, ${failed.length - serious.length} only blocked from GitHub` : ""}`);
+if (!file && serious.length) process.exitCode = 1;
