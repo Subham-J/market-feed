@@ -222,25 +222,40 @@ async function download(f) {
 }
 
 // Brings every due feed up to date. Downloads run in parallel (waiting
-// costs no computing time); reading them is limited per request, breaking
-// feeds first, so a freshly started Worker spreads the work over a few
-// requests instead of one big one.
-async function updateFeeds() {
-  const now = Date.now();
-  const due = FEEDS.filter(f => !seen.has(f.url) || now >= seen.get(f.url).next);
-  const got = await Promise.allSettled(due.map(download));
-  const order = due.map((f, i) => [f, got[i]]).sort((a, b) => (b[0].fast ? 1 : 0) - (a[0].fast ? 1 : 0));
-  let parses = 0;
-  for (const [f, r] of order) {
+// costs no computing time), each one read as soon as it arrives, at most
+// MAX_PARSES per request. The answer waits at most WAIT_FOR_FEEDS for them:
+// a slow site keeps downloading in the background and its news comes with
+// the next answer, instead of delaying everyone's.
+const WAIT_FOR_FEEDS = 700;
+const inflight = new Map(); // url -> download in progress
+
+function refreshFeed(f, budget) {
+  if (inflight.has(f.url)) return inflight.get(f.url);
+  const job = (async () => {
     const prev = seen.get(f.url);
+    let d;
+    try { d = await download(f); }
+    catch { seen.set(f.url, { ...(prev || { items: [] }), failed: true, next: Date.now() + (f.fast ? FAST_EVERY : SLOW_EVERY) }); return; }
     const next = Date.now() + (f.fast ? FAST_EVERY : SLOW_EVERY);
-    if (r.status === "rejected") { seen.set(f.url, { ...(prev || { items: [] }), failed: true, next }); continue; }
-    const d = r.value;
-    if (d.notModified || prev?.hash === d.hash) { seen.set(f.url, { ...prev, failed: false, next }); continue; }
-    if (parses >= MAX_PARSES) continue; // still due: read on the next request
-    parses++;
+    if (d.notModified || prev?.hash === d.hash) { seen.set(f.url, { ...prev, failed: false, next }); return; }
+    if (budget.left <= 0) return; // still due: read on the next request
+    budget.left--;
     seen.set(f.url, { etag: d.etag, modified: d.modified, hash: d.hash, items: parseFeed(new TextDecoder().decode(d.bytes), f, PER_FEED), failed: false, next });
-  }
+  })().finally(() => inflight.delete(f.url));
+  inflight.set(f.url, job);
+  return job;
+}
+
+async function updateFeeds(ctx) {
+  const now = Date.now();
+  const budget = { left: MAX_PARSES };
+  // Breaking feeds first, so they get the reading budget on a fresh start.
+  const due = FEEDS.filter(f => !inflight.has(f.url) && (!seen.has(f.url) || now >= seen.get(f.url).next))
+    .sort((a, b) => (b.fast ? 1 : 0) - (a.fast ? 1 : 0));
+  for (const f of due) refreshFeed(f, budget);
+  const all = Promise.allSettled([...inflight.values()]);
+  ctx?.waitUntil?.(all); // let slow downloads finish after we answer
+  await Promise.race([all, new Promise(r => setTimeout(r, WAIT_FOR_FEEDS))]);
 }
 
 // Merges all feeds' items into one list.
@@ -268,8 +283,8 @@ export async function build() {
 let cache = null;
 const DATE_ONLY_DAYS = 2; // date-only items (SEBI) are always sent if this recent
 
-async function refresh() {
-  await updateFeeds();
+async function refresh(ctx) {
+  await updateFeeds(ctx);
   const key = FEEDS.map(f => { const e = seen.get(f.url); return e ? `${e.hash || ""}${e.failed ? "!" : ""}` : "-"; }).join("|");
   if (cache && cache.key === key) { cache.at = Date.now(); return; } // nothing changed: no rebuilding
   const items = merged();
@@ -299,14 +314,14 @@ function answer(url) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env, ctx) {
     const headers = {
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Origin": ALLOW_ORIGIN,
       "Cache-Control": "no-store",
     };
     if (request.method === "OPTIONS") return new Response(null, { headers });
-    if (!cache || Date.now() - cache.at > FRESH_FOR) await refresh();
+    if (!cache || Date.now() - cache.at > FRESH_FOR) await refresh(ctx);
     return new Response(answer(new URL(request.url)), { headers });
   },
 };
