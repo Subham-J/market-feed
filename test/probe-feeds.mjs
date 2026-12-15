@@ -34,7 +34,7 @@ const rows = await Promise.all(feeds.map(async f => {
     if (!items.length) r.head = xml.slice(0, 160).replace(/\s+/g, " ");
     if (detail) r.raw = (/<item\b[\s\S]*?<\/item>/i.exec(xml)?.[0] || "").replace(/\s+/g, " ").slice(0, 500);
   } catch (e) { r.error = e.message; }
-  r.ok = r.status === 200 && r.items > 0 && !r.future;
+  r.ok = r.status === 200 && r.items > 0 && !r.future && r.newestMin !== null; // no readable dates counts as a failure
   return r;
 }));
 
