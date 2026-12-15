@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written test file in standard RSS 2.0 format. Not real news. -->
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Test feed</title>
+    <link>https://example.com/</link>
+    <item>
+      <title>Test headline three, arrives later</title>
+      <link>https://example.com/news/three</link>
+      <pubDate>Tue, 15 Dec 2026 11:00:00 +0530</pubDate>
+      <description>Third test summary.</description>
+    </item>
+    <item>
+      <title><![CDATA[Test headline one & more]]></title>
+      <link>https://example.com/news/one</link>
+      <guid isPermaLink="false">test-1</guid>
+      <pubDate>Tue, 15 Dec 2026 09:30:00 +0530</pubDate>
+      <description><![CDATA[<p>First <b>test</b> summary.</p>]]></description>
+      <media:content url="https://example.com/img/one.jpg" medium="image"/>
+    </item>
+    <item>
+      <title>Test headline two</title>
+      <link>https://example.com/news/two</link>
+      <pubDate>Tue, 15 Dec 2026 10:05:00 +0530</pubDate>
+      <description>Second test summary with &lt;script&gt;alert(1)&lt;/script&gt; inside.</description>
+      <enclosure url="https://example.com/img/two.jpg" type="image/jpeg" length="0"/>
+    </item>
+    <item>
+      <title>Item with no link is skipped</title>
+    </item>
+  </channel>
+</rss>
