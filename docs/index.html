@@ -70,6 +70,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px}
 .tag{padding:2px 8px;border-radius:4px;background:var(--chip);font-weight:600;letter-spacing:.02em}
 .secs{color:var(--grey);margin-right:4px}
+.site{color:var(--ink);font-weight:600}
 .acts{display:flex;gap:2px;align-items:start;opacity:.55}
 .item:hover .acts,.acts:focus-within{opacity:1}
 .acts .icon{width:36px;height:36px}
@@ -122,12 +123,13 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     <div id="sections" style="display:contents"></div>
     <span class="sep"></span>
     <select class="pill" id="topic" aria-label="Topic"></select>
+    <select class="pill" id="site" aria-label="Source"></select>
     <input id="q" type="search" placeholder="Search" aria-label="Search headlines">
   </nav>
 
   <button id="more" hidden></button>
   <main id="feed"></main>
-  <p class="foot">Headlines and summaries: CNBC-TV18 RSS. Each item links to the original article. Times in IST. “Important” and topic tags are matched by keywords, not editorial judgement.</p>
+  <p class="foot">Headlines and summaries from the RSS feeds of CNBC-TV18, Economic Times, Livemint, Business Standard, Hindu BusinessLine, NDTV Profit, RBI and SEBI. Each item links to the original article. Times in IST. “Important” and topic tags are matched by keywords, not editorial judgement.</p>
 </div>
 <div id="toast" role="status"></div>
 
@@ -137,7 +139,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   const FEED_URL = "feed.json";        // history, saved by GitHub every ~10 minutes
   const LIVE_URL = "https://market-flash.vedanshinfomarket.workers.dev/"; // the Cloudflare Worker (worker/worker.js)
   const LIVE_EVERY = 30 * 1000;        // ask the Worker every 30 seconds
-  const HISTORY_EVERY = 5 * 60 * 1000; // re-read the history every 5 minutes
+  const HISTORY_EVERY = 10 * 60 * 1000; // re-read the history every 10 minutes
 
   // A headline counts as "important" if it matches any of these.
   const IMPORTANT = /\b(sensex|nifty|rbi|repo rate|monetary policy|mpc|sebi|rate (cut|hike)s?|gdp|inflation|cpi|wpi|fii|fiis|fpi|fpis|budget|gst council|fed|federal reserve|record high|all-time high|crash(es|ed)?|plunges?|tanks?|slumps?|soars?|surges?|circuit|block deal|bulk deal|stocks to watch|closing bell|opening bell)\b/i;
@@ -176,11 +178,17 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     return (k === today ? "Today · " : k === yest ? "Yesterday · " : "") + fDay.format(d);
   };
 
-  let items = [], pending = [], byId = new Map(), sections = [];
+  let items = [], pending = [], byId = new Map(), site = "";
   let sel = "All", topic = "", q = "", impOnly = store("impOnly") === "1", alerts = store("alerts") === "1";
   let audio = null;
 
+  // Section buttons, in this order (others go at the end).
+  const SECTION_ORDER = ["Latest", "Markets", "Economy", "Business", "Tech", "India", "Regulators"];
+
   function enrich(it) {
+    // Headlines saved before more sites were added are all CNBC-TV18.
+    it.site ||= "CNBC-TV18";
+    it.sources = (it.sources || []).map(s => s === "Market" ? "Markets" : s);
     const text = it.title + " " + it.summary;
     it.hot = IMPORTANT.test(it.title);
     it.tags = TOPICS.filter(([, re]) => re.test(text)).map(([l]) => l);
@@ -192,6 +200,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     const s = q.trim().toLowerCase();
     return items.filter(it =>
       (sel === "All" || it.sources.includes(sel)) &&
+      (!site || it.site === site) &&
       (!topic || it.tags.includes(topic)) &&
       (!impOnly || it.hot) &&
       (!s || (it.title + " " + it.summary).toLowerCase().includes(s))
@@ -209,11 +218,13 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
       const head = k !== last ? `<h2 class="day">${esc(dayLabel(it.date))}</h2>` : "";
       last = k;
       return head + `<article class="item${it.hot ? " hot" : ""}${it.fresh ? " fresh" : ""}" data-id="${esc(it.id)}">
-        <time class="t" datetime="${it.date.toISOString()}">${fTime.format(it.date)}</time>
+        ${it.dateOnly
+          ? `<time class="t" datetime="${it.date.toISOString()}" title="This source gives the date but not the time">—</time>`
+          : `<time class="t" datetime="${it.date.toISOString()}">${fTime.format(it.date)}</time>`}
         <div>
           <h3><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
           ${it.summary ? `<p>${esc(it.summary)}</p>` : ""}
-          <div class="meta"><span class="secs">${esc(it.sources.join(" · "))}</span>${it.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+          <div class="meta"><span class="secs"><b class="site">${esc(it.site)}</b> · ${esc(it.sources.join(" · "))}</span>${it.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
         </div>
         <div class="acts">
           <button class="icon" data-act="share" title="Share" aria-label="Share">${ICON_SHARE}</button>
@@ -225,13 +236,20 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   }
 
   function renderFilters() {
-    const n = name => items.filter(it => name === "All" || it.sources.includes(name)).length;
+    const rank = s => (SECTION_ORDER.indexOf(s) + 1) || 99;
+    const sections = [...new Set(items.flatMap(it => it.sources))].sort((a, b) => rank(a) - rank(b));
     $("#sections").innerHTML = ["All", ...sections].map(s =>
       `<button class="pill${sel === s ? " on" : ""}" data-s="${esc(s)}" aria-pressed="${sel === s}">${esc(s)}</button>`).join("");
     const counts = Object.fromEntries(TOPICS.map(([l]) => [l, items.filter(it => it.tags.includes(l)).length]));
     $("#topic").innerHTML = `<option value="">All topics</option>` +
       TOPICS.map(([l]) => `<option value="${esc(l)}"${topic === l ? " selected" : ""}>${esc(l)} (${counts[l]})</option>`).join("");
     $("#topic").classList.toggle("on", !!topic);
+    const perSite = {};
+    for (const it of items) perSite[it.site] = (perSite[it.site] || 0) + 1;
+    const sites = Object.keys(perSite).sort((a, b) => perSite[b] - perSite[a]);
+    $("#site").innerHTML = `<option value="">All sources</option>` +
+      sites.map(x => `<option value="${esc(x)}"${site === x ? " selected" : ""}>${esc(x)} (${perSite[x]})</option>`).join("");
+    $("#site").classList.toggle("on", !!site);
   }
 
   function renderMore() {
@@ -282,7 +300,6 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 
   // Add headlines we haven't seen before; returns the new ones.
   function ingest(data) {
-    if (data.sections?.length) sections = data.sections;
     const incoming = [];
     for (const it of data.items || []) {
       if (!it.published) continue;
@@ -340,6 +357,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     if (b) { sel = b.dataset.s; renderFilters(); renderFeed(); }
   });
   $("#topic").addEventListener("change", e => { topic = e.target.value; renderFilters(); renderFeed(); });
+  $("#site").addEventListener("change", e => { site = e.target.value; renderFilters(); renderFeed(); });
   $("#q").addEventListener("input", e => { q = e.target.value; renderFeed(); });
   $("#imp").checked = impOnly;
   $("#imp").addEventListener("change", e => { impOnly = e.target.checked; store("impOnly", impOnly ? "1" : "0"); renderFeed(); });

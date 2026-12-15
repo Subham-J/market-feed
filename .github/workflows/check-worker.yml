@@ -1,25 +1,22 @@
 name: Check worker
 
-# Makes sure the Cloudflare Worker reads the real CNBC-TV18 feeds exactly
-# like the GitHub fetcher does.
+# Tests the shared RSS reader, every real feed, and the deployed Worker.
 on:
   push:
-    paths: ["worker/**", "scripts/**", "test/**", "feeds.json", "docs/index.html"]
+    paths: ["worker/**", "scripts/**", "test/**", "docs/index.html", ".github/workflows/check-worker.yml"]
   workflow_dispatch:
 
 jobs:
-  compare:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Test files
-        run: node test/compare-parsers.mjs
-      - name: Real CNBC-TV18 feeds
-        run: node test/compare-parsers.mjs --live
+      - name: Reader tests
+        run: node test/test-parser.mjs
+      - name: Real feeds
+        run: node test/probe-feeds.mjs
       - name: Deployed Worker
         run: node test/check-live.mjs

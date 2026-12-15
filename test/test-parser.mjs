@@ -1,0 +1,43 @@
+// Checks the shared RSS reader in worker/worker.js on hand-written cases.
+//   node test/test-parser.mjs
+import { readFile } from "node:fs/promises";
+import assert from "node:assert/strict";
+import { parseFeed, parseDate, mergeInto } from "../worker/worker.js";
+
+const feed = { site: "Test", section: "Markets" };
+let n = 0;
+const check = (name, fn) => { fn(); n++; console.log("ok -", name); };
+
+const a = parseFeed(await readFile("test/sample-rss.xml", "utf8"), feed);
+check("reads items, skips one without a link", () => assert.equal(a.length, 2));
+check("CDATA title and & sign", () => assert.equal(a[0].title, "Test headline one & more"));
+check("HTML removed from summary", () => assert.equal(a[0].summary, "First test summary."));
+check("escaped HTML stays as text", () => assert.equal(a[1].summary, "Second test summary with alert(1) inside."));
+check("guid used as id", () => assert.equal(a[0].id, "test-1"));
+check("link used as id when no guid", () => assert.equal(a[1].id, "https://example.com/news/two"));
+check("media:content picture", () => assert.equal(a[0].image, "https://example.com/img/one.jpg"));
+check("enclosure picture", () => assert.equal(a[1].image, "https://example.com/img/two.jpg"));
+check("standard date with +0530", () => assert.equal(a[0].published, "2026-12-15T04:00:00.000Z"));
+check("site and section", () => { assert.equal(a[0].site, "Test"); assert.deepEqual(a[0].sources, ["Markets"]); });
+
+const rupee = parseFeed(`<rss><channel><item><title>Auction</title><link>https://rbi.example/1</link><description><![CDATA[<table><tr><td>Amount (&#8377; crore) &amp; yield &#x20B9;</td></tr></table>]]></description></item></channel></rss>`, feed);
+check("numeric entities become ₹ (RBI)", () => assert.equal(rupee[0].summary, "Amount (₹ crore) & yield ₹"));
+
+const sebi = parseDate("15 Dec, 2026 +0530");
+check("SEBI date without time", () => { assert.equal(sebi.dateOnly, true); assert.equal(sebi.date.toISOString(), "2026-12-14T18:30:00.000Z"); });
+const nse = parseDate("16-Dec-2026 01:41:01");
+check("NSE date is Indian time", () => { assert.equal(nse.dateOnly, false); assert.equal(nse.date.toISOString(), "2026-12-15T20:11:01.000Z"); });
+check("bad date gives no date", () => assert.equal(parseDate("soon").date, null));
+
+const long = parseFeed(`<rss><channel><item><title>x</title><link>https://a.b/c</link><description>${"word ".repeat(100)}</description></item></channel></rss>`, feed)[0].summary;
+check("long summary ends at a whole word", () => { assert.ok(long.endsWith("word…")); assert.ok(long.length <= 301); });
+
+const many = parseFeed("<rss><channel>" + Array.from({ length: 10 }, (_, i) => `<item><title>t${i}</title><link>https://a.b/${i}</link></item>`).join("") + "</channel></rss>", feed, 4);
+check("limit on items per feed", () => assert.equal(many.length, 4));
+
+const byId = new Map();
+mergeInto(byId, parseFeed(`<rss><channel><item><title>t</title><link>https://a.b/1</link></item></channel></rss>`, { site: "S", section: "Latest" }));
+const added = mergeInto(byId, parseFeed(`<rss><channel><item><title>t</title><link>https://a.b/1</link></item></channel></rss>`, { site: "S", section: "Markets" }));
+check("same story in two sections kept once", () => { assert.equal(added, 0); assert.deepEqual(byId.get("https://a.b/1").sources, ["Latest", "Markets"]); });
+
+console.log(`\nAll ${n} checks passed`);
