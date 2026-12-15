@@ -58,7 +58,37 @@ button{font:inherit;color:inherit}
 .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
 select.pill{appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;font:inherit;color:inherit}
 select.pill.on{background-color:var(--ink);color:var(--panel)}
-#topic,#site{max-width:210px}
+#site{max-width:210px}
+/* Topic picker */
+.tpk{position:relative}
+#topicBtn{display:inline-flex;align-items:center;gap:8px}
+#topicBtn::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:2px}
+#topicBtn[aria-expanded=true]::after{transform:rotate(-135deg) translateY(-1px)}
+#topicBtn .n{background:var(--red);color:#fff;border-radius:9px;font-size:12px;font-weight:700;padding:0 7px;line-height:18px}
+.tpanel{position:absolute;z-index:20;top:calc(100% + 8px);left:0;width:min(560px,calc(100vw - 32px));max-height:min(70vh,560px);display:flex;flex-direction:column;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.tpanel[hidden]{display:none}
+.tp-head{display:flex;gap:8px;align-items:center;padding:12px;border-bottom:1px solid var(--line)}
+.tp-head input{flex:1;min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.tp-head button{min-height:38px;padding:4px 12px;border:0;border-radius:10px;background:var(--chip);cursor:pointer;font-size:14px}
+.tp-body{overflow:auto;padding:4px 12px 12px}
+.tp-group h4{margin:12px 0 8px;font-size:12px;font-weight:600;color:var(--grey);display:flex;align-items:center;gap:6px}
+.tp-group h4 i{width:8px;height:8px;border-radius:50%}
+.tp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tchip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border:1.5px solid transparent;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;letter-spacing:.02em}
+.tchip small{font-weight:500;opacity:.7}
+.tchip:hover{filter:brightness(.97)}
+.tchip[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.tchip[aria-pressed=true]::before{content:"✓";font-size:12px}
+.tp-none{color:var(--grey);padding:16px 0;font-size:14px}
+.tpanel.right{left:auto;right:0}
+.tp-grip{display:none}
+/* Phones: a bottom sheet */
+@media(max-width:720px){
+  .tpanel,.tpanel.right{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:78vh;border-radius:18px 18px 0 0;border-bottom:0;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+  .tp-grip{display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0}
+  .tp-body{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+}
 #q{margin-left:auto;width:220px;min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:19px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
 
 /* Feed */
@@ -152,7 +182,10 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   <nav class="filters" aria-label="Filters">
     <div id="sections" style="display:contents"></div>
     <span class="sep"></span>
-    <select class="pill" id="topic" aria-label="Topic"></select>
+    <div class="tpk">
+      <button class="pill" id="topicBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="topicPanel">All topics</button>
+      <div id="topicPanel" class="tpanel" role="dialog" aria-label="Choose topics" hidden></div>
+    </div>
     <select class="pill" id="site" aria-label="Source"></select>
     <input id="q" type="search" placeholder="Search" aria-label="Search headlines">
   </nav>
@@ -298,7 +331,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   };
 
   let items = [], pending = [], byId = new Map(), site = "";
-  let sel = "All", topic = "", q = "", impOnly = store("impOnly") === "1", alerts = store("alerts") === "1";
+  let sel = "All", topics = new Set(), topicSearch = "", q = "", impOnly = store("impOnly") === "1", alerts = store("alerts") === "1";
   let audio = null;
 
   // Section buttons, in this order (others go at the end).
@@ -403,7 +436,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     const pass = it =>
       (sel === "All" || sectionsOf(it).includes(sel)) &&
       (!site || it.site === site) &&
-      (!topic || it.tags.includes(topic)) &&
+      (!topics.size || it.tags.some(t => topics.has(t))) &&
       (!impOnly || it.hot) &&
       (!s || (it.title + " " + it.summary).toLowerCase().includes(s));
     const onPage = new Set(items);
@@ -458,16 +491,52 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
       <span class="later">+${fmtLag(d.date - it.date)} later</span> — ${esc(d.title)}</a></li>`).join("")}</ul>`;
   }
 
+  // ---------- Topic picker: coloured chips by group, several can be chosen ----------
+  let topicCounts = {};
+  const KIND_DOT = { corp: "#2f7637", pol: "#69479e", idx: "#2f5d9e", glb: "#9c3a5a", com: "#8f5f17", fx: "#1f7469", sec: "#6b7280" };
+  function renderTopicPanel(keepFocus) {
+    const f = topicSearch.trim().toLowerCase();
+    const groups = KINDS.map(([k, name]) => {
+      const chips = TOPICS.filter(([l, , kind]) => kind === k && (topicCounts[l] || topics.has(l)) && (!f || l.toLowerCase().includes(f)))
+        .map(([l]) => `<button class="tchip tag ${k}" data-t="${esc(l)}" aria-pressed="${topics.has(l)}">${esc(l)} <small>${topicCounts[l] || 0}</small></button>`).join("");
+      return chips ? `<div class="tp-group"><h4><i style="background:${KIND_DOT[k]}"></i>${esc(name)}</h4><div class="tp-chips">${chips}</div></div>` : "";
+    }).join("");
+    const panel = $("#topicPanel");
+    if (!panel.firstChild) {
+      panel.innerHTML = `<div class="tp-grip"></div><div class="tp-head"><input id="topicFind" type="search" placeholder="Find a topic" aria-label="Find a topic" autocomplete="off">` +
+        `<button data-tp="clear">Clear</button><button data-tp="done">Done</button></div><div class="tp-body"></div>`;
+    }
+    panel.querySelector(".tp-body").innerHTML = groups || `<p class="tp-none">No topics match “${esc(topicSearch)}”.</p>`;
+    if (keepFocus) panel.querySelector("#topicFind").focus();
+  }
+  function openTopics(open) {
+    const panel = $("#topicPanel");
+    panel.hidden = !open;
+    $("#topicBtn").setAttribute("aria-expanded", open);
+    if (!open) return;
+    renderTopicPanel();
+    panel.querySelector("#topicFind").value = topicSearch;
+    // Open towards the side with room (the button can be on the right).
+    panel.classList.remove("right");
+    const btn = $("#topicBtn").getBoundingClientRect();
+    if (btn.left + panel.offsetWidth > innerWidth - 16) panel.classList.add("right");
+    // Type straight away with a mouse; on touch screens don't pop up the keyboard.
+    if (matchMedia("(pointer: fine)").matches) panel.querySelector("#topicFind").focus({ preventScroll: true });
+  }
+
   function renderFilters() {
     const rank = s => (SECTION_ORDER.indexOf(s) + 1) || 99;
     const sections = [...new Set(items.flatMap(sectionsOf))].sort((a, b) => rank(a) - rank(b));
     $("#sections").innerHTML = ["All", ...sections].map(s =>
       `<button class="pill${sel === s ? " on" : ""}" data-s="${esc(s)}" aria-pressed="${sel === s}">${esc(s)}</button>`).join("");
     const counts = Object.fromEntries(TOPICS.map(([l]) => [l, items.filter(it => it.tags.includes(l)).length]));
-    $("#topic").innerHTML = `<option value="">All topics</option>` + KINDS.map(([k, name]) =>
-      `<optgroup label="${esc(name)}">` + TOPICS.filter(t => t[2] === k && (counts[t[0]] || topic === t[0])).map(([l]) =>
-        `<option value="${esc(l)}"${topic === l ? " selected" : ""}>${esc(l)} (${counts[l]})</option>`).join("") + `</optgroup>`).join("");
-    $("#topic").classList.toggle("on", !!topic);
+    topicCounts = counts;
+    const btn = $("#topicBtn");
+    btn.classList.toggle("on", topics.size > 0);
+    btn.innerHTML = topics.size === 0 ? "All topics"
+      : topics.size === 1 ? esc([...topics][0])
+      : `Topics <span class="n">${topics.size}</span>`;
+    if (!$("#topicPanel").hidden) renderTopicPanel();
     const perSite = {};
     for (const it of items) perSite[it.site] = (perSite[it.site] || 0) + 1;
     const sites = Object.keys(perSite).sort((a, b) => perSite[b] - perSite[a]);
@@ -695,7 +764,23 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     const b = e.target.closest(".pill");
     if (b) { sel = b.dataset.s; renderFilters(); renderFeed(); }
   });
-  $("#topic").addEventListener("change", e => { topic = e.target.value; renderFilters(); renderFeed(); });
+  $("#topicBtn").addEventListener("click", e => { e.stopPropagation(); openTopics($("#topicPanel").hidden); });
+  $("#topicPanel").addEventListener("click", e => {
+    e.stopPropagation();
+    const chip = e.target.closest(".tchip");
+    if (chip) {
+      const t = chip.dataset.t;
+      topics.has(t) ? topics.delete(t) : topics.add(t);
+      renderFilters(); renderFeed();
+      return;
+    }
+    const b = e.target.closest("[data-tp]");
+    if (b?.dataset.tp === "clear") { topics.clear(); renderFilters(); renderFeed(); }
+    if (b?.dataset.tp === "done") openTopics(false);
+  });
+  $("#topicPanel").addEventListener("input", e => { if (e.target.id === "topicFind") { topicSearch = e.target.value; renderTopicPanel(true); } });
+  document.addEventListener("click", e => { if (!$("#topicPanel").hidden && !e.target.closest(".tpk")) openTopics(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#topicPanel").hidden) { openTopics(false); $("#topicBtn").focus(); } });
   $("#site").addEventListener("change", e => { site = e.target.value; renderFilters(); renderFeed(); });
   $("#q").addEventListener("input", e => { q = e.target.value; renderFeed(); });
   $("#imp").checked = impOnly;
