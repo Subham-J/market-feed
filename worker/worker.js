@@ -14,7 +14,8 @@
 export const SECTIONS = ["Latest", "Markets", "Economy", "Business", "Tech", "India", "Regulators"];
 
 // "fast: true" marks the feeds where new stories appear first (each site's
-// latest/markets feed, RBI press releases): they are read every 5 seconds.
+// latest/markets feed): they are read every 5 seconds. Government sites
+// (RBI, SEBI) publish a few items a day and may block frequent readers.
 // The others mostly add section labels to the same stories: every 20 seconds.
 export const FEEDS = [
   { site: "CNBC-TV18", section: "Latest",   url: "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/latest.xml", fast: true },
@@ -40,7 +41,7 @@ export const FEEDS = [
 
   { site: "NDTV Profit", section: "Latest", url: "https://feeds.feedburner.com/ndtvprofit-latest", fast: true },
 
-  { site: "RBI",  section: "Regulators", url: "https://www.rbi.org.in/pressreleases_rss.xml", fast: true },
+  { site: "RBI",  section: "Regulators", url: "https://www.rbi.org.in/pressreleases_rss.xml" },
   { site: "RBI",  section: "Regulators", url: "https://www.rbi.org.in/notifications_rss.xml" },
   { site: "SEBI", section: "Regulators", url: "https://www.sebi.gov.in/sebirss.xml" },
 ];

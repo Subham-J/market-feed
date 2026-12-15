@@ -17,12 +17,16 @@ jobs:
       - name: Page script
         run: node test/check-page.mjs
       - name: Reader tests
+        if: always()   # run even if an earlier step failed
         run: node test/test-parser.mjs
       - name: Real feeds
+        if: always()   # run even if an earlier step failed
         run: node test/probe-feeds.mjs
       - name: Deployed Worker
+        if: always()   # run even if an earlier step failed
         run: node test/check-live.mjs
       - name: Worker response size
+        if: always()   # run even if an earlier step failed
         run: |
           URL=$(grep -oP 'const LIVE_URL = "\K[^"]+' docs/index.html)
           [ -z "$URL" ] && exit 0
