@@ -1,5 +1,8 @@
 {
   "feeds": [
-    { "name": "CNBC-TV18 Market", "url": "" }
+    { "name": "Latest",   "url": "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/latest.xml" },
+    { "name": "Market",   "url": "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/market.xml" },
+    { "name": "Economy",  "url": "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/economy.xml" },
+    { "name": "Business", "url": "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/business.xml" }
   ]
 }

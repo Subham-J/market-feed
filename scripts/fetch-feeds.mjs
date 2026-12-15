@@ -70,7 +70,7 @@ export function parseFeed(xml, source) {
       summary: plain(it.description || it.summary || it.content),
       image: imageOf(it),
       published: isNaN(when) ? null : when.toISOString(),
-      source,
+      sources: [source],
     };
   }).filter(x => x.title && x.link);
 }
@@ -95,21 +95,28 @@ async function main() {
     }
   }
 
-  // Merge: keep the first time we saw each item, add anything new.
+  // Merge: one entry per story. A story found in several feeds
+  // (say Latest and Market) is kept once, tagged with each section.
   const seen = new Map(old.map(x => [x.id, x]));
   const now = new Date().toISOString();
   let added = 0;
   for (const it of fresh) {
-    if (seen.has(it.id)) continue;
+    const had = seen.get(it.id);
+    if (had) {
+      for (const s of it.sources) if (!had.sources.includes(s)) had.sources.push(s);
+      continue;
+    }
     seen.set(it.id, { ...it, published: it.published || now });
     added++;
   }
+  const order = feeds.map(f => f.name);
+  for (const it of seen.values()) it.sources.sort((a, b) => order.indexOf(a) - order.indexOf(b));
 
   const items = [...seen.values()]
     .sort((a, b) => (b.published || "").localeCompare(a.published || ""))
     .slice(0, KEEP);
 
-  await writeFile(OUT_FILE, JSON.stringify({ updated: now, errors, items }, null, 1) + "\n");
+  await writeFile(OUT_FILE, JSON.stringify({ updated: now, sections: order, errors, items }, null, 1) + "\n");
   console.log(`Saved ${items.length} items (${added} new) to ${OUT_FILE}`);
   if (errors.length && !fresh.length) process.exitCode = 1;
 }
