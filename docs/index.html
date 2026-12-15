@@ -23,6 +23,12 @@ button{font:inherit;color:inherit}
 .brand{font-family:Archivo,Inter,sans-serif;font-weight:800;font-stretch:112%;font-size:22px;line-height:1;margin:0;white-space:nowrap}
 .brand span{color:var(--red)}
 #clock{color:var(--grey);font-variant-numeric:tabular-nums;font-size:16px;white-space:nowrap}
+.livetag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#1f8a4c;background:light-dark(#e9f6ee,#16261d);padding:3px 10px;border-radius:12px}
+.livetag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 2s infinite}
+.livetag.down{color:var(--grey);background:var(--chip)}
+.livetag.down::before{animation:none}
+.livetag[hidden]{display:none}
+@keyframes pulse{50%{opacity:.3}}
 .tools{margin-left:auto;display:flex;align-items:center;gap:6px}
 .switch{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--grey);white-space:nowrap;padding:6px 4px}
 .switch input{position:absolute;opacity:0;width:1px;height:1px}
@@ -97,6 +103,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   <header class="top">
     <h1 class="brand">Market <span>Flash</span></h1>
     <div id="clock">IST</div>
+    <span id="live" class="livetag" hidden>Live</span>
     <div class="tools">
       <label class="switch" title="Show only important news">
         <span class="lbl">Important<span class="x"> only</span></span>
@@ -127,8 +134,10 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 <script>
 {
   // ---------- Settings you can edit ----------
-  const FEED_URL = "feed.json";
-  const CHECK_EVERY = 60 * 1000; // look for new headlines every minute
+  const FEED_URL = "feed.json";        // history, saved by GitHub every ~10 minutes
+  const LIVE_URL = "";                 // your Cloudflare Worker's address, e.g. "https://market-flash.yourname.workers.dev"
+  const LIVE_EVERY = 30 * 1000;        // ask the Worker every 30 seconds
+  const HISTORY_EVERY = 5 * 60 * 1000; // re-read the history every 5 minutes
 
   // A headline counts as "important" if it matches any of these.
   const IMPORTANT = /\b(sensex|nifty|rbi|repo rate|monetary policy|mpc|sebi|rate (cut|hike)s?|gdp|inflation|cpi|wpi|fii|fiis|fpi|fpis|budget|gst council|fed|federal reserve|record high|all-time high|crash(es|ed)?|plunges?|tanks?|slumps?|soars?|surges?|circuit|block deal|bulk deal|stocks to watch|closing bell|opening bell)\b/i;
@@ -167,7 +176,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     return (k === today ? "Today · " : k === yest ? "Yesterday · " : "") + fDay.format(d);
   };
 
-  let items = [], pending = [], known = new Set(), sections = [];
+  let items = [], pending = [], byId = new Map(), sections = [];
   let sel = "All", topic = "", q = "", impOnly = store("impOnly") === "1", alerts = store("alerts") === "1";
   let audio = null;
 
@@ -265,25 +274,64 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     }
   }
 
-  async function check(first) {
-    const btn = $("#refresh");
-    btn.classList.remove("spin"); void btn.offsetWidth; btn.classList.add("spin");
-    try {
-      const res = await fetch(FEED_URL + "?t=" + Date.now(), { cache: "no-store" });
-      if (!res.ok) throw new Error(res.status);
-      const data = await res.json();
-      sections = data.sections || sections;
-      const incoming = (data.items || []).filter(it => it.published && !known.has(it.id)).map(it => (known.add(it.id), enrich(it)));
-      if (first) { items = incoming; renderFilters(); renderFeed(); return; }
-      if (!incoming.length) return;
-      alertFor(incoming);
-      // At the top of the page: slide new headlines straight in. Scrolled down: offer a button.
-      if (window.scrollY < 200) showNew(incoming);
-      else { pending.push(...incoming); renderMore(); }
-    } catch {
-      if (first) $("#feed").innerHTML = `<p class="none">Can't load headlines right now. Retrying every minute.</p>`;
-      else toast("Couldn't reach the feed. Will retry.");
+  async function getJSON(url) {
+    const res = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    return res.json();
+  }
+
+  // Add headlines we haven't seen before; returns the new ones.
+  function ingest(data) {
+    if (data.sections?.length) sections = data.sections;
+    const incoming = [];
+    for (const it of data.items || []) {
+      if (!it.published) continue;
+      it.sources = it.sources || [];
+      const had = byId.get(it.id);
+      if (had) { for (const s of it.sources) if (!had.sources.includes(s)) had.sources.push(s); continue; }
+      byId.set(it.id, enrich(it));
+      incoming.push(it);
     }
+    return incoming;
+  }
+
+  function arrived(incoming) {
+    if (!incoming.length) return;
+    alertFor(incoming);
+    // At the top of the page: slide new headlines straight in. Scrolled down: offer a button.
+    if (window.scrollY < 200) showNew(incoming);
+    else { pending.push(...incoming); renderMore(); }
+  }
+
+  function setLive(ok) {
+    const t = $("#live");
+    t.hidden = !LIVE_URL;
+    t.classList.toggle("down", !ok);
+    t.textContent = ok ? "Live" : "Delayed";
+    t.title = ok ? "Checking for news every 30 seconds" : "Live updates unavailable: showing headlines saved every ~10 minutes";
+  }
+
+  async function checkLive() {
+    if (!LIVE_URL) return;
+    try { arrived(ingest(await getJSON(LIVE_URL))); setLive(true); }
+    catch { setLive(false); }
+  }
+
+  async function checkHistory() {
+    try { arrived(ingest(await getJSON(FEED_URL))); }
+    catch { if (!LIVE_URL) toast("Couldn't reach the feed. Will retry."); }
+  }
+
+  async function start() {
+    const [live, hist] = await Promise.allSettled([LIVE_URL ? getJSON(LIVE_URL) : Promise.reject(), getJSON(FEED_URL)]);
+    if (live.status === "fulfilled") ingest(live.value);
+    if (hist.status === "fulfilled") ingest(hist.value);
+    if (LIVE_URL) setLive(live.status === "fulfilled");
+    items = [...byId.values()];
+    if (items.length) { renderFilters(); renderFeed(); }
+    else $("#feed").innerHTML = `<p class="none">Can't load headlines right now. Retrying…</p>`;
+    setInterval(checkLive, LIVE_EVERY);
+    setInterval(checkHistory, HISTORY_EVERY);
   }
 
   // ---------- Events ----------
@@ -317,8 +365,11 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   }, { once: true });
 
   $("#refresh").addEventListener("click", () => {
+    const btn = $("#refresh");
+    btn.classList.remove("spin"); void btn.offsetWidth; btn.classList.add("spin");
     if (pending.length) { const p = pending; pending = []; renderMore(); showNew(p); }
-    check(false);
+    checkLive();
+    checkHistory();
   });
   $("#more").addEventListener("click", () => {
     const p = pending; pending = []; renderMore(); showNew(p);
@@ -346,8 +397,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   tick();
   setInterval(tick, 1000);
 
-  check(true);
-  setInterval(() => check(false), CHECK_EVERY);
+  start();
 }
 </script>
 </body>
