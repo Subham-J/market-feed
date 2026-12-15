@@ -60,6 +60,7 @@ button{font:inherit;color:inherit}
 .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
 select.pill{appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;font:inherit;color:inherit}
 select.pill.on{background-color:var(--ink);color:var(--panel)}
+#topic,#site{max-width:210px}
 #q{margin-left:auto;width:220px;min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:19px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
 
 /* Feed */
@@ -224,12 +225,24 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     ["CHINA", /\b(china|chinese|beijing|yuan)\b/i, "glb"],
     ["GEOPOLITICS", /(?<!(price|trade|talent|bidding|turf) )\bwars?\b(?! of words)|\b(iran|israel|russia|ukraine|gaza|missiles?|sanctions?|ceasefire|middle east|west asia|red sea|hormuz|attacks? on)\b/i, "glb"],
 
-    // Commodities (amber)
-    ["GOLD", /(?<!sky )\bgold\b(?!\s+loans?\b)/i, "com"],
-    ["SILVER", /\bsilver\b/i, "com"],
-    ["CRUDE", /\b(crude(?! palm)|brent|wti|oil prices?|oil (extends|falls|rises|slips|gains|jumps|drops|steadies|hits))\b/i, "com"],
-    ["BASE METALS", /\b(copper|alumin(i)?um|zinc|nickel|iron ore|lme)\b/i, "com"],
-    ["AGRI", /\b(agri(culture|cultural)?|edible oils?|palm oil|sugar|cotton|wheat|rice|pulses|monsoon|kharif|rabi|soybean|ncdex|dairy|butter|milk)\b/i, "com"],
+    // Commodities (amber): "COMMODITY - TYPE"
+    ["COMMODITY - GOLD", /(?<!sky )\bgold\b(?!\s+loans?\b)/i, "com"],
+    ["COMMODITY - SILVER", /\bsilver\b(?! (lining|jubilee|medal|screen|spoon))/i, "com"],
+    ["COMMODITY - OIL", /\b(crude(?! palm)|brent|wti|opec|oil prices?|oil (extends|falls|rises|slips|gains|jumps|drops|steadies|hits|edges|climbs|declines|output|demand|supply|futures))\b/i, "com"],
+    ["COMMODITY - GAS", /\b(natural gas|lng (prices?|imports?|supply|supplies|cargoes?)|gas (prices?|supplies|supply|output|imports?))\b/i, "com"],
+    ["COMMODITY - COPPER", /\bcopper\b/i, "com"],
+    ["COMMODITY - ALUMINIUM", /\balumin(i)?um\b/i, "com"],
+    ["COMMODITY - ZINC", /\bzinc\b/i, "com"],
+    ["COMMODITY - NICKEL", /\bnickel\b/i, "com"],
+    ["COMMODITY - IRON ORE", /\biron ore\b/i, "com"],
+    ["COMMODITY - COAL", /\b(thermal coal|coking coal|coal (prices?|imports?|output|production|supply|supplies|demand|stocks))\b/i, "com"],
+    ["COMMODITY - SUGAR", /\b(sugar (output|production|prices?|exports?|imports?|mills?|season|stocks?|sector|industry|cane|spike|crisis)|sugarcane|isma)\b/i, "com"],
+    ["COMMODITY - COTTON", /\bcotton\b/i, "com"],
+    ["COMMODITY - EDIBLE OIL", /\b(edible oils?|palm oil|soybean oil|soyoil|sunflower oil|mustard oil)\b/i, "com"],
+    ["COMMODITY - WHEAT", /\bwheat\b/i, "com"],
+    ["COMMODITY - RICE", /\b(rice|basmati)\b(?! flour)/i, "com"],
+    ["COMMODITY - DAIRY", /\b(dairy(?! (business|startups?|brand))|(butter|ghee|milk|paneer)(,? \w+){0,3} (prices?|shortages?|in short supply|supply|supplies|production|output|crunch|harder to find))\b/i, "com"],
+    ["COMMODITY - AGRI", /\b(agri(culture|cultural)? (commodit(y|ies)|prices?|output|exports?|imports?)|pulses|kharif|rabi|soybean|ncdex|commodit(y|ies))\b/i, "com"],
 
     // Money flows & currency (teal)
     ["RUPEE", /\brupee\b/i, "fx"],
@@ -261,6 +274,8 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   const MAX_TAGS = 4;
   const TAG_KIND = Object.fromEntries(TOPICS.map(([l, , k]) => [l, k]));
   const TAG_RANK = Object.fromEntries(TOPICS.map(([l, , k], i) => [l, KINDS.findIndex(x => x[0] === k) * 100 + i]));
+  // On a commodity story, its commodity tags come first.
+  const tagRank = (it, t) => TAG_RANK[t] - (it.isCommodity && TAG_KIND[t] === "com" ? 10000 : 0);
 
   // NSE trading holidays, "YYYY-MM-DD", from NSE's official holiday list
   // (nseindia.com → Resources → Exchange Communication → Holidays).
@@ -289,7 +304,17 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   let audio = null;
 
   // Section buttons, in this order (others go at the end).
-  const SECTION_ORDER = ["Latest", "Markets", "Economy", "Business", "Tech", "India", "Regulators"];
+  const SECTION_ORDER = ["Latest", "Markets", "Economy", "Commodities", "Business", "Tech", "India", "Regulators"];
+
+  // Commodity stories get their own section, and leave Markets and Economy
+  // so those stay clean. A story counts as a commodity story when a
+  // commodity comes first in its headline ("Gold rises…", "Sugar output…"),
+  // not when one is only mentioned ("Bond yields fall on lower oil prices").
+  function sectionsOf(it) {
+    if (!it.isCommodity) return it.sources;
+    const rest = it.sources.filter(s => s !== "Markets" && s !== "Economy");
+    return [...rest.filter(s => s === "Latest"), "Commodities", ...rest.filter(s => s !== "Latest")];
+  }
 
   function enrich(it) {
     // Headlines saved before more sites were added are all CNBC-TV18.
@@ -299,7 +324,16 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     // passing (a "Sky Gold" stock, "earnings growth"), which gave wrong tags.
     const text = it.title;
     it.ownHot = IMPORTANT.test(it.title);
-    it.ownTags = TOPICS.filter(([, re]) => re.test(text)).map(([l]) => l);
+    it.ownTags = [];
+    let firstCommodity = Infinity, firstOther = Infinity;
+    for (const [label, re, kind] of TOPICS) {
+      const m = re.exec(text);
+      if (!m) continue;
+      it.ownTags.push(label);
+      if (kind === "com") firstCommodity = Math.min(firstCommodity, m.index);
+      else firstOther = Math.min(firstOther, m.index);
+    }
+    it.isCommodity = firstCommodity !== Infinity && firstCommodity <= firstOther;
     it.hot = it.ownHot;
     it.tags = it.ownTags;
     it.words = keyWords(it.title);
@@ -369,7 +403,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   function shown() {
     const s = q.trim().toLowerCase();
     const pass = it =>
-      (sel === "All" || it.sources.includes(sel)) &&
+      (sel === "All" || sectionsOf(it).includes(sel)) &&
       (!site || it.site === site) &&
       (!topic || it.tags.includes(topic)) &&
       (!impOnly || it.hot) &&
@@ -402,7 +436,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
           <h3><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
           ${it.summary ? `<p>${esc(it.summary)}</p>` : ""}
           ${dupsHtml(it)}
-          <div class="meta"><span class="secs"><b class="site">${esc(it.site)}</b>${it.dups.length ? ' <span class="first">first</span>' : ""} · ${esc(it.sources.join(" · "))}</span>${it.tags.slice().sort((a, b) => TAG_RANK[a] - TAG_RANK[b]).slice(0, MAX_TAGS).map(t => `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span>`).join("")}</div>
+          <div class="meta"><span class="secs"><b class="site">${esc(it.site)}</b>${it.dups.length ? ' <span class="first">first</span>' : ""} · ${esc(sectionsOf(it).join(" · "))}</span>${it.tags.slice().sort((a, b) => tagRank(it, a) - tagRank(it, b)).slice(0, MAX_TAGS).map(t => `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span>`).join("")}</div>
         </div>
         <div class="acts">
           <button class="icon" data-act="share" title="Share" aria-label="Share">${ICON_SHARE}</button>
@@ -428,7 +462,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 
   function renderFilters() {
     const rank = s => (SECTION_ORDER.indexOf(s) + 1) || 99;
-    const sections = [...new Set(items.flatMap(it => it.sources))].sort((a, b) => rank(a) - rank(b));
+    const sections = [...new Set(items.flatMap(sectionsOf))].sort((a, b) => rank(a) - rank(b));
     $("#sections").innerHTML = ["All", ...sections].map(s =>
       `<button class="pill${sel === s ? " on" : ""}" data-s="${esc(s)}" aria-pressed="${sel === s}">${esc(s)}</button>`).join("");
     const counts = Object.fromEntries(TOPICS.map(([l]) => [l, items.filter(it => it.tags.includes(l)).length]));
