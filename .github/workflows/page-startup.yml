@@ -1,0 +1,16 @@
+name: Page startup
+
+# Run by hand: opens the live site in a real browser and records how it starts.
+on:
+  workflow_dispatch:
+
+jobs:
+  startup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node test/page-startup.mjs
