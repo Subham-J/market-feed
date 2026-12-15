@@ -162,21 +162,24 @@ button{font:inherit;color:inherit}
 .foot{padding:20px;color:var(--grey);font-size:13px}
 
 @media(max-width:720px){
-  /* Phone: brand + icons / small status line / one swipeable filter row */
-  .top{padding:8px 12px;gap:4px 8px}
+  /* Phone: the desktop layout, scaled down.
+     Row 1: name + Important / light-dark / bell. Row 2: clock, market
+     status, Live. Row 3: search (always visible). Then the filters. */
+  .top{padding:8px 12px;gap:6px 6px}
   .brand{font-size:19px}
-  .tools{margin-left:auto;gap:2px}
-  .status{order:3;width:100%;gap:8px;font-size:12px}
-  #clock{font-size:12.5px}
-  .cdate{display:none}
-  .mkt,.livetag{font-size:11.5px;padding:2px 8px}
-  .search{display:none;order:4;width:100%;flex:none;margin:4px 0 2px}
-  .search #q{max-width:none}
-  .top.searching .search{display:block}
-  #searchBtn{display:grid}
-  #searchBtn[aria-expanded=true]{color:var(--red)}
+  .tools{margin-left:auto;gap:0}
+  .tools .icon{width:36px;height:36px}
   .switch .x{display:none}
-  .switch{font-size:13px;gap:6px;padding:6px 2px}
+  .switch{font-size:13px;gap:6px;padding:6px 4px 6px 0}
+  .switch .track{width:36px;height:22px}
+  .switch .track::after{width:16px;height:16px}
+  .switch input:checked+.track::after{transform:translateX(14px)}
+  .status{order:3;width:100%;gap:6px;flex-wrap:nowrap;font-size:12px}
+  #clock{font-size:12px}
+  .cdate,.csec{display:none}
+  .mkt,.livetag{font-size:11px;padding:2px 8px;white-space:nowrap}
+  .search{order:4;width:100%;flex:none;margin:2px 0 0}
+  .search #q{max-width:none;min-height:36px}
   /* Sections get a full-width swipeable row; Topics and Sources share the row below */
   .filters{padding:8px 12px;gap:8px;flex-wrap:wrap}
   .scroller{flex:1 0 100%}
@@ -189,6 +192,14 @@ button{font:inherit;color:inherit}
   .lag{display:inline;margin:0 0 0 8px}
   .day{padding:10px 12px}
   .acts{opacity:1;flex-direction:column}
+}
+@media(max-width:400px){
+  /* Narrow phones: "Live" shows as its dot only (green = live, grey = delayed; the word is in the tooltip) */
+  .livetag{font-size:0;gap:0;padding:6px}
+}
+@media(max-width:340px){
+  .switch .lbl{display:none}
+  .mkt{font-size:10.5px;padding:2px 6px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -689,6 +700,7 @@ button{font:inherit;color:inherit}
     t.hidden = !LIVE_URL;
     t.classList.toggle("down", ok !== true);
     t.textContent = ok === true ? "Live" : ok === false ? "Delayed" : "Connecting…";
+    t.setAttribute("aria-label", t.textContent);
     t.title = ok === true ? "Checking for news every 3 seconds"
       : ok === false ? "Live updates unavailable: showing headlines saved every ~30 minutes" : "Connecting to live updates…";
   }
@@ -943,7 +955,7 @@ button{font:inherit;color:inherit}
     el.title = "NSE and BSE equity market hours, in Indian time";
   }
 
-  const tick = () => { const d = new Date(); $("#clock").innerHTML = `<span class="cdate">${fClock.format(d)} · </span>${fTime.format(d)} IST`; renderMarket(d); };
+  const tick = () => { const d = new Date(); const hms = fTime.format(d); $("#clock").innerHTML = `<span class="cdate">${fClock.format(d)} · </span>${hms.slice(0, 5)}<span class="csec">${hms.slice(5)}</span> IST`; renderMarket(d); };
 
   // ---------- Light / dark mode: follows the device until you choose ----------
   const darkQuery = matchMedia("(prefers-color-scheme: dark)");
