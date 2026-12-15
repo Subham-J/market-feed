@@ -199,11 +199,13 @@ export async function fetchFeed(f) {
 // we ask the site "changed since?" (it answers 304 Not Modified with no
 // body), and otherwise compare a fingerprint of the bytes before doing the
 // costly work of turning them into text and reading the items.
-const seen = new Map(); // url -> { etag, modified, hash, items, next }
+const seen = new Map(); // url -> { etag, modified, hash, items, next, failed }
+const MAX_PARSES = 6;   // feeds read (parsed) per request at most; the rest wait for the next one
 
-async function readFeed(f) {
+// Downloads one feed if it's due. Asks the site "changed since?" (304 = no
+// body) and fingerprints the bytes, so unchanged feeds cost almost nothing.
+async function download(f) {
   const prev = seen.get(f.url);
-  if (prev && Date.now() < prev.next) return prev.items.map(x => ({ ...x, sources: [...x.sources] }));
   const headers = { "User-Agent": "Mozilla/5.0 (personal RSS reader)" };
   if (prev?.etag) headers["If-None-Match"] = prev.etag;
   if (prev?.modified) headers["If-Modified-Since"] = prev.modified;
@@ -212,54 +214,82 @@ async function readFeed(f) {
   let res;
   try { res = await fetch(f.url, { headers, cache: "no-store" }); }
   catch (e) { if (!/cache/i.test(e.message)) throw e; res = await fetch(f.url, { headers }); }
-  const next = Date.now() + (f.fast ? FAST_EVERY : SLOW_EVERY);
-  let items;
-  if (res.status === 304 && prev) { items = prev.items; prev.next = next; }
-  else {
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const bytes = await res.arrayBuffer();
-    const hash = new Uint8Array(await crypto.subtle.digest("SHA-1", bytes)).join(",");
-    items = prev?.hash === hash ? prev.items : parseFeed(new TextDecoder().decode(bytes), f, PER_FEED);
-    seen.set(f.url, { etag: res.headers.get("etag"), modified: res.headers.get("last-modified"), hash, items, next });
-  }
-  return items.map(x => ({ ...x, sources: [...x.sources] }));
+  if (res.status === 304 && prev) return { notModified: true };
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const bytes = await res.arrayBuffer();
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-1", bytes)).join(",");
+  return { bytes, hash, etag: res.headers.get("etag"), modified: res.headers.get("last-modified") };
 }
 
-export async function build() {
-  const results = await Promise.allSettled(FEEDS.map(readFeed));
+// Brings every due feed up to date. Downloads run in parallel (waiting
+// costs no computing time); reading them is limited per request, breaking
+// feeds first, so a freshly started Worker spreads the work over a few
+// requests instead of one big one.
+async function updateFeeds() {
+  const now = Date.now();
+  const due = FEEDS.filter(f => !seen.has(f.url) || now >= seen.get(f.url).next);
+  const got = await Promise.allSettled(due.map(download));
+  const order = due.map((f, i) => [f, got[i]]).sort((a, b) => (b[0].fast ? 1 : 0) - (a[0].fast ? 1 : 0));
+  let parses = 0;
+  for (const [f, r] of order) {
+    const prev = seen.get(f.url);
+    const next = Date.now() + (f.fast ? FAST_EVERY : SLOW_EVERY);
+    if (r.status === "rejected") { seen.set(f.url, { ...(prev || { items: [] }), failed: true, next }); continue; }
+    const d = r.value;
+    if (d.notModified || prev?.hash === d.hash) { seen.set(f.url, { ...prev, failed: false, next }); continue; }
+    if (parses >= MAX_PARSES) continue; // still due: read on the next request
+    parses++;
+    seen.set(f.url, { etag: d.etag, modified: d.modified, hash: d.hash, items: parseFeed(new TextDecoder().decode(d.bytes), f, PER_FEED), failed: false, next });
+  }
+}
+
+// Merges all feeds' items into one list.
+function merged() {
   const byId = new Map();
-  const errors = [];
-  results.forEach((r, i) => r.status === "fulfilled" ? mergeInto(byId, r.value) : errors.push(`${FEEDS[i].site} ${FEEDS[i].section}`));
+  for (const f of FEEDS) {
+    const e = seen.get(f.url);
+    if (e) mergeInto(byId, e.items.map(x => ({ ...x, sources: [...x.sources] })));
+  }
   const items = [...byId.values()].filter(x => x.published)
     .sort((a, b) => b.published.localeCompare(a.published));
   for (const it of items) sortSections(it.sources);
-  return { updated: new Date().toISOString(), sections: SECTIONS, sites: SITES, errors, items };
+  return items;
 }
 
-// The latest result: { at, data, v, full }. `v` is a short version code that
-// changes only when the headlines change; `full` is the whole answer as text.
+export async function build() {
+  await updateFeeds();
+  const errors = FEEDS.filter(f => seen.get(f.url)?.failed).map(f => `${f.site} ${f.section}`);
+  return { updated: new Date().toISOString(), sections: SECTIONS, sites: SITES, errors, items: merged() };
+}
+
+// The latest result: { at, key, data, v, full }. `key` sums up every feed's
+// state: while it is unchanged, the previous answer is reused as it is.
+// `v` is a short version code for the page; `full` is the whole answer as text.
 let cache = null;
 const DATE_ONLY_DAYS = 2; // date-only items (SEBI) are always sent if this recent
 
 async function refresh() {
-  const data = await build();
-  // Keep the old answer if every feed failed this time.
-  if (!data.items.length && cache) { cache.at = Date.now(); return; }
-  const full = JSON.stringify(data);
-  const hash = new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(JSON.stringify(data.items))));
+  await updateFeeds();
+  const key = FEEDS.map(f => { const e = seen.get(f.url); return e ? `${e.hash || ""}${e.failed ? "!" : ""}` : "-"; }).join("|");
+  if (cache && cache.key === key) { cache.at = Date.now(); return; } // nothing changed: no rebuilding
+  const items = merged();
+  if (!items.length && cache) { cache.at = Date.now(); return; } // keep the old answer if everything failed
+  const errors = FEEDS.filter(f => seen.get(f.url)?.failed).map(f => `${f.site} ${f.section}`);
+  const data = { updated: new Date().toISOString(), sections: SECTIONS, sites: SITES, errors, items };
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(key)));
   const v = [...hash.slice(0, 6)].map(b => b.toString(16).padStart(2, "0")).join("");
-  cache = { at: Date.now(), data, v, full };
+  cache = { at: Date.now(), key, data, v, full: null };
 }
 
 // The page can ask for less:
 //   ?v=<code>      "I already have this version"  -> {"same":true,"v":…} (a few bytes)
 //   ?since=<time>  only headlines published after that time (plus recent date-only ones)
 function answer(url) {
-  const { data, v, full } = cache;
+  const { data, v } = cache;
   const have = url.searchParams.get("v");
   if (have && have === v) return JSON.stringify({ same: true, v });
   const since = Date.parse(url.searchParams.get("since") || "");
-  if (isNaN(since)) return full.slice(0, -1) + `,"v":"${v}"}`;
+  if (isNaN(since)) return (cache.full ||= JSON.stringify({ ...data, v }));
   const recent = Date.now() - DATE_ONLY_DAYS * 864e5;
   const items = data.items.filter(it => {
     const t = Date.parse(it.published);

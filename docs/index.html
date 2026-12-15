@@ -559,13 +559,15 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   // check only every 30 seconds, so as not to download it every 10.
   let oldWorker = false, lastFull = 0;
 
+  // Badge: true = Live, false = Delayed, null = Connecting… (while starting)
   function setLive(ok) {
     liveOk = ok;
     const t = $("#live");
     t.hidden = !LIVE_URL;
-    t.classList.toggle("down", !ok);
-    t.textContent = ok ? "Live" : "Delayed";
-    t.title = ok ? "Checking for news every 3 seconds" : "Live updates unavailable: showing headlines saved every ~30 minutes";
+    t.classList.toggle("down", ok !== true);
+    t.textContent = ok === true ? "Live" : ok === false ? "Delayed" : "Connecting…";
+    t.title = ok === true ? "Checking for news every 3 seconds"
+      : ok === false ? "Live updates unavailable: showing headlines saved every ~30 minutes" : "Connecting to live updates…";
   }
 
   // ---------- Speed: how long after its publish time each live headline reached us ----------
@@ -603,8 +605,10 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 
   // Ask the Worker only for what's new: it answers "same" in a few bytes if
   // nothing changed, otherwise just the headlines after `since`.
-  async function checkLive() {
-    if (!LIVE_URL) return;
+  // `quiet` (while starting): headlines are added without alerts, ⚡ labels
+  // or highlights, since they weren't watched arriving. Returns true if OK.
+  async function checkLive(quiet) {
+    if (!LIVE_URL) return false;
     try {
       const params = new URLSearchParams();
       if (liveVersion) params.set("v", liveVersion);
@@ -616,15 +620,21 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
       if (oldWorker) lastFull = Date.now();
       if (!data.same) {
         const incoming = ingest(data);
-        const now = Date.now();
-        for (const it of incoming) if (!it.dateOnly) it.lag = now - it.date.getTime();
-        recordSpeed(incoming);
-        arrived(incoming);
+        if (quiet) { items.push(...incoming); renderFilters(); renderFeed(); }
+        else {
+          const now = Date.now();
+          for (const it of incoming) if (!it.dateOnly) it.lag = now - it.date.getTime();
+          recordSpeed(incoming);
+          arrived(incoming);
+        }
       }
       setLive(true);
+      return true;
     } catch {
-      if (liveOk !== false) checkHistory(); // just lost the Worker: fall back to the history now
+      if (quiet) return false; // starting: the caller retries
+      if (liveOk === true) checkHistory(); // just lost the Worker: fall back to the history now
       setLive(false);
+      return false;
     }
   }
 
@@ -660,14 +670,22 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   }
 
   async function start() {
-    const [live, hist] = await Promise.allSettled([LIVE_URL ? getJSON(LIVE_URL) : Promise.reject(), getJSON(FEED_URL)]);
-    if (live.status === "fulfilled") { ingest(live.value); liveVersion = live.value.v || ""; oldWorker = !live.value.v; lastFull = Date.now(); }
-    if (hist.status === "fulfilled") ingest(hist.value);
-    if (LIVE_URL) setLive(live.status === "fulfilled");
+    if (LIVE_URL) setLive(null); // Connecting…
+    // 1. The history first: one small file, so headlines appear right away.
+    try { ingest(await getJSON(FEED_URL)); } catch {}
     items = [...byId.values()];
     if (items.length) { renderFilters(); renderFeed(); }
-    else $("#feed").innerHTML = `<p class="none">Can't load headlines right now. Retrying…</p>`;
     renderSpeed();
+    // 2. Then only what's newer from the Worker (the whole list only if
+    //    the history couldn't load). A first try can fail while Cloudflare
+    //    starts a fresh copy of the Worker: retry before saying "Delayed".
+    let ok = false;
+    for (let attempt = 1; LIVE_URL && attempt <= 3 && !ok; attempt++) {
+      ok = await checkLive(true);
+      if (!ok && attempt < 3) await new Promise(r => setTimeout(r, 1000));
+    }
+    if (LIVE_URL && !ok) setLive(false);
+    if (!items.length) $("#feed").innerHTML = `<p class="none">Can't load headlines right now. Retrying…</p>`;
     const lastSeen = +store("lastSeen") || 0;
     if (lastSeen && Date.now() - lastSeen > AWAY_MIN) showAway(lastSeen);
     scheduleLive();
