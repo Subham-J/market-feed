@@ -31,7 +31,10 @@ button{font:inherit;color:inherit}
 .brand span{color:var(--red)}
 .status{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #clock{color:var(--grey);font-variant-numeric:tabular-nums;font-size:16px;white-space:nowrap}
-.search{margin-left:auto;flex:0 1 240px}
+/* Desktop: search on its own row, centred, just above the filter bar */
+.search{order:10;flex:1 0 100%;display:flex;justify-content:center}
+.search #q{max-width:560px}
+.search #q{padding-left:40px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f949b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px 50%/17px}
 #searchBtn{display:none}
 /* Light/dark toggle: shows the mode you'd switch to */
 #themeBtn .sun{display:none}
@@ -47,7 +50,7 @@ button{font:inherit;color:inherit}
 .livetag.down::before{animation:none}
 .livetag[hidden]{display:none}
 @keyframes pulse{50%{opacity:.3}}
-.tools{display:flex;align-items:center;gap:6px}
+.tools{display:flex;align-items:center;gap:6px;margin-left:auto}
 .switch{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--grey);white-space:nowrap;padding:6px 4px}
 .switch input{position:absolute;opacity:0;width:1px;height:1px}
 .track{width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;transition:background .2s;flex:none}
@@ -168,6 +171,7 @@ button{font:inherit;color:inherit}
   .cdate{display:none}
   .mkt,.livetag{font-size:11.5px;padding:2px 8px}
   .search{display:none;order:4;width:100%;flex:none;margin:4px 0 2px}
+  .search #q{max-width:none}
   .top.searching .search{display:block}
   #searchBtn{display:grid}
   #searchBtn[aria-expanded=true]{color:var(--red)}
