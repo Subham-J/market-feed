@@ -1,0 +1,10 @@
+{
+  "feeds": [
+    { "site": "CNBC-TV18", "name": "Technology", "url": "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/technology.xml" },
+    { "site": "CNBC-TV18", "name": "Web stories", "url": "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/web-stories.xml" },
+    { "site": "CNBC-TV18", "name": "India", "url": "https://www.cnbctv18.com/commonfeeds/v1/cne/rss/india.xml" },
+    { "site": "RBI", "name": "Press releases", "url": "https://www.rbi.org.in/pressreleases_rss.xml" },
+    { "site": "SEBI", "name": "Updates", "url": "https://www.sebi.gov.in/sebirss.xml" },
+    { "site": "NSE", "name": "Corporate announcements", "url": "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml" }
+  ]
+}

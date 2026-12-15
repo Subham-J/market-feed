@@ -3,6 +3,10 @@ name: Probe feeds
 # Run by hand (Actions → Probe feeds → Run workflow) to test candidate feeds.
 on:
   workflow_dispatch:
+    inputs:
+      file:
+        description: "List of feeds to test"
+        default: "test/candidate-feeds.json"
 
 jobs:
   probe:
@@ -14,4 +18,4 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node test/probe-feeds.mjs test/candidate-feeds.json
+      - run: node test/probe-feeds.mjs "${{ inputs.file }}" --detail

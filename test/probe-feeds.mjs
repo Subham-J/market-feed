@@ -25,6 +25,13 @@ const rows = await Promise.all(feeds.map(async f => {
     r.withSummary = a.filter(x => x.summary).length;
     r.withImage = a.filter(x => x.image).length;
     r.sample = a[0]?.title?.slice(0, 90) || "";
+    if (process.argv.includes("--detail")) {
+      r.rawItem = (/<item\b[\s\S]*?<\/item>/i.exec(xml)?.[0] || "").replace(/\s+/g, " ").slice(0, 700);
+      r.diffs = [];
+      a.forEach((x, i) => ["id","title","link","summary","image","published"].forEach(k => {
+        if (x[k] !== b[i]?.[k] && r.diffs.length < 3) r.diffs.push(`item ${i} ${k}: fetcher=${JSON.stringify(x[k]).slice(0, 200)} worker=${JSON.stringify(b[i]?.[k]).slice(0, 200)}`);
+      }));
+    }
     if (!a.length) r.head = xml.slice(0, 160).replace(/\s+/g, " ");
   } catch (e) { r.error = e.message; }
   return r;
@@ -36,4 +43,6 @@ for (const r of rows) {
   if (r.sample) console.log(`       e.g. "${r.sample}"`);
   if (r.error) console.log(`       error: ${r.error}`);
   if (r.head) console.log(`       starts: ${r.head}`);
+  if (r.rawItem) console.log(`       raw item: ${r.rawItem}`);
+  for (const d of r.diffs || []) console.log(`       diff: ${d}`);
 }
