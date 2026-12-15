@@ -37,8 +37,12 @@ async function main() {
       return errors.push(`${f.site} ${f.section}`);
     }
     console.log(`${f.site} ${f.section}: ${r.value.length} items`);
-    for (const it of r.value) it.published ||= now; // no date given: use when we first saw it
-    added += mergeInto(byId, r.value);
+    // A headline without a readable date is skipped, never stamped "now":
+    // that would show an old story as new (Livemint once served such a
+    // version of a feed). The Worker does the same.
+    const dated = r.value.filter(it => it.published);
+    if (dated.length < r.value.length) console.log(`  skipped ${r.value.length - dated.length} without a readable date`);
+    added += mergeInto(byId, dated);
   });
 
   const items = [...byId.values()]
