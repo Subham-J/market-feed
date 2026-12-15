@@ -26,7 +26,10 @@ button{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:5;background:var(--panel);display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line)}
 .brand{font-family:Archivo,Inter,sans-serif;font-weight:800;font-stretch:112%;font-size:22px;line-height:1;margin:0;white-space:nowrap}
 .brand span{color:var(--red)}
+.status{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #clock{color:var(--grey);font-variant-numeric:tabular-nums;font-size:16px;white-space:nowrap}
+.search{margin-left:auto;flex:0 1 240px}
+#searchBtn{display:none}
 .mkt{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px;white-space:nowrap;color:var(--grey);background:var(--chip)}
 .mkt::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .mkt.open{color:#1f8a4c;background:light-dark(#e9f6ee,#16261d)}
@@ -37,7 +40,7 @@ button{font:inherit;color:inherit}
 .livetag.down::before{animation:none}
 .livetag[hidden]{display:none}
 @keyframes pulse{50%{opacity:.3}}
-.tools{margin-left:auto;display:flex;align-items:center;gap:6px}
+.tools{display:flex;align-items:center;gap:6px}
 .switch{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--grey);white-space:nowrap;padding:6px 4px}
 .switch input{position:absolute;opacity:0;width:1px;height:1px}
 .track{width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;transition:background .2s;flex:none}
@@ -51,23 +54,28 @@ button{font:inherit;color:inherit}
 .icon svg{width:21px;height:21px}
 
 /* Filters */
-.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.filters{display:flex;gap:8px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+/* Section buttons: one row that scrolls sideways when it doesn't fit */
+.scroller{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-right:24px}
+.scroller::-webkit-scrollbar{display:none}
+.scroller .pill{flex:none}
+.tpk .pill{white-space:nowrap}
 .pill{min-height:38px;padding:6px 16px;border:0;border-radius:19px;background:var(--chip);cursor:pointer;white-space:nowrap}
 .pill:hover{background:var(--line)}
 .pill.on{background:var(--ink);color:var(--panel)}
 .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
-select.pill{appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;font:inherit;color:inherit}
-select.pill.on{background-color:var(--ink);color:var(--panel)}
-#site{max-width:210px}
 /* Topic picker */
 .tpk{position:relative}
-#topicBtn{display:inline-flex;align-items:center;gap:8px}
-#topicBtn::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:2px}
-#topicBtn[aria-expanded=true]::after{transform:rotate(-135deg) translateY(-1px)}
-#topicBtn .n{background:var(--red);color:#fff;border-radius:9px;font-size:12px;font-weight:700;padding:0 7px;line-height:18px}
+#topicBtn,#siteBtn{display:inline-flex;align-items:center;gap:8px}
+#topicBtn::after,#siteBtn::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:2px}
+#topicBtn[aria-expanded=true]::after,#siteBtn[aria-expanded=true]::after{transform:rotate(-135deg) translateY(-1px)}
+#topicBtn .n,#siteBtn .n{background:var(--red);color:#fff;border-radius:9px;font-size:12px;font-weight:700;padding:0 7px;line-height:18px}
 .tpanel{position:absolute;z-index:20;top:calc(100% + 8px);left:0;width:min(560px,calc(100vw - 32px));max-height:min(70vh,560px);display:flex;flex-direction:column;
   background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 .tpanel[hidden]{display:none}
+.tpanel.narrow{width:min(380px,calc(100vw - 32px))}
+.tp-title{flex:1;font-weight:600}
+.tchip.plain{background:var(--chip);color:var(--ink)}
 .tp-head{display:flex;gap:8px;align-items:center;padding:12px;border-bottom:1px solid var(--line)}
 .tp-head input{flex:1;min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
 .tp-head button{min-height:38px;padding:4px 12px;border:0;border-radius:10px;background:var(--chip);cursor:pointer;font-size:14px}
@@ -89,7 +97,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   .tp-grip{display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0}
   .tp-body{padding-bottom:max(16px,env(safe-area-inset-bottom))}
 }
-#q{margin-left:auto;width:220px;min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:19px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
+#q{width:100%;min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:19px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
 
 /* Feed */
 #away{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 20px 0;padding:10px 14px;border-radius:10px;background:light-dark(#eef3fb,#18202b);font-size:14px}
@@ -144,14 +152,23 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 .foot{padding:20px;color:var(--grey);font-size:13px}
 
 @media(max-width:720px){
-  .top{padding:10px 12px;gap:8px}
+  /* Phone: brand + icons / small status line / one swipeable filter row */
+  .top{padding:8px 12px;gap:4px 8px}
   .brand{font-size:19px}
-  #clock{order:3;width:100%;font-size:14px}
+  .tools{margin-left:auto;gap:2px}
+  .status{order:3;width:100%;gap:8px;font-size:12px}
+  #clock{font-size:12.5px}
+  .mkt,.livetag{font-size:11.5px;padding:2px 8px}
+  .search{display:none;order:4;width:100%;flex:none;margin:4px 0 2px}
+  .top.searching .search{display:block}
+  #searchBtn{display:grid}
+  #searchBtn[aria-expanded=true]{color:var(--red)}
   .switch .x{display:none}
-  .switch{font-size:14px}
-  .filters{padding:10px 12px}
-  #q{order:-1;margin:0;width:100%;flex:none}
-  .sep{display:none}
+  .switch{font-size:13px;gap:6px;padding:6px 2px}
+  .filters{padding:8px 12px;gap:6px}
+  .tpk{order:-2}
+  .sep{order:-1;margin:0 2px}
+  .filters .pill{min-height:34px;padding:5px 13px;font-size:14px}
   .item{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:14px 12px}
   .t{grid-column:1/-1;font-size:13px}
   .lag{display:inline;margin:0 0 0 8px}
@@ -165,10 +182,14 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 <div class="wrap">
   <header class="top">
     <h1 class="brand">Market <span>Flash</span></h1>
-    <div id="clock">IST</div>
-    <span id="mkt" class="mkt"></span>
-    <span id="live" class="livetag" hidden>Live</span>
+    <div class="status">
+      <span id="clock">IST</span>
+      <span id="mkt" class="mkt"></span>
+      <span id="live" class="livetag" hidden>Live</span>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="Search headlines" aria-label="Search headlines"></div>
     <div class="tools">
+      <button class="icon" id="searchBtn" aria-expanded="false" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <label class="switch" title="Show only important news">
         <span class="lbl">Important<span class="x"> only</span></span>
         <input type="checkbox" id="imp"><span class="track"></span>
@@ -180,14 +201,16 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   </header>
 
   <nav class="filters" aria-label="Filters">
-    <div id="sections" style="display:contents"></div>
+    <div id="sections" class="scroller" role="group" aria-label="Sections"></div>
     <span class="sep"></span>
     <div class="tpk">
       <button class="pill" id="topicBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="topicPanel">All topics</button>
       <div id="topicPanel" class="tpanel" role="dialog" aria-label="Choose topics" hidden></div>
     </div>
-    <select class="pill" id="site" aria-label="Source"></select>
-    <input id="q" type="search" placeholder="Search" aria-label="Search headlines">
+    <div class="tpk">
+      <button class="pill" id="siteBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="sitePanel">All sources</button>
+      <div id="sitePanel" class="tpanel narrow" role="dialog" aria-label="Choose sources" hidden></div>
+    </div>
   </nav>
 
   <div id="away" hidden></div>
@@ -330,7 +353,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     return (k === today ? "Today · " : k === yest ? "Yesterday · " : "") + fDay.format(d);
   };
 
-  let items = [], pending = [], byId = new Map(), site = "";
+  let items = [], pending = [], byId = new Map(), sites = new Set(), siteCounts = {};
   let sel = "All", topics = new Set(), topicSearch = "", q = "", impOnly = store("impOnly") === "1", alerts = store("alerts") === "1";
   let audio = null;
 
@@ -435,7 +458,7 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     const s = q.trim().toLowerCase();
     const pass = it =>
       (sel === "All" || sectionsOf(it).includes(sel)) &&
-      (!site || it.site === site) &&
+      (!sites.size || sites.has(it.site)) &&
       (!topics.size || it.tags.some(t => topics.has(t))) &&
       (!impOnly || it.hot) &&
       (!s || (it.title + " " + it.summary).toLowerCase().includes(s));
@@ -509,20 +532,35 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     panel.querySelector(".tp-body").innerHTML = groups || `<p class="tp-none">No topics match “${esc(topicSearch)}”.</p>`;
     if (keepFocus) panel.querySelector("#topicFind").focus();
   }
-  function openTopics(open) {
-    const panel = $("#topicPanel");
-    panel.hidden = !open;
-    $("#topicBtn").setAttribute("aria-expanded", open);
-    if (!open) return;
-    renderTopicPanel();
-    panel.querySelector("#topicFind").value = topicSearch;
-    // Open towards the side with room (the button can be on the right).
-    panel.classList.remove("right");
-    const btn = $("#topicBtn").getBoundingClientRect();
-    if (btn.left + panel.offsetWidth > innerWidth - 16) panel.classList.add("right");
-    // Type straight away with a mouse; on touch screens don't pop up the keyboard.
-    if (matchMedia("(pointer: fine)").matches) panel.querySelector("#topicFind").focus({ preventScroll: true });
+  // Sources: one chip per site with its count; several can be chosen.
+  function renderSitePanel() {
+    const list = Object.keys(siteCounts).sort((a, b) => siteCounts[b] - siteCounts[a]);
+    $("#sitePanel").innerHTML = `<div class="tp-grip"></div><div class="tp-head"><span class="tp-title">Sources</span>` +
+      `<button data-tp="clear">Clear</button><button data-tp="done">Done</button></div>` +
+      `<div class="tp-body"><div class="tp-chips" style="padding-top:12px">${list.map(x =>
+        `<button class="tchip plain" data-site="${esc(x)}" aria-pressed="${sites.has(x)}">${esc(x)} <small>${siteCounts[x]}</small></button>`).join("")}</div></div>`;
   }
+
+  // Opening one panel closes the other; each opens towards the side with room.
+  const PICKERS = { topic: ["#topicBtn", "#topicPanel"], site: ["#siteBtn", "#sitePanel"] };
+  function openPicker(name, open) {
+    for (const [n, [b, p]] of Object.entries(PICKERS)) {
+      const show = n === name && open;
+      $(p).hidden = !show;
+      $(b).setAttribute("aria-expanded", show);
+    }
+    if (!open) return;
+    const [b, p] = PICKERS[name];
+    const panel = $(p);
+    if (name === "topic") { renderTopicPanel(); panel.querySelector("#topicFind").value = topicSearch; }
+    else renderSitePanel();
+    panel.classList.remove("right");
+    if ($(b).getBoundingClientRect().left + panel.offsetWidth > innerWidth - 16) panel.classList.add("right");
+    // Type straight away with a mouse; on touch screens don't pop up the keyboard.
+    if (name === "topic" && matchMedia("(pointer: fine)").matches) panel.querySelector("#topicFind").focus({ preventScroll: true });
+  }
+  const openTopics = open => openPicker("topic", open);
+  const anyPickerOpen = () => Object.values(PICKERS).some(([, p]) => !$(p).hidden);
 
   function renderFilters() {
     const rank = s => (SECTION_ORDER.indexOf(s) + 1) || 99;
@@ -537,12 +575,14 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
       : topics.size === 1 ? esc([...topics][0])
       : `Topics <span class="n">${topics.size}</span>`;
     if (!$("#topicPanel").hidden) renderTopicPanel();
-    const perSite = {};
-    for (const it of items) perSite[it.site] = (perSite[it.site] || 0) + 1;
-    const sites = Object.keys(perSite).sort((a, b) => perSite[b] - perSite[a]);
-    $("#site").innerHTML = `<option value="">All sources</option>` +
-      sites.map(x => `<option value="${esc(x)}"${site === x ? " selected" : ""}>${esc(x)} (${perSite[x]})</option>`).join("");
-    $("#site").classList.toggle("on", !!site);
+    siteCounts = {};
+    for (const it of items) siteCounts[it.site] = (siteCounts[it.site] || 0) + 1;
+    const sbtn = $("#siteBtn");
+    sbtn.classList.toggle("on", sites.size > 0);
+    sbtn.innerHTML = sites.size === 0 ? "All sources"
+      : sites.size === 1 ? esc([...sites][0])
+      : `Sources <span class="n">${sites.size}</span>`;
+    if (!$("#sitePanel").hidden) renderSitePanel();
   }
 
   function renderMore() {
@@ -779,9 +819,26 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     if (b?.dataset.tp === "done") openTopics(false);
   });
   $("#topicPanel").addEventListener("input", e => { if (e.target.id === "topicFind") { topicSearch = e.target.value; renderTopicPanel(true); } });
-  document.addEventListener("click", e => { if (!$("#topicPanel").hidden && !e.target.closest(".tpk")) openTopics(false); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#topicPanel").hidden) { openTopics(false); $("#topicBtn").focus(); } });
-  $("#site").addEventListener("change", e => { site = e.target.value; renderFilters(); renderFeed(); });
+  $("#siteBtn").addEventListener("click", e => { e.stopPropagation(); openPicker("site", $("#sitePanel").hidden); });
+  $("#sitePanel").addEventListener("click", e => {
+    e.stopPropagation();
+    const chip = e.target.closest("[data-site]");
+    if (chip) { const x = chip.dataset.site; sites.has(x) ? sites.delete(x) : sites.add(x); renderFilters(); renderFeed(); return; }
+    const b = e.target.closest("[data-tp]");
+    if (b?.dataset.tp === "clear") { sites.clear(); renderFilters(); renderFeed(); }
+    if (b?.dataset.tp === "done") openPicker("site", false);
+  });
+  document.addEventListener("click", e => { if (anyPickerOpen() && !e.target.closest(".tpk")) openPicker(null, false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && anyPickerOpen()) openPicker(null, false); });
+
+  // Phones: the search box opens from the 🔍 button.
+  $("#searchBtn").addEventListener("click", () => {
+    const on = !$(".top").classList.contains("searching");
+    $(".top").classList.toggle("searching", on);
+    $("#searchBtn").setAttribute("aria-expanded", on);
+    if (on) $("#q").focus();
+    else if (q) { q = ""; $("#q").value = ""; renderFeed(); }
+  });
   $("#q").addEventListener("input", e => { q = e.target.value; renderFeed(); });
   $("#imp").checked = impOnly;
   $("#imp").addEventListener("change", e => { impOnly = e.target.checked; store("impOnly", impOnly ? "1" : "0"); renderFeed(); });
