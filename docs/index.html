@@ -3,129 +3,226 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Market feed</title>
+<title>Market Flash · India</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wdth,wght@112,800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0e0e0e,#f2f2f2);--grey:light-dark(#666,#9a9a9a);--line:light-dark(#e2e2e2,#2a2a2a);--red:#e4002b}
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f7f9,#0d0f12);--panel:light-dark(#fff,#15181d);--ink:light-dark(#16181d,#e9ebef);
+  --grey:light-dark(#6b7078,#8d939c);--line:light-dark(#eceef1,#23272e);--chip:light-dark(#f1f2f4,#1e2229);
+  --red:light-dark(#e0262f,#ff5a5f);--hot:light-dark(#fbf3f3,#1f1517);--on:#e0262f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-header,main{max-width:860px;margin:0 auto;padding-inline:16px}
-header{border-top:8px solid var(--ink);padding-top:20px;padding-bottom:16px}
-h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0}
-.status{margin:6px 0 0;color:var(--grey);font-size:15px}
-.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:6px;animation:pulse 2s infinite}
-.live.off{background:var(--grey);animation:none}
-@keyframes pulse{50%{opacity:.3}}
-main{border-top:3px solid var(--ink);padding-top:16px;padding-bottom:48px}
-#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.tab{min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;font:inherit;cursor:pointer}
-.tab:hover{border-color:var(--ink)}
-.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tab em{font-style:normal;font-weight:800;margin-left:6px;font-variant-numeric:tabular-nums}
-#q{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink)}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-#more{position:sticky;top:8px;z-index:2;display:block;margin:12px auto 0;min-height:44px;padding:10px 20px;border:0;border-radius:999px;background:var(--red);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;background:var(--panel);min-height:100vh;border-top:4px solid var(--red)}
+
+/* Top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--panel);display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line)}
+.brand{font-family:Archivo,Inter,sans-serif;font-weight:800;font-stretch:112%;font-size:22px;line-height:1;margin:0;white-space:nowrap}
+.brand span{color:var(--red)}
+#clock{color:var(--grey);font-variant-numeric:tabular-nums;font-size:16px;white-space:nowrap}
+.tools{margin-left:auto;display:flex;align-items:center;gap:6px}
+.switch{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--grey);white-space:nowrap;padding:6px 4px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.track{width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.switch input:checked+.track{background:var(--on)}
+.switch input:checked+.track::after{transform:translateX(18px)}
+.switch input:focus-visible+.track{outline:2px solid var(--red);outline-offset:2px}
+.icon{width:40px;height:40px;display:grid;place-items:center;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--grey)}
+.icon:hover{background:var(--chip);color:var(--ink)}
+.icon[aria-pressed=true]{color:var(--red)}
+.icon svg{width:21px;height:21px}
+.spin svg{animation:spin .8s linear}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.pill{min-height:38px;padding:6px 16px;border:0;border-radius:19px;background:var(--chip);cursor:pointer;white-space:nowrap}
+.pill:hover{background:var(--line)}
+.pill.on{background:var(--ink);color:var(--panel)}
+.sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+select.pill{appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;font:inherit;color:inherit}
+select.pill.on{background-color:var(--ink);color:var(--panel)}
+#q{margin-left:auto;width:220px;min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:19px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
+
+/* Feed */
+#more{position:sticky;top:76px;z-index:4;display:block;margin:10px auto;min-height:40px;padding:8px 20px;border:0;border-radius:20px;background:var(--red);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #more[hidden]{display:none}
-.day{font-size:15px;font-weight:800;margin:24px 0 0;padding-bottom:6px;border-bottom:3px solid var(--ink)}
-.post{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;padding:16px 4px;border-bottom:1px solid var(--line)}
-.time b{display:block;font-size:24px;line-height:1.05;font-weight:800;font-stretch:112%;font-variant-numeric:tabular-nums}
-.time span{color:var(--grey);font-size:13px}
-.post h3{margin:0;font-size:18px;line-height:1.3}
-.post h3 a{color:inherit;text-decoration:none}
-.post h3 a:hover{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px}
-.post p{margin:6px 0 4px;color:var(--grey);overflow-wrap:anywhere}
-.src{font-size:13px;color:var(--grey)}
-.src b{color:var(--red)}
-.post img{width:112px;height:72px;object-fit:cover;background:var(--line)}
-.fresh{animation:flash 2.5s}
-@keyframes flash{from{background:color-mix(in srgb,var(--red) 14%,transparent)}to{background:transparent}}
-.none{color:var(--grey);padding:24px 0}
-@media(max-width:600px){
-  .post{grid-template-columns:58px minmax(0,1fr);gap:12px}
-  .post img{display:none}
-  .time b{font-size:19px}
+.day{margin:0;padding:12px 20px;color:var(--grey);font-size:14px;font-weight:500;border-bottom:1px solid var(--line)}
+.item{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line);border-left:4px solid transparent}
+.item:hover{background:var(--chip)}
+.item.hot{border-left-color:var(--red);background:var(--hot)}
+.t{color:var(--grey);font-variant-numeric:tabular-nums;padding-top:1px}
+.item h3{margin:0;font-size:16.5px;font-weight:600;line-height:1.45}
+.item h3 a{color:inherit;text-decoration:none}
+.item h3 a:hover{text-decoration:underline}
+.item.hot h3,.item.hot p{color:var(--red)}
+.item p{margin:6px 0 0;color:var(--grey);overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px}
+.tag{padding:2px 8px;border-radius:4px;background:var(--chip);font-weight:600;letter-spacing:.02em}
+.secs{color:var(--grey);margin-right:4px}
+.acts{display:flex;gap:2px;align-items:start;opacity:.55}
+.item:hover .acts,.acts:focus-within{opacity:1}
+.acts .icon{width:36px;height:36px}
+.acts .icon svg{width:18px;height:18px}
+.fresh{animation:flash 3s}
+@keyframes flash{from{background:color-mix(in srgb,var(--red) 18%,var(--panel))}}
+.none{color:var(--grey);padding:32px 20px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 18px;border-radius:8px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+.foot{padding:20px;color:var(--grey);font-size:13px}
+
+@media(max-width:720px){
+  .top{padding:10px 12px;gap:8px}
+  .brand{font-size:19px}
+  #clock{order:3;width:100%;font-size:14px}
+  .switch .x{display:none}
+  .switch{font-size:14px}
+  .filters{padding:10px 12px}
+  #q{order:-1;margin:0;width:100%;flex:none}
+  .sep{display:none}
+  .item{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:14px 12px}
+  .t{grid-column:1/-1;font-size:13px}
+  .day{padding:10px 12px}
+  .acts{opacity:1;flex-direction:column}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Market feed</h1>
-  <p class="status"><span class="live" id="dot"></span><span id="status">Loading headlines…</span></p>
-</header>
-<main>
-  <div id="tabs" role="group" aria-label="Sections"></div>
-  <input id="q" type="search" placeholder="Search headlines" aria-label="Search headlines">
+<div class="wrap">
+  <header class="top">
+    <h1 class="brand">Market <span>Flash</span></h1>
+    <div id="clock">IST</div>
+    <div class="tools">
+      <label class="switch" title="Show only important news">
+        <span class="lbl">Important<span class="x"> only</span></span>
+        <input type="checkbox" id="imp"><span class="track"></span>
+      </label>
+      <button class="icon" id="bell" aria-pressed="false" title="Alert me about new important news">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      </button>
+      <button class="icon" id="refresh" title="Check for new headlines now">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12A9 9 0 0 1 18.5 5.8L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="filters" aria-label="Filters">
+    <div id="sections" style="display:contents"></div>
+    <span class="sep"></span>
+    <select class="pill" id="topic" aria-label="Topic"></select>
+    <input id="q" type="search" placeholder="Search" aria-label="Search headlines">
+  </nav>
+
   <button id="more" hidden></button>
-  <div id="feed"></div>
-</main>
+  <main id="feed"></main>
+  <p class="foot">Headlines and summaries: CNBC-TV18 RSS. Each item links to the original article. Times in IST. “Important” and topic tags are matched by keywords, not editorial judgement.</p>
+</div>
+<div id="toast" role="status"></div>
+
 <script>
 {
-  const FEED_URL = "feed.json";     // written by scripts/fetch-feeds.mjs
-  const CHECK_EVERY = 2 * 60 * 1000; // look for new headlines every 2 minutes
+  // ---------- Settings you can edit ----------
+  const FEED_URL = "feed.json";
+  const CHECK_EVERY = 60 * 1000; // look for new headlines every minute
 
-  let items = [], pending = [], known = new Set(), q = "", updated = null, failed = false;
-  let sections = [], sel = "All";
+  // A headline counts as "important" if it matches any of these.
+  const IMPORTANT = /\b(sensex|nifty|rbi|repo rate|monetary policy|mpc|sebi|rate (cut|hike)s?|gdp|inflation|cpi|wpi|fii|fiis|fpi|fpis|budget|gst council|fed|federal reserve|record high|all-time high|crash(es|ed)?|plunges?|tanks?|slumps?|soars?|surges?|circuit|block deal|bulk deal|stocks to watch|closing bell|opening bell)\b/i;
+
+  // Topic tags: label and the words that switch it on.
+  const TOPICS = [
+    ["NIFTY", /(?<!bank )\bnifty\b(?! ?bank)/i],
+    ["BANK NIFTY", /\b(bank nifty|nifty bank)\b/i],
+    ["SENSEX", /\bsensex\b/i],
+    ["RBI", /\b(rbi|reserve bank|repo rate|mpc)\b/i],
+    ["SEBI", /\bsebi\b/i],
+    ["FII / FPI", /\b(fiis?|fpis?|foreign (institutional |portfolio )?investors)\b/i],
+    ["RUPEE", /\brupee\b/i],
+    ["GOLD", /\bgold\b/i],
+    ["SILVER", /\bsilver\b/i],
+    ["CRUDE", /\b(crude|brent|oil prices?)\b/i],
+    ["IPO", /\b(ipo|ipos|listing|lists at)\b/i],
+    ["RESULTS", /\b(q[1-4]|quarterly results?|earnings|net profit)\b/i],
+    ["US FED", /\b(fed|federal reserve|fomc|powell)\b/i],
+  ];
+  // -------------------------------------------
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "#";
-  const hm = d => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
-  const ago = t => {
-    const s = (Date.now() - t) / 1000;
-    if (s < 60) return "just now";
-    if (s < 3600) return Math.floor(s / 60) + "m ago";
-    if (s < 86400) return Math.floor(s / 3600) + "h ago";
-    return Math.floor(s / 86400) + "d ago";
+  const store = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
+
+  // Everything shown in Indian time, whatever the viewer's computer is set to.
+  const TZ = "Asia/Kolkata";
+  const fTime = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  const fDayKey = new Intl.DateTimeFormat("en-CA", { timeZone: TZ });
+  const fDay = new Intl.DateTimeFormat("en-IN", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" });
+  const fClock = new Intl.DateTimeFormat("en-IN", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" });
+  const dayLabel = d => {
+    const k = fDayKey.format(d), today = fDayKey.format(new Date()), yest = fDayKey.format(new Date(Date.now() - 864e5));
+    return (k === today ? "Today · " : k === yest ? "Yesterday · " : "") + fDay.format(d);
   };
-  const dayKey = d => d.toDateString();
-  const dayName = d => {
-    const t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
-    if (dayKey(d) === dayKey(t)) return "Today";
-    if (dayKey(d) === dayKey(y)) return "Yesterday";
-    return d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
-  };
+
+  let items = [], pending = [], known = new Set(), sections = [];
+  let sel = "All", topic = "", q = "", impOnly = store("impOnly") === "1", alerts = store("alerts") === "1";
+  let audio = null;
+
+  function enrich(it) {
+    const text = it.title + " " + it.summary;
+    it.hot = IMPORTANT.test(it.title);
+    it.tags = TOPICS.filter(([, re]) => re.test(text)).map(([l]) => l);
+    it.date = new Date(it.published);
+    return it;
+  }
+
+  function shown() {
+    const s = q.trim().toLowerCase();
+    return items.filter(it =>
+      (sel === "All" || it.sources.includes(sel)) &&
+      (!topic || it.tags.includes(topic)) &&
+      (!impOnly || it.hot) &&
+      (!s || (it.title + " " + it.summary).toLowerCase().includes(s))
+    ).sort((a, b) => b.date - a.date);
+  }
+
+  const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>';
+  const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
 
   function renderFeed() {
-    const s = q.trim().toLowerCase();
-    const list = items
-      .filter(it => sel === "All" || (it.sources || []).includes(sel))
-      .filter(it => !s || (it.title + " " + it.summary).toLowerCase().includes(s))
-      .sort((a, b) => (b.published || "").localeCompare(a.published || ""));
+    const list = shown();
     let last = "";
     $("#feed").innerHTML = list.length ? list.map(it => {
-      const d = new Date(it.published);
-      const head = dayKey(d) !== last ? `<h2 class="day">${esc(dayName(d))}</h2>` : "";
-      last = dayKey(d);
-      const url = esc(safeUrl(it.link));
-      return head + `<article class="post${it.fresh ? " fresh" : ""}">
-        <div class="time"><b>${hm(d)}</b><span>${ago(d)}</span></div>
+      const k = fDayKey.format(it.date);
+      const head = k !== last ? `<h2 class="day">${esc(dayLabel(it.date))}</h2>` : "";
+      last = k;
+      return head + `<article class="item${it.hot ? " hot" : ""}${it.fresh ? " fresh" : ""}" data-id="${esc(it.id)}">
+        <time class="t" datetime="${it.date.toISOString()}">${fTime.format(it.date)}</time>
         <div>
-          <h3><a href="${url}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
+          <h3><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
           ${it.summary ? `<p>${esc(it.summary)}</p>` : ""}
-          <span class="src">${(it.sources || []).map(x => `<b>${esc(x)}</b>`).join(" · ")} · ${esc(d.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }))}</span>
+          <div class="meta"><span class="secs">${esc(it.sources.join(" · "))}</span>${it.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
         </div>
-        ${it.image ? `<img src="${esc(safeUrl(it.image))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+        <div class="acts">
+          <button class="icon" data-act="share" title="Share" aria-label="Share">${ICON_SHARE}</button>
+          <button class="icon" data-act="copy" title="Copy headline and link" aria-label="Copy">${ICON_COPY}</button>
+        </div>
       </article>`;
-    }).join("") : `<p class="none">${items.length ? "No headlines match." : "No headlines yet. The first update arrives within a few minutes of setup."}</p>`;
-    renderTabs();
+    }).join("") : `<p class="none">${items.length ? "No headlines match these filters." : "Loading headlines…"}</p>`;
     items.forEach(it => it.fresh = false);
-    renderStatus();
   }
 
-  function renderTabs() {
-    const count = n => items.filter(it => n === "All" || (it.sources || []).includes(n)).length;
-    $("#tabs").innerHTML = ["All", ...sections].map(n =>
-      `<button class="tab${sel === n ? " on" : ""}" data-s="${esc(n)}" aria-pressed="${sel === n}">${esc(n)}<em>${count(n)}</em></button>`).join("");
-  }
-
-  function renderStatus() {
-    $("#dot").classList.toggle("off", failed);
-    $("#status").textContent = failed
-      ? "Can't reach the feed right now. Retrying…"
-      : `CNBC-TV18 · ${items.length} headlines` + (updated ? ` · updated ${hm(updated)}` : "");
+  function renderFilters() {
+    const n = name => items.filter(it => name === "All" || it.sources.includes(name)).length;
+    $("#sections").innerHTML = ["All", ...sections].map(s =>
+      `<button class="pill${sel === s ? " on" : ""}" data-s="${esc(s)}" aria-pressed="${sel === s}">${esc(s)}</button>`).join("");
+    const counts = Object.fromEntries(TOPICS.map(([l]) => [l, items.filter(it => it.tags.includes(l)).length]));
+    $("#topic").innerHTML = `<option value="">All topics</option>` +
+      TOPICS.map(([l]) => `<option value="${esc(l)}"${topic === l ? " selected" : ""}>${esc(l)} (${counts[l]})</option>`).join("");
+    $("#topic").classList.toggle("on", !!topic);
   }
 
   function renderMore() {
@@ -133,43 +230,124 @@ main{border-top:3px solid var(--ink);padding-top:16px;padding-bottom:48px}
     $("#more").textContent = `↑ ${pending.length} new headline${pending.length === 1 ? "" : "s"}`;
   }
 
+  function showNew(list) {
+    list.forEach(it => it.fresh = true);
+    items.push(...list);
+    renderFilters();
+    renderFeed();
+  }
+
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast.h);
+    toast.h = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  function beep() {
+    if (!audio) return;
+    try {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(0.15, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.4);
+      o.start(); o.stop(audio.currentTime + 0.4);
+    } catch {}
+  }
+
+  function alertFor(list) {
+    const hot = list.filter(it => it.hot);
+    if (!alerts || !hot.length) return;
+    beep();
+    if ("Notification" in window && Notification.permission === "granted") {
+      try { new Notification(hot.length === 1 ? "Important market news" : `${hot.length} important headlines`, { body: hot[0].title }); } catch {}
+    }
+  }
+
   async function check(first) {
+    const btn = $("#refresh");
+    btn.classList.remove("spin"); void btn.offsetWidth; btn.classList.add("spin");
     try {
       const res = await fetch(FEED_URL + "?t=" + Date.now(), { cache: "no-store" });
       if (!res.ok) throw new Error(res.status);
       const data = await res.json();
-      failed = false;
-      updated = data.updated ? new Date(data.updated) : null;
-      sections = data.sections || [];
-      const incoming = (data.items || []).filter(it => it.published && !known.has(it.id));
-      incoming.forEach(it => known.add(it.id));
-      if (first) { items = incoming; renderFeed(); }
-      else if (incoming.length) { pending.push(...incoming); renderMore(); }
-      renderStatus();
+      sections = data.sections || sections;
+      const incoming = (data.items || []).filter(it => it.published && !known.has(it.id)).map(it => (known.add(it.id), enrich(it)));
+      if (first) { items = incoming; renderFilters(); renderFeed(); return; }
+      if (!incoming.length) return;
+      alertFor(incoming);
+      // At the top of the page: slide new headlines straight in. Scrolled down: offer a button.
+      if (window.scrollY < 200) showNew(incoming);
+      else { pending.push(...incoming); renderMore(); }
     } catch {
-      failed = true;
-      renderStatus();
-      if (first) renderFeed();
+      if (first) $("#feed").innerHTML = `<p class="none">Can't load headlines right now. Retrying every minute.</p>`;
+      else toast("Couldn't reach the feed. Will retry.");
     }
   }
 
-  $("#tabs").addEventListener("click", e => {
-    const b = e.target.closest(".tab");
-    if (b) { sel = b.dataset.s; renderFeed(); }
+  // ---------- Events ----------
+  $("#sections").addEventListener("click", e => {
+    const b = e.target.closest(".pill");
+    if (b) { sel = b.dataset.s; renderFilters(); renderFeed(); }
   });
+  $("#topic").addEventListener("change", e => { topic = e.target.value; renderFilters(); renderFeed(); });
   $("#q").addEventListener("input", e => { q = e.target.value; renderFeed(); });
-  $("#more").addEventListener("click", () => {
-    pending.forEach(it => it.fresh = true);
-    items.push(...pending);
-    pending = [];
-    renderMore();
-    renderFeed();
-    $("main").scrollIntoView({ behavior: "smooth" });
+  $("#imp").checked = impOnly;
+  $("#imp").addEventListener("change", e => { impOnly = e.target.checked; store("impOnly", impOnly ? "1" : "0"); renderFeed(); });
+
+  const setBell = () => $("#bell").setAttribute("aria-pressed", alerts);
+  setBell();
+  $("#bell").addEventListener("click", async () => {
+    alerts = !alerts;
+    store("alerts", alerts ? "1" : "0");
+    setBell();
+    if (alerts) {
+      try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); await audio.resume(); } catch {}
+      if ("Notification" in window && Notification.permission === "default") {
+        try { await Notification.requestPermission(); } catch {}
+      }
+      beep();
+      toast("Alerts on: a sound for new important news");
+    } else toast("Alerts off");
   });
+  // Browsers only allow sound after a click, so wake the sound up on the first click anywhere.
+  document.addEventListener("click", () => {
+    if (alerts && !audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch {} }
+  }, { once: true });
+
+  $("#refresh").addEventListener("click", () => {
+    if (pending.length) { const p = pending; pending = []; renderMore(); showNew(p); }
+    check(false);
+  });
+  $("#more").addEventListener("click", () => {
+    const p = pending; pending = []; renderMore(); showNew(p);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  window.addEventListener("scroll", () => {
+    if (window.scrollY < 50 && pending.length) { const p = pending; pending = []; renderMore(); showNew(p); }
+  }, { passive: true });
+
+  $("#feed").addEventListener("click", async e => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    const it = items.find(x => x.id === b.closest(".item").dataset.id);
+    if (!it) return;
+    const text = `${it.title}\n${it.link}`;
+    if (b.dataset.act === "share" && navigator.share) {
+      try { await navigator.share({ title: it.title, url: it.link }); return; } catch (err) { if (err.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(b.dataset.act === "share" ? it.link : text); toast(b.dataset.act === "share" ? "Link copied" : "Headline and link copied"); }
+    catch { toast("Couldn't copy"); }
+  });
+
+  // Live IST clock.
+  const tick = () => { const d = new Date(); $("#clock").textContent = `${fClock.format(d)} · ${fTime.format(d)} IST`; };
+  tick();
+  setInterval(tick, 1000);
 
   check(true);
   setInterval(() => check(false), CHECK_EVERY);
-  setInterval(renderFeed, 30000); // keep "5m ago" fresh
 }
 </script>
 </body>
