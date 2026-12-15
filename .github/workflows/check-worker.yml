@@ -16,6 +16,9 @@ jobs:
           node-version: 22
       - name: Page script
         run: node test/check-page.mjs
+      - name: Topic tags
+        if: always()   # run even if an earlier step failed
+        run: node test/check-tags.mjs
       - name: Reader tests
         if: always()   # run even if an earlier step failed
         run: node test/test-parser.mjs

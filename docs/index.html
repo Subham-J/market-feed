@@ -184,11 +184,12 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     ["SEBI", /\bsebi\b/i],
     ["FII / FPI", /\b(fiis?|fpis?|foreign (institutional |portfolio )?investors)\b/i],
     ["RUPEE", /\brupee\b/i],
-    ["GOLD", /\bgold\b/i],
+    ["GOLD", /(?<!sky )\bgold\b(?!\s+loans?\b)/i],
     ["SILVER", /\bsilver\b/i],
     ["CRUDE", /\b(crude|brent|oil prices?)\b/i],
-    ["IPO", /\b(ipo|ipos|listing|lists at)\b/i],
-    ["RESULTS", /\b(q[1-4]|quarterly results?|earnings|net profit)\b/i],
+    // "debut" only in a stock sense ("shares debut", "debuts at a 12% premium"), not a film debut
+    ["IPO", /\b(ipos?|listing|lists at|lists with|anchor investors?|gmp|grey market premium|subscribed|subscription status|issue price|price band|sme issue|public issue)\b|\b(shares?|stocks?)\b[^,;:]{0,30}\bdebuts?\b|\bdebuts?\s+(at|with)\b[^,;:]{0,25}(premium|discount|%)/i],
+    ["RESULTS", /\b(q[1-4](\s*fy\d{2,4})?\s+(results?|earnings|profit|net profit|loss|revenue|numbers)|quarterly (results?|earnings|profit)|net profit|earnings (beat|miss|preview|season)|results? (preview|date|today))\b/i],
     ["US FED", /\b(fed|federal reserve|fomc|powell)\b/i],
   ];
   // Colour group of each topic tag.
@@ -233,7 +234,9 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     // Headlines saved before more sites were added are all CNBC-TV18.
     it.site ||= "CNBC-TV18";
     it.sources = (it.sources || []).map(s => s === "Market" ? "Markets" : s);
-    const text = it.title + " " + it.summary;
+    // Tags come from the headline only: summaries mention many things in
+    // passing (a "Sky Gold" stock, "earnings growth"), which gave wrong tags.
+    const text = it.title;
     it.ownHot = IMPORTANT.test(it.title);
     it.ownTags = TOPICS.filter(([, re]) => re.test(text)).map(([l]) => l);
     it.hot = it.ownHot;
