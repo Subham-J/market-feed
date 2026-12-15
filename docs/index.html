@@ -280,7 +280,10 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   // NSE trading holidays, "YYYY-MM-DD", from NSE's official holiday list
   // (nseindia.com → Resources → Exchange Communication → Holidays).
   // Weekends are handled automatically.
-  const HOLIDAYS = [];
+  const HOLIDAYS = [
+    "2026-12-25", // Christmas
+    // 2027: add the dates once NSE publishes its list
+  ];
   // -------------------------------------------
 
   const $ = s => document.querySelector(s);
