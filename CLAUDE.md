@@ -1,0 +1,117 @@
+# Market Flash — notes for Claude
+
+A live, flash-style news feed for Indian markets, built for **speed**.
+Live site: https://vedansh-hub.github.io/market-feed/ · Worker: https://market-flash.vedanshinfomarket.workers.dev/
+README.md describes the features; this file holds what the code doesn't say.
+
+## The owner's priorities (follow these)
+
+1. **Speed first.** The point of the product is getting headlines fast. Any
+   feature must not slow delivery: do work in the browser *after* headlines
+   arrive, never on the Worker's answer path. Data use of ~40–50 MB/day is
+   acceptable; hundreds of MB is not.
+2. **Works on phones and desktop alike.** Test every UI change at 360 px
+   (the owner's phone), 412 px and 1280 px wide. No sideways overflow; the
+   phone top row (name + Important + Aa + theme + bell) must stay on one line.
+3. **Calm, easy-on-the-eyes colours.** Only important *headlines* are red,
+   summaries stay grey. Tag colour groups are fixed — Global tags stay pink.
+4. **Accuracy of tags over coverage.** A wrong tag is worse than a missing one.
+5. The owner is new to programming: explain in plain words, test before
+   publishing, report what was checked and what wasn't.
+
+## How it fits together
+
+```
+20 RSS feeds ──▶ Cloudflare Worker (worker/worker.js) ◀── page asks every 3 s
+     │              fast feeds every 5 s, others 20 s          (docs/index.html)
+     │                                                              ▲
+     └──▶ GitHub Action every ~30 min (scripts/fetch-feeds.mjs) ──▶ docs/feed.json
+                                                                  (history, 800 items)
+```
+
+- **worker/worker.js** is the single source of truth for the **feed list**
+  (`FEEDS`, `fast: true` = breaking feed) and the **RSS reader**
+  (`parseFeed`). `scripts/fetch-feeds.mjs` imports both. To add a feed:
+  edit `FEEDS`, probe it first (below), push.
+- **docs/index.html** is the whole page (HTML + CSS + JS in one file):
+  tags (`TOPICS`), important rule (`IMPORTANT`), sections, pickers, views,
+  market status (`HOLIDAYS`), merging of duplicate stories (`regroup`).
+- **Pushing to `main` deploys everything**: GitHub Pages serves `docs/`;
+  the "Deploy worker" workflow deploys the Worker to Cloudflare (secrets
+  `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` are set). Never ask the
+  owner to paste Worker code by hand any more.
+- The owner asked for **direct pushes to `main`, no pull requests**.
+
+## Worker protocol (page ⇄ Worker)
+
+- `?v=<code>` → `{"same":true,"v":…}` (32 bytes) if nothing changed.
+- `?since=<ISO time>` → only headlines published after it (plus SEBI's
+  date-only items from the last 2 days). The page asks for 2 hours before
+  its newest headline (`OVERLAP`) because sites add stories late.
+- No parameters → the full list (only when the history failed to load).
+- The Worker waits at most 0.7 s for downloads (`WAIT_FOR_FEEDS`); slow
+  sites (SEBI ~2 s, RBI ~1 s) finish in the background via `ctx.waitUntil`.
+- It reads at most 6 changed feeds per request (`MAX_PARSES`) and reuses its
+  answer while no feed changed: Cloudflare's free plan allows ~10 ms CPU per
+  request. A freshly started Worker costs ~60–70 ms once (warm-up); the page
+  retries its first request 3× before showing "Delayed".
+- Cloudflare free plan: 100k requests/day ≈ 3 devices open all day at 3 s.
+
+## Page behaviour worth knowing
+
+- Start-up: history (`feed.json`) first → render → Worker `?since=` quietly
+  (no alerts / ⚡ / highlight for those). Badge: Connecting… → Live / Delayed.
+- ⚡ lag = arrival time − publish time, only for headlines seen arriving.
+  Mostly reflects each **site's** RSS delay (CNBC-TV18 caches ~2 min, ET up
+  to 13 min, Livemint 30 s, RBI 20 s). Don't bypass sites' caches.
+- Tags come from the **headline only** (summaries mention things in
+  passing: "Sky Gold", "earnings growth"). Ambiguous words need context
+  (war of words, retail inflation, power bank, IOC, Jio Credit, "road to",
+  "banking on", silver lining, film "debut").
+- A story is a **Commodity story** (Commodities section, not Markets/
+  Economy) when a commodity tag matches *first* in the headline.
+- "Latest" is not a section: it was only two sites' feeds. "All" is newest
+  first across all sources.
+- Headlines without a readable date are **skipped**, never stamped "now"
+  (Livemint once served an undated feed; old stories showed as new).
+- Settings kept in the browser (`localStorage`): theme, view, impOnly,
+  alerts, lastSeen, speed. Theme and view are applied in `<head>` (no flash).
+
+## Testing (do this before every push)
+
+```bash
+node test/check-page.mjs      # page script has no syntax errors
+node test/test-parser.mjs     # RSS reader
+node test/check-tags.mjs      # 37 real headlines → expected tags
+```
+- For UI: serve `docs/` locally (`python3 -m http.server`) with `LIVE_URL`
+  set to "" in a copy, and check with Playwright at 360/412/1280 px.
+- This container cannot reach the news sites, workers.dev or github.io.
+  Use GitHub Actions instead (trigger with `gh api ... /dispatches`):
+  **Check worker** (runs on push: page, tags, reader, all 20 real feeds,
+  deployed Worker), **Probe feeds** (candidate feed lists in `test/`),
+  **Worker timing**, **Page startup** (real browser on the live site).
+- A feed failing only from GitHub while the Worker reads it fine is a
+  WARN, not a failure (RBI sometimes blocks GitHub's servers).
+- New wrong tag reported? Fix the pattern **and** add the headline to
+  `test/check-tags.mjs`.
+- Phones may show a cached old page: ask the owner to reload (⋮ → ↻).
+
+## Saved versions
+
+Branches `v1`, `v2`, `v3` are frozen snapshots — never commit to them.
+This session cannot create tags/releases; save a version by pushing a new
+branch `vN` at the current commit (and update the README first).
+
+## Open items
+
+- **NSE holidays 2027**: add to `HOLIDAYS` in docs/index.html once NSE
+  publishes them (only 2026-12-25 is listed).
+- **Speed review**: after a trading day, ask the owner for the ⚡ speed
+  summary (bottom of the page) to find slow/fast sources.
+- Ideas the owner liked but hasn't scheduled: watchlist, AI bullish/bearish
+  insight (headline first, insight after), installable phone app (PWA),
+  alerts with the tab closed, Telegram alerts.
+- Skipped feeds and why: Moneycontrol (stale since ~2024), Financial
+  Express (403), Zee Business (404), NSE announcements (only 3 items),
+  CNBC-TV18 web stories (slideshows).
