@@ -138,8 +138,10 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
   // ---------- Settings you can edit ----------
   const FEED_URL = "feed.json";        // history, saved by GitHub every ~30 minutes
   const LIVE_URL = "https://market-flash.vedanshinfomarket.workers.dev/"; // the Cloudflare Worker (worker/worker.js)
-  const LIVE_EVERY = 30 * 1000;        // ask the Worker every 30 seconds
-  const HISTORY_EVERY = 10 * 60 * 1000; // re-read the history every 10 minutes
+  const LIVE_EVERY = 30 * 1000;          // ask the Worker every 30 seconds…
+  const HIDDEN_EVERY = 5 * 60 * 1000;    // …or every 5 minutes while the tab is hidden and the bell is off
+  const HISTORY_EVERY = 30 * 60 * 1000;  // re-read the history every 30 minutes (when GitHub updates it)
+  const OVERLAP = 2 * 60 * 60 * 1000;    // ask for 2 hours before our newest headline: sites sometimes add stories late
 
   // A headline counts as "important" if it matches any of these.
   const IMPORTANT = /\b(sensex|nifty|rbi|repo rate|monetary policy|mpc|sebi|rate (cut|hike)s?|gdp|inflation|cpi|wpi|fii|fiis|fpi|fpis|budget|gst council|fed|federal reserve|record high|all-time high|crash(es|ed)?|plunges?|tanks?|slumps?|soars?|surges?|circuit|block deal|bulk deal|stocks to watch|closing bell|opening bell)\b/i;
@@ -320,7 +322,10 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     else { pending.push(...incoming); renderMore(); }
   }
 
+  let liveVersion = "", liveOk = null;
+
   function setLive(ok) {
+    liveOk = ok;
     const t = $("#live");
     t.hidden = !LIVE_URL;
     t.classList.toggle("down", !ok);
@@ -328,11 +333,47 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     t.title = ok ? "Checking for news every 30 seconds" : "Live updates unavailable: showing headlines saved every ~30 minutes";
   }
 
+  // Newest headline we have (ignoring date-only ones and any dated in the future).
+  function newestTime() {
+    let max = 0;
+    const limit = Date.now() + 5 * 60000;
+    for (const it of byId.values()) {
+      const t = it.date.getTime();
+      if (!it.dateOnly && t > max && t <= limit) max = t;
+    }
+    return max;
+  }
+
+  // Ask the Worker only for what's new: it answers "same" in a few bytes if
+  // nothing changed, otherwise just the headlines after `since`.
   async function checkLive() {
     if (!LIVE_URL) return;
-    try { arrived(ingest(await getJSON(LIVE_URL))); setLive(true); }
-    catch { setLive(false); }
+    try {
+      const params = new URLSearchParams();
+      if (liveVersion) params.set("v", liveVersion);
+      const newest = newestTime();
+      if (newest) params.set("since", new Date(newest - OVERLAP).toISOString());
+      const data = await getJSON(LIVE_URL + "?" + params);
+      liveVersion = data.v || "";
+      if (!data.same) arrived(ingest(data));
+      setLive(true);
+    } catch {
+      if (liveOk !== false) checkHistory(); // just lost the Worker: fall back to the history now
+      setLive(false);
+    }
   }
+
+  // Check again after 30 seconds, or 5 minutes in a hidden tab with the bell off.
+  let liveTimer;
+  function scheduleLive() {
+    clearTimeout(liveTimer);
+    const wait = document.hidden && !alerts ? HIDDEN_EVERY : LIVE_EVERY;
+    liveTimer = setTimeout(async () => { await checkLive(); scheduleLive(); }, wait);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkLive(); // back on the tab: check right away
+    scheduleLive();
+  });
 
   async function checkHistory() {
     try { arrived(ingest(await getJSON(FEED_URL))); }
@@ -341,13 +382,13 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
 
   async function start() {
     const [live, hist] = await Promise.allSettled([LIVE_URL ? getJSON(LIVE_URL) : Promise.reject(), getJSON(FEED_URL)]);
-    if (live.status === "fulfilled") ingest(live.value);
+    if (live.status === "fulfilled") { ingest(live.value); liveVersion = live.value.v || ""; }
     if (hist.status === "fulfilled") ingest(hist.value);
     if (LIVE_URL) setLive(live.status === "fulfilled");
     items = [...byId.values()];
     if (items.length) { renderFilters(); renderFeed(); }
     else $("#feed").innerHTML = `<p class="none">Can't load headlines right now. Retrying…</p>`;
-    setInterval(checkLive, LIVE_EVERY);
+    scheduleLive();
     setInterval(checkHistory, HISTORY_EVERY);
   }
 

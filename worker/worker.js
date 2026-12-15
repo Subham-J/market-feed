@@ -224,7 +224,37 @@ export async function build() {
   return { updated: new Date().toISOString(), sections: SECTIONS, sites: SITES, errors, items };
 }
 
-let cache = null; // { at, body }
+// The latest result: { at, data, v, full }. `v` is a short version code that
+// changes only when the headlines change; `full` is the whole answer as text.
+let cache = null;
+const DATE_ONLY_DAYS = 2; // date-only items (SEBI) are always sent if this recent
+
+async function refresh() {
+  const data = await build();
+  // Keep the old answer if every feed failed this time.
+  if (!data.items.length && cache) { cache.at = Date.now(); return; }
+  const full = JSON.stringify(data);
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(JSON.stringify(data.items))));
+  const v = [...hash.slice(0, 6)].map(b => b.toString(16).padStart(2, "0")).join("");
+  cache = { at: Date.now(), data, v, full };
+}
+
+// The page can ask for less:
+//   ?v=<code>      "I already have this version"  -> {"same":true,"v":…} (a few bytes)
+//   ?since=<time>  only headlines published after that time (plus recent date-only ones)
+function answer(url) {
+  const { data, v, full } = cache;
+  const have = url.searchParams.get("v");
+  if (have && have === v) return JSON.stringify({ same: true, v });
+  const since = Date.parse(url.searchParams.get("since") || "");
+  if (isNaN(since)) return full.slice(0, -1) + `,"v":"${v}"}`;
+  const recent = Date.now() - DATE_ONLY_DAYS * 864e5;
+  const items = data.items.filter(it => {
+    const t = Date.parse(it.published);
+    return it.dateOnly ? t > recent : t > since;
+  });
+  return JSON.stringify({ ...data, items, v, since: new Date(since).toISOString() });
+}
 
 export default {
   async fetch(request) {
@@ -234,12 +264,7 @@ export default {
       "Cache-Control": "no-store",
     };
     if (request.method === "OPTIONS") return new Response(null, { headers });
-
-    if (!cache || Date.now() - cache.at > FRESH_FOR) {
-      const data = await build();
-      // Keep the old answer if every feed failed this time.
-      if (data.items.length || !cache) cache = { at: Date.now(), body: JSON.stringify(data) };
-    }
-    return new Response(cache.body, { headers });
+    if (!cache || Date.now() - cache.at > FRESH_FOR) await refresh();
+    return new Response(answer(new URL(request.url)), { headers });
   },
 };
