@@ -49,8 +49,6 @@ button{font:inherit;color:inherit}
 .icon:hover{background:var(--chip);color:var(--ink)}
 .icon[aria-pressed=true]{color:var(--red)}
 .icon svg{width:21px;height:21px}
-.spin svg{animation:spin .8s linear}
-@keyframes spin{to{transform:rotate(360deg)}}
 
 /* Filters */
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
@@ -147,9 +145,6 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
       </label>
       <button class="icon" id="bell" aria-pressed="false" title="Alert me about new important news">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-      </button>
-      <button class="icon" id="refresh" title="Check for new headlines now">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12A9 9 0 0 1 18.5 5.8L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>
       </button>
     </div>
   </header>
@@ -726,13 +721,6 @@ select.pill.on{background-color:var(--ink);color:var(--panel)}
     if (alerts && !audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch {} }
   }, { once: true });
 
-  $("#refresh").addEventListener("click", () => {
-    const btn = $("#refresh");
-    btn.classList.remove("spin"); void btn.offsetWidth; btn.classList.add("spin");
-    if (pending.length) { const p = pending; pending = []; renderMore(); showNew(p); }
-    checkLive();
-    checkHistory();
-  });
   $("#away").addEventListener("click", e => {
     const b = e.target.closest("[data-away]");
     if (!b) return;
