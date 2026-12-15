@@ -11,7 +11,7 @@ import { XMLParser } from "fast-xml-parser";
 
 const FEEDS_FILE = process.env.FEEDS_FILE || "feeds.json";
 const OUT_FILE = process.env.OUT_FILE || "docs/feed.json";
-const KEEP = 300; // how many items to keep in total
+const KEEP = 500; // how many items to keep in total
 
 const parser = new XMLParser({
   ignoreAttributes: false,
@@ -31,8 +31,13 @@ function plain(html) {
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
     .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 400);
+    .trim();
+}
+
+// Long summaries end at a whole word, with "…".
+function short(s, max = 300) {
+  if (s.length <= max) return s;
+  return s.slice(0, max).replace(/\s+\S*$/, "") + "…";
 }
 
 // Find a picture for the item, if the feed gives one.
@@ -67,7 +72,7 @@ export function parseFeed(xml, source) {
       id: text(it.guid) || text(it.id) || link,
       title: plain(it.title),
       link,
-      summary: plain(it.description || it.summary || it.content),
+      summary: short(plain(it.description || it.summary || it.content)),
       image: imageOf(it),
       published: isNaN(when) ? null : when.toISOString(),
       sources: [source],
