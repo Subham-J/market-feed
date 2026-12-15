@@ -20,3 +20,9 @@ jobs:
         run: node test/probe-feeds.mjs
       - name: Deployed Worker
         run: node test/check-live.mjs
+      - name: Worker response size
+        run: |
+          URL=$(grep -oP 'const LIVE_URL = "\K[^"]+' docs/index.html)
+          [ -z "$URL" ] && exit 0
+          curl -s -o /dev/null -H "Accept-Encoding: br, gzip" -D - -w "downloaded %{size_download} bytes (compressed transfer)\n" "$URL" | grep -iE "content-encoding|downloaded|etag"
+          curl -s -o /dev/null -w "uncompressed %{size_download} bytes\n" "$URL"
