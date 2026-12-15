@@ -29,14 +29,14 @@ across 8 sources, newest first, with exact times in IST.
      │
      │ on load, then every 10 min
      ▼
- docs/feed.json  ◀── GitHub Actions, every ~10 min: scripts/fetch-feeds.mjs
+ docs/feed.json  ◀── GitHub Actions, every ~30 min: scripts/fetch-feeds.mjs
  (history, last 800 headlines)
 ```
 
 - **`worker/worker.js`**: the feed list and the RSS reader. Runs on
   Cloudflare as the live source. It skips feeds that haven't changed, to stay
   within Cloudflare's free limits.
-- **`scripts/fetch-feeds.mjs`**: uses the same feed list and reader to keep
+- **`scripts/fetch-feeds.mjs`**: runs every ~30 minutes and uses the same feed list and reader to keep
   a history of the last 800 headlines in `docs/feed.json`. If the Worker is
   unreachable, the page falls back to this and shows **Delayed**.
 - **`docs/index.html`**: the whole web page, served by GitHub Pages.
@@ -57,7 +57,7 @@ GitHub runs these automatically:
 
 | Workflow | When | What |
 |---|---|---|
-| Update feed | every ~10 min | Saves new headlines to the history |
+| Update feed | every ~30 min | Saves new headlines to the history |
 | Check worker | every code change | Reader tests, every real feed, the deployed Worker |
 | Probe feeds | by hand | Tests a list of candidate feeds |
 

@@ -2,7 +2,7 @@ name: Update feed
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # every 10 minutes (GitHub may run it a few minutes late)
+    - cron: "*/30 * * * *"   # every 30 minutes (GitHub may run it a few minutes late); live news comes from the Worker
   workflow_dispatch:         # adds a "Run workflow" button for running it by hand
 
 permissions:
