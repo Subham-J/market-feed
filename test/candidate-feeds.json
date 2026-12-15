@@ -1,0 +1,29 @@
+{
+  "feeds": [
+    { "site": "Economic Times", "name": "Markets", "url": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms" },
+    { "site": "Economic Times", "name": "Stocks news", "url": "https://economictimes.indiatimes.com/markets/stocks/news/rssfeeds/2146842.cms" },
+    { "site": "Economic Times", "name": "Economy", "url": "https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms" },
+    { "site": "Economic Times", "name": "Top stories", "url": "https://economictimes.indiatimes.com/rssfeedstopstories.cms" },
+    { "site": "Moneycontrol", "name": "Latest", "url": "https://www.moneycontrol.com/rss/latestnews.xml" },
+    { "site": "Moneycontrol", "name": "Market reports", "url": "https://www.moneycontrol.com/rss/marketreports.xml" },
+    { "site": "Moneycontrol", "name": "Buzzing stocks", "url": "https://www.moneycontrol.com/rss/buzzingstocks.xml" },
+    { "site": "Moneycontrol", "name": "Business", "url": "https://www.moneycontrol.com/rss/business.xml" },
+    { "site": "Moneycontrol", "name": "Economy", "url": "https://www.moneycontrol.com/rss/economy.xml" },
+    { "site": "Livemint", "name": "Markets", "url": "https://www.livemint.com/rss/markets" },
+    { "site": "Livemint", "name": "Economy", "url": "https://www.livemint.com/rss/economy" },
+    { "site": "Livemint", "name": "Companies", "url": "https://www.livemint.com/rss/companies" },
+    { "site": "Business Standard", "name": "Markets", "url": "https://www.business-standard.com/rss/markets-106.rss" },
+    { "site": "Business Standard", "name": "Economy", "url": "https://www.business-standard.com/rss/economy-102.rss" },
+    { "site": "Business Standard", "name": "Latest", "url": "https://www.business-standard.com/rss/latest.rss" },
+    { "site": "Hindu BusinessLine", "name": "Markets", "url": "https://www.thehindubusinessline.com/markets/feeder/default.rss" },
+    { "site": "Hindu BusinessLine", "name": "Economy", "url": "https://www.thehindubusinessline.com/economy/feeder/default.rss" },
+    { "site": "Financial Express", "name": "Markets", "url": "https://www.financialexpress.com/market/feed/" },
+    { "site": "Financial Express", "name": "Economy", "url": "https://www.financialexpress.com/economy/feed/" },
+    { "site": "Zee Business", "name": "Latest", "url": "https://www.zeebiz.com/latest.xml/feed" },
+    { "site": "NDTV Profit", "name": "Latest", "url": "https://feeds.feedburner.com/ndtvprofit-latest" },
+    { "site": "RBI", "name": "Press releases", "url": "https://www.rbi.org.in/pressreleases_rss.xml" },
+    { "site": "RBI", "name": "Notifications", "url": "https://www.rbi.org.in/notifications_rss.xml" },
+    { "site": "SEBI", "name": "Updates", "url": "https://www.sebi.gov.in/sebirss.xml" },
+    { "site": "NSE", "name": "Corporate announcements", "url": "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml" }
+  ]
+}
