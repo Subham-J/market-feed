@@ -25,29 +25,29 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#eef0f2,#0c0e10);--panel:light-dark(#ffffff,#14171a);--ink:light-dark(#1c1e21,#e3e6ea);
   --ink2:light-dark(#454b53,#b7bdc5);
-  --grey:light-dark(#5d6269,#9aa1a9);--line:light-dark(#e2e5e9,#23282e);--chip:light-dark(#eceef1,#1d2126);
-  --red:light-dark(#b3271e,#e07a72);--hot:light-dark(#fdf3ee,#201a17);--on:#b3271e;
+  --grey:light-dark(#5d6269,#9aa1a9);--line:light-dark(#e2e5e9,#262c33);--chip:light-dark(#eceef1,#1d2126);
+  --red:light-dark(#b3271e,#e07a72);--hot:light-dark(#fcf6f1,#1c1816);--on:#b3271e;
   --font:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --rule:light-dark(#22252a,#454c55);
+  --rule:light-dark(#22252a,#565e68);
   --go:light-dark(#14663a,#63ce8f)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);overflow-x:clip}
 button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .wrap{max-width:1240px;margin:0 auto;background:var(--panel);min-height:100vh}
 
 /* Top bar */
 .top{position:sticky;top:0;z-index:5;background:var(--panel);display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;border-bottom:2px solid var(--rule)}
 /* Logo: "Market" + a red FLASH tag with a lightning bolt */
 .brand{display:inline-flex;align-items:center;gap:7px;font-family:var(--font);font-weight:800;letter-spacing:-.02em;font-size:22px;line-height:1;margin:0;white-space:nowrap}
-.brand em{font-style:normal;display:inline-flex;align-items:center;gap:4px;background:#c0392f;color:#fff;border-radius:4px;padding:4px 8px 4px 6px;font-size:.8em;letter-spacing:.03em;text-transform:uppercase}
+.brand em{font-style:normal;display:inline-flex;align-items:center;gap:4px;background:light-dark(#b3271e,#c0392f);color:#fff;border-radius:4px;padding:4px 8px 4px 6px;font-size:.8em;letter-spacing:.03em;text-transform:uppercase}
 .brand em svg{width:.62em;height:.86em;flex:none}
 .status{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #clock{color:var(--ink2);font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;white-space:nowrap}
 /* Below wide desktop: search on its own row, centred, just above the filter bar */
 .search{order:10;flex:1 0 100%;display:flex;justify-content:center}
 .search #q{max-width:560px}
-.search #q{padding-left:40px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f949b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px 50%/17px}
+.search #q{padding-left:40px;background:var(--chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f949b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px 50%/17px}
 /* Wide desktop: search sits inline in the single top bar, so the sticky
    header is one row shorter and more headlines fit above the fold. */
 @media(min-width:1080px){
@@ -87,7 +87,7 @@ button{font:inherit;color:inherit}
 .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .switch input:checked+.track{background:var(--on)}
 .switch input:checked+.track::after{transform:translateX(18px)}
-.switch input:focus-visible+.track{outline:2px solid var(--red);outline-offset:2px}
+.switch input:focus-visible+.track{outline:2px solid var(--red);outline-offset:3px}
 .icon{width:40px;height:40px;display:grid;place-items:center;border:0;background:none;border-radius:6px;cursor:pointer;color:var(--ink2)}
 .icon:hover{background:var(--chip);color:var(--ink)}
 .icon[aria-pressed=true]{color:var(--red)}
@@ -153,7 +153,8 @@ button{font:inherit;color:inherit}
   .tp-grip{display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0}
   .tp-body{padding-bottom:max(16px,env(safe-area-inset-bottom))}
 }
-#q{width:100%;min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
+#q{width:100%;min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--chip);color:var(--ink);font:inherit;font-size:16px}
+#q::placeholder{color:var(--ink2);opacity:1}
 
 /* Feed */
 #away{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 20px 0;padding:10px 14px;border-radius:10px;background:light-dark(#eef3fb,#18202b);font-size:14px}
@@ -206,13 +207,13 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 .later{font-size:12px}
 .tag{padding:2px 7px;border-radius:2px;background:var(--chip);font-weight:600;font-size:12px;letter-spacing:.02em}
 /* Topic tags, coloured by kind: indices, policy, commodities, currency & flows, companies */
-.tag.idx{background:light-dark(color-mix(in srgb,#2f5d9e 10%,var(--panel)),color-mix(in srgb,#93b5e6 18%,var(--panel)));color:light-dark(#2f5d9e,#93b5e6)}
-.tag.pol{background:light-dark(color-mix(in srgb,#69479e 10%,var(--panel)),color-mix(in srgb,#bfa6e4 18%,var(--panel)));color:light-dark(#69479e,#bfa6e4)}
-.tag.com{background:light-dark(color-mix(in srgb,#8f5f17 10%,var(--panel)),color-mix(in srgb,#dcb06c 18%,var(--panel)));color:light-dark(#8f5f17,#dcb06c)}
-.tag.fx{background:light-dark(color-mix(in srgb,#1f7469 10%,var(--panel)),color-mix(in srgb,#82c9bd 18%,var(--panel)));color:light-dark(#1f7469,#82c9bd)}
-.tag.glb{background:light-dark(color-mix(in srgb,#9c3a5a 10%,var(--panel)),color-mix(in srgb,#e49ab3 18%,var(--panel)));color:light-dark(#9c3a5a,#e49ab3)}
-.tag.sec{background:light-dark(color-mix(in srgb,#4b5563 10%,var(--panel)),color-mix(in srgb,#b4bcc8 18%,var(--panel)));color:light-dark(#4b5563,#b4bcc8)}
-.tag.corp{background:light-dark(color-mix(in srgb,#2f7637 10%,var(--panel)),color-mix(in srgb,#93cf9a 18%,var(--panel)));color:light-dark(#2f7637,#93cf9a)}
+.tag.idx{background:light-dark(color-mix(in srgb,#2f5d9e 7%,var(--panel)),color-mix(in srgb,#93b5e6 14%,var(--panel)));color:light-dark(#2f5d9e,#93b5e6)}
+.tag.pol{background:light-dark(color-mix(in srgb,#69479e 7%,var(--panel)),color-mix(in srgb,#bfa6e4 14%,var(--panel)));color:light-dark(#69479e,#bfa6e4)}
+.tag.com{background:light-dark(color-mix(in srgb,#8f5f17 7%,var(--panel)),color-mix(in srgb,#dcb06c 14%,var(--panel)));color:light-dark(#8f5f17,#dcb06c)}
+.tag.fx{background:light-dark(color-mix(in srgb,#1f7469 7%,var(--panel)),color-mix(in srgb,#82c9bd 14%,var(--panel)));color:light-dark(#1f7469,#82c9bd)}
+.tag.glb{background:light-dark(color-mix(in srgb,#9c3a5a 7%,var(--panel)),color-mix(in srgb,#e49ab3 14%,var(--panel)));color:light-dark(#9c3a5a,#e49ab3)}
+.tag.sec{background:light-dark(color-mix(in srgb,#4b5563 7%,var(--panel)),color-mix(in srgb,#b4bcc8 14%,var(--panel)));color:light-dark(#4b5563,#b4bcc8)}
+.tag.corp{background:light-dark(color-mix(in srgb,#2f7637 7%,var(--panel)),color-mix(in srgb,#93cf9a 14%,var(--panel)));color:light-dark(#2f7637,#93cf9a)}
 .secs{color:var(--ink2);margin-right:4px;text-transform:uppercase;letter-spacing:.04em;font-size:12px;font-weight:600}
 .site{color:var(--ink);font-weight:600}
 .acts{display:flex;gap:2px;align-items:start;opacity:.55}
