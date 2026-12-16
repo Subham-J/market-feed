@@ -1,7 +1,10 @@
 # Market Flash
 
-A live, flash-style news feed for Indian markets. Headlines from 20 RSS feeds
-across 8 sources, newest first, with exact times in IST.
+A live, flash-style news feed for Indian markets. Headlines from 29 RSS feeds
+across 12 sources, newest first, with exact times in IST.
+
+**New to the project?** Read the beginner's guide:
+[guide/Market-Flash-How-It-Works.pdf](guide/Market-Flash-How-It-Works.pdf).
 
 **Live site:** https://vedansh-hub.github.io/market-feed/
 
@@ -21,8 +24,10 @@ across 8 sources, newest first, with exact times in IST.
 - Light on data: a check with nothing new is 32 bytes
 
 **Finding what matters**
-- Important news in red (RBI, SEBI, Sensex, Nifty, rates, inflation, FII
-  flows, big moves…), with an **Important only** switch
+- Important news in red, with an **Important only** switch: a points score
+  for market-wide news (RBI/SEBI/government actions, data releases, big
+  Sensex/Nifty moves, FII flows, trade deals, tariffs and duties). Company
+  news, forecasts, explainers and live blogs don't count
 - 70+ topic tags from the headline, in 7 colour groups: company events,
   policy & economy, indices & market, global, commodities
   (**COMMODITY - GOLD**, **- OIL**…), money flows, sectors
@@ -49,10 +54,10 @@ across 8 sources, newest first, with exact times in IST.
 
 ```
                    every 3 s                        fast feeds every 5 s
-  Web page  ───────────────────▶  Cloudflare Worker  ──▶  20 RSS feeds
+  Web page  ───────────────────▶  Cloudflare Worker  ──▶  29 RSS feeds
  (docs/)    ◀── only what's new ──  (worker/worker.js)     others every 20 s
      │
-     │ on load, then every 10 min
+     │ on load, then every 30 min
      ▼
  docs/feed.json  ◀── GitHub Actions, every ~30 min: scripts/fetch-feeds.mjs
  (history, last 800 headlines)
@@ -69,6 +74,25 @@ across 8 sources, newest first, with exact times in IST.
   a history of the last 800 headlines in `docs/feed.json`. If the Worker is
   unreachable, the page falls back to this and shows **Delayed**.
 - **`docs/index.html`**: the whole web page, served by GitHub Pages.
+
+## The guide
+
+`guide/` holds a beginner-friendly explainer of the whole project (tools,
+backend, page, code map, testing, glossary): `how-it-works.html` is the
+source, `Market-Flash-How-It-Works.pdf` the readable copy. It is updated
+with each version: edit the HTML, run `node guide/build-pdf.cjs`, commit both.
+
+## Versions
+
+Each version is saved as a branch (`v1` … `v5`) that never changes.
+
+| Version | Highlights |
+|---|---|
+| v1 | RSS fetcher, page, history robot, first Worker, 8 sources |
+| v2 | Speed: only-new answers, checks every 3 s, ⚡ speed labels |
+| v3 | Merged stories, market status, tags in colour groups, Commodities, views, light/dark |
+| v4 | Installable app, 12 sources / 29 feeds, Sources panel, search highlight, new logo |
+| v5 | RBI time fix, Important only as a points score (incl. trade announcements), the guide |
 
 ## Adding or removing a feed
 
@@ -101,6 +125,8 @@ GitHub's servers (while the live Worker reads it fine) is shown as a warning.
 ```bash
 node test/check-page.mjs         # page script syntax
 node test/test-parser.mjs        # reader tests
+node test/check-tags.mjs         # topic tags on real headlines
+node test/check-important.mjs    # Important only score
 node scripts/fetch-feeds.mjs     # update docs/feed.json
 npx serve docs                   # open the page at http://localhost:3000
 ```

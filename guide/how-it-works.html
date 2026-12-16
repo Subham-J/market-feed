@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Market Flash — How it works</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 20mm 17mm; }
+:root { --red:#c0392f; --ink:#1d2125; --grey:#5b6470; --line:#e3e6ea; --soft:#f6f7f9; --blue:#2f5d9e; --green:#2f7637; --amber:#8f5f17; --purple:#69479e; --teal:#1f7469; }
+* { box-sizing: border-box; }
+html { font-family: "Inter", "DejaVu Sans", sans-serif; color: var(--ink); font-size: 10.4pt; line-height: 1.55; }
+body { margin: 0; }
+h1 { font-size: 21pt; line-height: 1.2; margin: 0 0 4mm; letter-spacing: -0.3px; break-before: page; }
+h1 .num { color: var(--red); font-weight: 800; margin-right: 3mm; }
+h2 { font-size: 13.5pt; margin: 7mm 0 2mm; break-after: avoid; }
+h3 { font-size: 11pt; margin: 5mm 0 1.5mm; break-after: avoid; color: #2b3138; }
+p { margin: 0 0 2.6mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1.2mm; }
+code, .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; }
+p code, li code, td code { background: #eef0f3; padding: 0.3mm 1.2mm; border-radius: 1mm; }
+pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.2pt; line-height: 1.45; background: #1f2328; color: #e8eaed; padding: 3.5mm 4mm; border-radius: 2mm; white-space: pre-wrap; word-break: break-word; margin: 1mm 0 3.5mm; break-inside: avoid; }
+pre .c { color: #8fbf8f; } pre .k { color: #f0a868; } pre .s { color: #9cc9ff; }
+.lead { font-size: 11.5pt; color: #333a42; }
+.box { border: 1px solid var(--line); background: var(--soft); border-radius: 2.5mm; padding: 3.5mm 4.5mm; margin: 3mm 0 4mm; break-inside: avoid; }
+.box > :last-child { margin-bottom: 0; }
+.box h4 { margin: 0 0 1.5mm; font-size: 10.5pt; }
+.analogy { border-left: 4px solid var(--amber); background: #fbf6ec; }
+.analogy h4::before { content: "Think of it like this — "; color: var(--amber); }
+.tip { border-left: 4px solid var(--blue); background: #eef3fa; }
+.tip h4::before { content: "Try it yourself — "; color: var(--blue); }
+.why { border-left: 4px solid var(--green); background: #eef6ef; }
+.why h4::before { content: "Why it was built this way — "; color: var(--green); }
+.story { border-left: 4px solid var(--red); background: #fbefee; }
+.story h4::before { content: "Real bug from this project — "; color: var(--red); }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.4pt; break-inside: auto; }
+th, td { text-align: left; vertical-align: top; padding: 1.8mm 2.2mm; border-bottom: 1px solid var(--line); }
+th { background: #f0f2f5; font-weight: 700; }
+tr { break-inside: avoid; }
+.small { font-size: 9pt; color: var(--grey); }
+.cols { display: flex; gap: 5mm; } .cols > div { flex: 1; }
+.cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.brand { font-size: 40pt; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+.brand em { font-style: normal; background: var(--red); color: #fff; font-size: 22pt; padding: 1.5mm 3mm; border-radius: 2mm; vertical-align: middle; margin-left: 2mm; letter-spacing: 1px; }
+.cover h2 { font-size: 22pt; margin: 8mm 0 3mm; font-weight: 700; }
+.cover .sub { font-size: 12.5pt; color: var(--grey); max-width: 140mm; }
+.toc { columns: 2; column-gap: 8mm; font-size: 10.5pt; }
+.toc div { margin-bottom: 1.6mm; break-inside: avoid; }
+.toc b { color: var(--red); display: inline-block; width: 7mm; }
+svg { display: block; margin: 2mm auto 4mm; max-width: 100%; }
+svg text { font-family: "Inter", sans-serif; }
+.figcap { text-align: center; font-size: 8.8pt; color: var(--grey); margin: -2mm 0 4mm; }
+.steps { counter-reset: s; list-style: none; padding-left: 0; }
+.steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 2.4mm; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0.2mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--red); color: #fff; font-weight: 700; font-size: 8.5pt; text-align: center; line-height: 6mm; }
+.tag { display: inline-block; font-size: 7.6pt; font-weight: 700; padding: 0.4mm 1.6mm; border-radius: 1mm; color: #fff; }
+.tree { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; line-height: 1.6; background: var(--soft); border: 1px solid var(--line); border-radius: 2mm; padding: 3.5mm 4mm; break-inside: avoid; white-space: pre; }
+.tree b { color: var(--red); } .tree i { color: var(--grey); font-style: normal; }
+.keep { break-inside: avoid; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 5mm 0; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div>
+    <div class="brand">Market<em>⚡ FLASH</em></div>
+    <h2>How your project works</h2>
+    <p class="sub">A beginner's guide to the live Indian-market news app you built: what each piece does, which tools are involved, how a headline travels from a news site to your phone in seconds, and how the code is organised.</p>
+  </div>
+  <div class="box" style="background:#fff">
+    <p style="margin:0 0 2mm"><b>Who this is for:</b> you, the owner. It assumes school-level computing and explains everything else from the ground up. Words in <b>bold</b> the first time are explained there and again in the glossary (chapter 15).</p>
+    <p style="margin:0 0 2mm"><b>How to read it:</b> chapters 1–3 are the foundations. Chapter 4 is the big picture. Chapters 5–10 go part by part. Chapters 11–14 cover the code map, testing, limits and the project's history. Chapter 16 has exercises to try yourself.</p>
+    <p style="margin:0"><b>Version:</b> written for Market Flash <b>version 5</b> (16 December 2026). Live at <span class="mono">vedansh-hub.github.io/market-feed</span>.</p>
+  </div>
+</section>
+
+<!-- ============ CONTENTS ============ -->
+<h1>Contents</h1>
+<div class="toc">
+  <div><b>1</b> What Market Flash does</div>
+  <div><b>2</b> Internet basics you need first</div>
+  <div><b>3</b> The tools and services used</div>
+  <div><b>4</b> The big picture: one diagram</div>
+  <div><b>5</b> The journey of one headline</div>
+  <div><b>6</b> RSS: where the news comes from</div>
+  <div><b>7</b> The backend: the Cloudflare Worker</div>
+  <div><b>8</b> The history file and the GitHub robot</div>
+  <div><b>9</b> The frontend: the web page</div>
+  <div><b>10</b> The installable app (PWA)</div>
+  <div><b>11</b> Map of the code base</div>
+  <div><b>12</b> Publishing: what happens when we push</div>
+  <div><b>13</b> Testing: how we know it works</div>
+  <div><b>14</b> Limits, numbers and costs</div>
+  <div><b>15</b> Glossary and code basics</div>
+  <div><b>16</b> How it grew, and what to learn next</div>
+</div>
+<hr>
+<div class="box why">
+  <h4>this guide exists</h4>
+  <p>You built Market Flash by describing what you wanted and making the decisions: what counts as important, which sources to trust, which colours are calm enough, what to remove. Claude wrote and tested the code. That works, but it means the knowledge of <i>how</i> it works lives in the code, not in your head. This guide moves it into your head, at least at the "I understand the parts and how they talk to each other" level. That is the level a product owner needs. With it you can make better decisions, spot problems and gradually start reading and changing the code yourself.</p>
+</div>
+
+<!-- ============ 1 ============ -->
+<h1><span class="num">1</span>What Market Flash does</h1>
+<p class="lead">Market Flash is a website (and an app you can install on your phone) that shows Indian market news headlines from 12 news sources, newest first, usually within seconds of the news site publishing them.</p>
+<p>It reads <b>29 news feeds</b> from these sources:</p>
+<table>
+<tr><th>Group</th><th>Sources</th></tr>
+<tr><td>Indian business news</td><td>CNBC-TV18, Economic Times, Livemint, Business Standard, Hindu BusinessLine, NDTV Profit, Business Today</td></tr>
+<tr><td>General news (business sections)</td><td>The Hindu, Times of India</td></tr>
+<tr><td>Global</td><td>CNBC (US)</td></tr>
+<tr><td>Regulators</td><td>RBI (press releases and notifications), SEBI</td></tr>
+</table>
+<p>On top of showing headlines, the page does a lot of work for you:</p>
+<ul>
+<li><b>Sections</b> (Markets, Economy, Commodities, Business, Tech, India, Regulators) and <b>69 topic tags</b> in 7 colour groups (RBI, IPO, CRUDE OIL, FII / FPI…), read from the headline.</li>
+<li><b>Important only</b>: a points score that marks market-wide news in red (RBI/SEBI actions, data releases, big index moves, FII flows, trade deals, tariffs).</li>
+<li><b>Merged stories</b>: when five sites report the same news, you see it once with "+4 more".</li>
+<li><b>Alerts</b> (sound/notification for important news), <b>search with highlighting</b>, <b>source and topic pickers</b>, <b>four text sizes</b>, <b>light/dark theme</b>.</li>
+<li><b>Market status</b> ("Indian markets open/closed", with NSE holidays) and an IST clock.</li>
+<li><b>While you were away</b>: a summary of what arrived while the tab was hidden.</li>
+<li><b>⚡ speed labels</b>: how many seconds after publication each headline reached you.</li>
+<li><b>Installable app</b>: an icon on the phone home screen, full screen, opens even offline.</li>
+</ul>
+<div class="box why">
+  <h4>speed is the core idea</h4>
+  <p>Your first rule for this project was <i>speed first</i>: any feature must not slow down how fast headlines arrive. Many design choices in this guide (checking every 3 seconds, sending only what's new, doing heavy work in your browser instead of on the server) come straight from that rule.</p>
+</div>
+
+<!-- ============ 2 ============ -->
+<h1><span class="num">2</span>Internet basics you need first</h1>
+<h2>2.1 Clients and servers</h2>
+<p>Every time you open a website, two computers talk. Your phone or laptop is the <b>client</b>: it asks for things. A computer somewhere else, the <b>server</b>, answers. "Server" doesn't mean a special kind of machine. It's any computer whose job is to answer requests, usually running 24 hours a day in a data centre.</p>
+<div class="box analogy">
+  <h4>a restaurant</h4>
+  <p>You (the client) give an order to the waiter. The kitchen (the server) prepares it and sends it back. You never go into the kitchen; you only see what comes out. A website works the same way: your browser asks, a server answers with text, images or data.</p>
+</div>
+<h2>2.2 URLs: addresses on the internet</h2>
+<p>A <b>URL</b> is the address of something on the internet. Take this one from the project:</p>
+<pre>https://market-flash.vedanshinfomarket.workers.dev/?since=2026-12-16T05:00:00Z</pre>
+<ul>
+<li><code>https://</code> — the <b>protocol</b>: the language used to talk. The "s" means the conversation is encrypted (secure).</li>
+<li><code>market-flash.vedanshinfomarket.workers.dev</code> — the <b>domain</b>: which server to talk to.</li>
+<li><code>/</code> — the <b>path</b>: which page or file on that server.</li>
+<li><code>?since=…</code> — the <b>query parameters</b>: extra instructions. Here it means "only send me headlines published after this time".</li>
+</ul>
+<h2>2.3 HTTP: requests and responses</h2>
+<p><b>HTTP</b> is the language browsers and servers speak. The client sends a <b>request</b> ("GET me this URL"). The server sends back a <b>response</b>, which has a <b>status code</b> (a number saying how it went), some <b>headers</b> (labels about the response) and a <b>body</b> (the actual content).</p>
+<table>
+<tr><th>Code</th><th>Meaning</th><th>Where you've met it in this project</th></tr>
+<tr><td><b>200</b></td><td>OK, here it is</td><td>Every normal answer</td></tr>
+<tr><td><b>304</b></td><td>Not modified: you already have the latest copy</td><td>News sites answer this when their feed hasn't changed. The Worker uses it to save work (chapter 7).</td></tr>
+<tr><td><b>403</b></td><td>Forbidden: I won't give you this</td><td>Financial Express blocked our reader, so it was skipped</td></tr>
+<tr><td><b>404</b></td><td>Not found</td><td>Zee Business's feed address no longer exists</td></tr>
+<tr><td><b>418</b></td><td>"I'm a teapot": a joke code some servers use to say "go away"</td><td>RBI sent it once when we read their feed every 5 seconds, so RBI is now read every 20 seconds</td></tr>
+</table>
+<h2>2.4 The three languages of a web page</h2>
+<div class="cols">
+<div class="box"><h4 style="color:var(--red)">HTML: structure</h4><p>What is on the page: headings, buttons, lists. Written as tags like <code>&lt;h3&gt;headline&lt;/h3&gt;</code>.</p></div>
+<div class="box"><h4 style="color:var(--blue)">CSS: looks</h4><p>How things look: colours, sizes, spacing, phone vs desktop layout. E.g. <code>.item.hot h3 { color: red }</code>.</p></div>
+<div class="box"><h4 style="color:var(--green)">JavaScript: behaviour</h4><p>What happens: fetching news every 3 s, filtering, tagging, alerts. A real programming language that runs inside the browser.</p></div>
+</div>
+<div class="box analogy"><h4>a house</h4><p>HTML is the walls and rooms, CSS is the paint and furniture, JavaScript is the electricity and plumbing that make things work.</p></div>
+<p>The whole Market Flash page, all three languages, is a single file: <code>docs/index.html</code>, about 1,280 lines.</p>
+<h2>2.5 JSON: how data travels</h2>
+<p>When the page asks for headlines it doesn't get a web page back. It gets <b>data</b> in a format called <b>JSON</b> (JavaScript Object Notation). JSON is just text, organised with curly braces for "objects" (things with named properties) and square brackets for "lists". One headline from the project looks like this:</p>
+<pre>{
+  <span class="s">"id"</span>: "https://www.livemint.com/market/...-11765861234567.html",
+  <span class="s">"title"</span>: "Sensex Slides 800 Points, Nifty Below 25,700",
+  <span class="s">"link"</span>: "https://www.livemint.com/market/...",
+  <span class="s">"summary"</span>: "Indian equity benchmarks fell sharply on Tuesday as...",
+  <span class="s">"published"</span>: "2026-12-16T04:12:30.000Z",
+  <span class="s">"site"</span>: "Livemint",
+  <span class="s">"sources"</span>: ["Markets"]
+}</pre>
+<p>Notice <code>published</code> ends in <code>Z</code>: that time is in <b>UTC</b> (world standard time). India (IST) is 5 hours 30 minutes ahead, so 04:12 UTC is 09:42 IST. The page converts every time to IST before showing it. Getting time zones wrong caused a real bug (chapter 7).</p>
+<h2>2.6 Frontend and backend</h2>
+<p>The <b>frontend</b> is everything that runs on your device: the page you see, the buttons and the filtering. The <b>backend</b> is the part that runs on servers, out of sight. In Market Flash the backend is small: one Cloudflare <b>Worker</b> that collects news (chapter 7) and one GitHub robot that saves history (chapter 8).</p>
+<h2>2.7 Caches</h2>
+<p>A <b>cache</b> is a saved copy kept so you don't have to fetch or compute something again. Caches make the internet fast, but they can also serve you <i>old</i> copies. Much of the care in this project goes into using caches where they help (the Worker reuses its answer for 2 seconds) and avoiding them where they hurt (news must never come from a stale saved copy).</p>
+
+<!-- ============ 3 ============ -->
+<h1><span class="num">3</span>The tools and services used</h1>
+<p>Market Flash costs <b>₹0 a month</b>. Every service below has a free plan large enough for it.</p>
+<table style="font-size:8.9pt">
+<tr><th style="width:24%">Tool / service</th><th>What it is</th><th style="width:34%">Its job in Market Flash</th></tr>
+<tr><td><b>Git</b></td><td>A program that records every change to a set of files as a numbered snapshot (a <b>commit</b>), so you can see history and go back.</td><td>Every change ever made is a commit: about 80 so far, each with a message saying what changed.</td></tr>
+<tr><td><b>GitHub</b></td><td>A website that stores Git projects (<b>repositories</b>, "repos") online.</td><td>Holds the code: <span class="mono">github.com/Vedansh-Hub/market-feed</span>. The single source of truth.</td></tr>
+<tr><td><b>GitHub Pages</b></td><td>Free hosting: GitHub serves the files of a folder as a website.</td><td>Serves the <code>docs/</code> folder as <span class="mono">vedansh-hub.github.io/market-feed</span>.</td></tr>
+<tr><td><b>GitHub Actions</b></td><td>Robots that run small programs on GitHub's computers when something happens (a push, a schedule, a button).</td><td>Runs the tests, deploys the Worker and saves the news history. Six "workflows" (chapter 12).</td></tr>
+<tr><td><b>Cloudflare Workers</b></td><td>Run a small program on Cloudflare's servers in 300+ cities. "Serverless": no machine to manage; it starts when a request arrives.</td><td>The backend: collects news from 29 feeds and answers the page every 3 seconds.</td></tr>
+<tr><td><b>Wrangler</b></td><td>Cloudflare's command-line tool for uploading Workers.</td><td>Used by the "Deploy worker" robot to publish <code>worker/worker.js</code>.</td></tr>
+<tr><td><b>Node.js</b></td><td>Lets JavaScript run outside a browser, on any computer.</td><td>Runs the tests and the history-saving script.</td></tr>
+<tr><td><b>Playwright + Chromium</b></td><td>A robot-controlled browser.</td><td>Opens the page at phone and desktop sizes to check layout, clicks buttons and takes screenshots.</td></tr>
+<tr><td><b>RSS feeds</b></td><td>Lists of latest articles that news sites publish for reader apps.</td><td>The raw material: 29 of them (chapter 6).</td></tr>
+<tr><td><b>Claude Code</b></td><td>An AI coding assistant running in a cloud computer (a "container"), with access to the repo.</td><td>Wrote, tested and pushed the code, following your decisions. Notes for future sessions are in <code>CLAUDE.md</code>.</td></tr>
+</table>
+<div class="box">
+<h4>Secrets</h4>
+<p>To let the GitHub robot upload the Worker to <i>your</i> Cloudflare account, GitHub needs a password-like key: a Cloudflare <b>API token</b>. You saved it as two GitHub <b>secrets</b> (<code>CLOUDFLARE_API_TOKEN</code>, <code>CLOUDFLARE_ACCOUNT_ID</code>). Secrets are stored encrypted and robots can use them, but nobody (not even Claude) can read them back. A key never goes into code or chat, because code in a public repo can be read by anyone.</p>
+</div>
+
+<!-- ============ 4 ============ -->
+<h1><span class="num">4</span>The big picture: one diagram</h1>
+<p class="lead">Everything in Market Flash fits in one picture. There are three main pieces: the news sites, the Worker in the middle and your browser. A fourth piece, the GitHub robot, keeps a saved history on the side.</p>
+
+<svg width="660" height="400" viewBox="0 0 660 400">
+  <defs><marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#5b6470"/></marker>
+  <marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#c0392f"/></marker></defs>
+  <!-- news sites -->
+  <rect x="10" y="30" width="150" height="200" rx="10" fill="#f6f7f9" stroke="#cfd4da"/>
+  <text x="85" y="55" text-anchor="middle" font-weight="700" font-size="13">News sites</text>
+  <text x="85" y="75" text-anchor="middle" font-size="10.5" fill="#5b6470">12 sources · 29 RSS feeds</text>
+  <g font-size="10.5"><text x="28" y="102">CNBC-TV18</text><text x="28" y="120">Economic Times</text><text x="28" y="138">Livemint</text><text x="28" y="156">Business Standard</text><text x="28" y="174">NDTV Profit …</text><text x="28" y="196" fill="#c0392f" font-weight="700">RBI · SEBI</text></g>
+  <!-- worker -->
+  <rect x="245" y="50" width="175" height="160" rx="10" fill="#fff4ec" stroke="#f0a868" stroke-width="1.5"/>
+  <text x="332" y="76" text-anchor="middle" font-weight="700" font-size="13">Cloudflare Worker</text>
+  <text x="332" y="94" text-anchor="middle" font-size="10.5" fill="#5b6470">worker/worker.js</text>
+  <g font-size="10.3"><text x="258" y="120">• reads fast feeds every 5 s,</text><text x="258" y="136">   others every 20 s</text><text x="258" y="154">• keeps the latest headlines</text><text x="258" y="172">• answers the page with</text><text x="258" y="188">   only what's new</text></g>
+  <!-- browser -->
+  <rect x="505" y="30" width="145" height="200" rx="10" fill="#eef3fa" stroke="#9fb7dc" stroke-width="1.5"/>
+  <text x="577" y="55" text-anchor="middle" font-weight="700" font-size="13">Your browser</text>
+  <text x="577" y="73" text-anchor="middle" font-size="10.5" fill="#5b6470">docs/index.html</text>
+  <g font-size="10.3"><text x="517" y="100">• asks every 3 s</text><text x="517" y="118">• tags, sections</text><text x="517" y="136">• important score</text><text x="517" y="154">• merges duplicates</text><text x="517" y="172">• filters, search</text><text x="517" y="190">• alerts, ⚡ speed</text></g>
+  <!-- arrows -->
+  <line x1="162" y1="130" x2="242" y2="130" stroke="#5b6470" stroke-width="2" marker-end="url(#a)"/>
+  <text x="202" y="122" text-anchor="middle" font-size="9.5" fill="#5b6470">RSS (XML)</text>
+  <line x1="502" y1="105" x2="423" y2="105" stroke="#c0392f" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="462" y="97" text-anchor="middle" font-size="9.5" fill="#c0392f">"anything new?"</text>
+  <line x1="423" y1="150" x2="502" y2="150" stroke="#5b6470" stroke-width="2" marker-end="url(#a)"/>
+  <text x="462" y="166" text-anchor="middle" font-size="9.5" fill="#5b6470">JSON</text>
+  <!-- github robot -->
+  <rect x="160" y="290" width="215" height="90" rx="10" fill="#eef6ef" stroke="#9cc79f" stroke-width="1.5"/>
+  <text x="267" y="314" text-anchor="middle" font-weight="700" font-size="12.5">GitHub robot (Action)</text>
+  <text x="267" y="332" text-anchor="middle" font-size="10" fill="#5b6470">scripts/fetch-feeds.mjs</text>
+  <text x="267" y="350" text-anchor="middle" font-size="10">reads all feeds, keeps the latest 800</text>
+  <text x="267" y="366" text-anchor="middle" font-size="10" fill="#5b6470">(run by hand for now, see 8.3)</text>
+  <rect x="440" y="290" width="210" height="90" rx="10" fill="#f6f7f9" stroke="#cfd4da"/>
+  <text x="545" y="314" text-anchor="middle" font-weight="700" font-size="12.5">GitHub Pages</text>
+  <text x="545" y="333" text-anchor="middle" font-size="10">serves the page (index.html)</text>
+  <text x="545" y="350" text-anchor="middle" font-size="10">and the history (feed.json)</text>
+  <path d="M85,232 L85,335 L157,335" fill="none" stroke="#5b6470" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#a)"/>
+  <line x1="377" y1="335" x2="437" y2="335" stroke="#5b6470" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="407" y="327" text-anchor="middle" font-size="9" fill="#5b6470">saves</text>
+  <line x1="577" y1="287" x2="577" y2="233" stroke="#5b6470" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="583" y="265" font-size="9" fill="#5b6470">page + history</text>
+  <text x="583" y="277" font-size="9" fill="#5b6470">when you open it</text>
+</svg>
+<p class="figcap">Figure 1 — The whole system. Red arrow: the page's question every 3 seconds. Dashed: the robot reading the same feeds.</p>
+
+<h2>Who does what, in one sentence each</h2>
+<ul>
+<li><b>News sites</b> publish their latest headlines as RSS feeds. We don't control them; we only read them.</li>
+<li><b>The Worker</b> is the collector. It keeps checking the feeds and keeps a tidy, merged list of the latest headlines in memory, ready to hand out.</li>
+<li><b>Your browser</b> is the brain of the product. It asks the Worker "anything new?" every 3 seconds and does all the clever work: tags, importance, merging, filters.</li>
+<li><b>The GitHub robot</b> saves a history file (the latest 800 headlines), so the page has something to show the instant it opens, and a fallback if the Worker is unreachable.</li>
+<li><b>GitHub Pages</b> serves the page itself and that history file.</li>
+</ul>
+<div class="box why">
+  <h4>why not just let the page read the news sites directly?</h4>
+  <p>Browsers forbid a page from one website reading data from other websites unless those sites explicitly allow it (a safety rule called <b>CORS</b>). News sites don't allow it. Even if they did, 29 downloads every few seconds on your phone would be slow and eat mobile data. The Worker is the middleman: it reads the 29 feeds once for everybody and hands each phone a tiny answer. When nothing is new, that answer is 32 bytes.</p>
+</div>
+
+<!-- ============ 5 ============ -->
+<h1><span class="num">5</span>The journey of one headline</h1>
+<p class="lead">Let's follow one real story, "Sensex Slides 800 Points", from the moment Livemint publishes it to the moment it appears in red on your phone.</p>
+<ol class="steps">
+<li><b>Livemint publishes the article</b> on its website at, say, 09:42:00 IST.</li>
+<li><b>Livemint updates its RSS feed.</b> Sites don't update feeds instantly: each keeps a cached copy for a while. Measured delays: Livemint ~30 s, CNBC-TV18 ~2 min, Economic Times up to 13 min, RBI ~20 s. <i>This step is usually the slowest part of the whole journey, and it's outside our control.</i></li>
+<li><b>The Worker reads the feed.</b> Livemint Markets is a "fast" feed, read every 5 seconds. The Worker asks "changed since last time?". This time the answer is yes, so it downloads the feed, reads the new item and turns it into JSON.</li>
+<li><b>Your page asks the Worker</b> (it does this every 3 seconds): "Here's the version I have, and send only headlines newer than 07:42". The Worker answers with the new headline.</li>
+<li><b>The page processes it</b> (in a few milliseconds): converts the time to IST, finds tags (<span class="tag" style="background:#2f5d9e">SENSEX</span> <span class="tag" style="background:#2f5d9e">NIFTY</span>), scores importance (Sensex 800 points = big index move → 3 points → <b style="color:var(--red)">important</b>) and checks whether another site already reported the same story.</li>
+<li><b>It appears.</b> If you're at the top of the page it slides in, red, with "⚡ 41s" (41 seconds from publication to your screen). If you're scrolled down, a "1 new headline" button appears instead, so the page doesn't jump while you read. If alerts are on and it's important, you get a sound and a notification.</li>
+</ol>
+<div class="box">
+<h4>Where the seconds go (typical)</h4>
+<table style="margin:0">
+<tr><th>Step</th><th>Time</th><th>Who controls it</th></tr>
+<tr><td>Site's own feed delay</td><td>30 s – 13 min</td><td>the news site</td></tr>
+<tr><td>Worker noticing the change</td><td>0 – 5 s (fast feeds), 0 – 20 s (others)</td><td>us</td></tr>
+<tr><td>Page asking the Worker</td><td>0 – 3 s</td><td>us</td></tr>
+<tr><td>Network + processing</td><td>&lt; 0.5 s</td><td>us</td></tr>
+</table>
+</div>
+<p>Our part of the delay is at most about 8 seconds for fast feeds. That's why the "⚡ speed summary" at the bottom of the page mostly shows how quick each <i>site</i> is, not how quick our code is.</p>
+
+<!-- ============ 6 ============ -->
+<h1><span class="num">6</span>RSS: where the news comes from</h1>
+<p><b>RSS</b> (Really Simple Syndication) is an old, simple standard: a news site publishes a file listing its latest articles, in a format called <b>XML</b>. XML looks like HTML, with tags in angle brackets, but describes data instead of a page. Here is a simplified item from a real feed:</p>
+<pre style="font-size:7.8pt">&lt;item&gt;
+  &lt;title&gt;RBI cuts repo rate by 25 bps to 5.25%&lt;/title&gt;
+  &lt;link&gt;https://www.example.com/economy/rbi-policy-123.html&lt;/link&gt;
+  &lt;description&gt;The Monetary Policy Committee voted...&lt;/description&gt;
+  &lt;pubDate&gt;Wed, 16 Dec 2026 10:05:00 +0530&lt;/pubDate&gt;
+  &lt;guid&gt;https://www.example.com/economy/rbi-policy-123.html&lt;/guid&gt;
+  &lt;media:content url="https://www.example.com/img/rbi.jpg" /&gt;
+&lt;/item&gt;</pre>
+<p>The function <code>parseFeed</code> in <code>worker/worker.js</code> reads each <code>&lt;item&gt;</code> and builds the JSON object you saw in chapter 2: <code>title</code>, <code>link</code>, a shortened <code>summary</code> (max 300 characters, cut at a whole word), <code>image</code>, <code>published</code> (converted to UTC) and which <code>site</code> and section it came from.</p>
+<h2>6.1 Why every feed is a little different</h2>
+<p>RSS is a loose standard and every site bends it. The reader handles these cases, each discovered by testing real feeds:</p>
+<ul>
+<li><b>Dates in different styles.</b> Most use <code>Wed, 16 Dec 2026 10:05:00 +0530</code>. SEBI gives only a date (<code>15 Dec, 2026 +0530</code>, no time), so those items are marked <code>dateOnly</code> and shown without a time. RBI gives a time with <i>no time zone</i> (see the story below).</li>
+<li><b>Images in four different places</b>, and <b>special characters</b> written as codes (<code>&amp;#8377;</code> = ₹) that must be decoded.</li>
+<li><b>No date at all.</b> Such headlines are <b>skipped, never stamped "now"</b>. Livemint once served an undated version of a feed, and old stories appeared as brand-new.</li>
+</ul>
+<div class="box story">
+  <h4>RBI headlines from the future</h4>
+  <p>On 16 Dec you sent screenshots: RBI headlines were pinned at the top showing 16:00 when it was still morning, with "⚡ 0s". The cause: RBI writes <code>Wed, 16 Dec 2026 10:30:00</code> with no time zone. A computer reading a time without a zone assumes UTC (London time), so 10:30 became 10:30 UTC = 16:00 IST, 5½ hours in the future. The fix (in <code>parseDate</code>): a time with no zone is Indian time, so subtract 5 h 30 min. Four tests were added so it can never come back, and the saved history was corrected ("27 times corrected").</p>
+</div>
+<h2>6.2 How sources were chosen</h2>
+<p>Every candidate feed is <b>probed</b> first: a GitHub robot downloads it and reports whether it works, how fresh it is and whether dates can be read (<code>test/probe-feeds.mjs</code>). Skipped sources and why: Moneycontrol (stale), Financial Express (403), Zee Business (404), NSE announcements (3 items), CNBC-TV18 web stories (slideshows), PIB (Hindi only).</p>
+
+<!-- ============ 7 ============ -->
+<h1><span class="num">7</span>The backend: the Cloudflare Worker</h1>
+<p class="lead">The Worker is one JavaScript file, <code>worker/worker.js</code> (about 350 lines). Cloudflare runs it on its servers. Each time your page sends a request, Cloudflare runs the Worker's <code>fetch</code> function, which must produce an answer.</p>
+<h2>7.1 The feed list: the single source of truth</h2>
+<p>At the top of the file is <code>FEEDS</code>, the list of all 29 feeds. Each entry looks like:</p>
+<pre>{ site: <span class="s">"Livemint"</span>, section: <span class="s">"Markets"</span>, url: <span class="s">"https://www.livemint.com/rss/markets"</span>, fast: <span class="k">true</span> },</pre>
+<p><code>fast: true</code> marks the 11 feeds where breaking stories appear first (each site's "latest" or "markets" feed). They're read every <b>5 seconds</b>; the rest every <b>20 seconds</b>. The history script reads this same list, so adding a source means editing one place.</p>
+<h2>7.2 What happens on every request</h2>
+<pre><span class="k">async</span> fetch(request, env, ctx) {
+  <span class="c">// If our saved answer is older than 2 seconds, refresh it first</span>
+  <span class="k">if</span> (!cache || Date.now() - cache.at &gt; FRESH_FOR) <span class="k">await</span> refresh(ctx);
+  <span class="c">// Then answer: full list, only-new, or "same"</span>
+  <span class="k">return new</span> Response(answer(<span class="k">new</span> URL(request.url)), { headers });
+}</pre>
+<p>That's the whole entry point. The interesting work is in <code>refresh</code>, which calls <code>updateFeeds</code>:</p>
+<ol class="steps">
+<li><b>Which feeds are due?</b> Each feed has a "next check" time. Fast feeds come first.</li>
+<li><b>Ask each site "changed since?".</b> The Worker remembers each feed's <b>ETag</b> or <b>Last-Modified</b> (labels the site attached last time) and sends them back. If nothing changed the site answers <b>304</b> with no content, which costs almost nothing.</li>
+<li><b>Fingerprint the bytes.</b> Some sites always send the full feed. The Worker computes a <b>SHA-1 hash</b>, a short fingerprint of the content. Same fingerprint as last time means the same content, so it skips reading it.</li>
+<li><b>Read at most 6 changed feeds per request</b> (<code>MAX_PARSES</code>). Reading XML is the expensive part, and Cloudflare's free plan allows only about <b>10 milliseconds of computing</b> per request. Any extra feeds wait for the next request, 3 seconds later.</li>
+<li><b>Wait at most 0.7 seconds</b> (<code>WAIT_FOR_FEEDS</code>). Slow sites (SEBI takes ~2 s) keep downloading in the background (<code>ctx.waitUntil</code>), and their news arrives with the next answer instead of making everyone wait.</li>
+<li><b>Merge</b> all feeds' items into one list, newest first. A story listed in two feeds of the same site is kept once, with both sections.</li>
+<li><b>Save the result</b> with a short <b>version code</b> (<code>v</code>), a fingerprint of the current state.</li>
+</ol>
+<div class="box analogy">
+  <h4>a newspaper stall owner</h4>
+  <p>Instead of reading every newspaper cover to cover every few seconds, the stall owner asks each delivery boy "anything new since my last copy?" (304). If the boy hands over a paper, the owner checks whether it's identical to the one already on the counter (fingerprint). Only genuinely new papers get read, and never more than 6 at once, so customers aren't kept waiting.</p>
+</div>
+<h2>7.3 The three kinds of answer</h2>
+<p>The page and the Worker agreed on a small <b>protocol</b> (rules for talking), designed so that "nothing new" costs almost no data:</p>
+<table>
+<tr><th>The page asks</th><th>The Worker answers</th><th>Size</th></tr>
+<tr><td><code>?v=a1b2c3d4e5f6</code> ("I have this version")</td><td><code>{"same":true,"v":"a1b2c3d4e5f6"}</code> if nothing changed</td><td><b>32 bytes</b></td></tr>
+<tr><td><code>?since=&lt;time&gt;</code></td><td>only headlines published after that time (plus SEBI's date-only items from the last 2 days)</td><td>usually a few KB</td></tr>
+<tr><td>nothing</td><td>the full list (used only if the history file failed to load)</td><td>a few hundred KB</td></tr>
+</table>
+<p>In practice the page sends both: "I have version X; if it changed, send only what's newer than 2 hours before my newest headline". The 2-hour overlap (<code>OVERLAP</code>) exists because sites sometimes add stories to their feeds late, with an earlier timestamp.</p>
+<pre><span class="k">function</span> answer(url) {
+  <span class="k">const</span> have = url.searchParams.get(<span class="s">"v"</span>);
+  <span class="k">if</span> (have &amp;&amp; have === v) <span class="k">return</span> JSON.stringify({ same: <span class="k">true</span>, v });   <span class="c">// nothing new</span>
+  <span class="k">const</span> since = Date.parse(url.searchParams.get(<span class="s">"since"</span>) || <span class="s">""</span>);
+  <span class="k">if</span> (isNaN(since)) <span class="k">return</span> fullList;                              <span class="c">// no "since": everything</span>
+  <span class="k">const</span> items = data.items.filter(it =&gt; Date.parse(it.published) &gt; since);
+  <span class="k">return</span> JSON.stringify({ ...data, items, v });                      <span class="c">// only the new ones</span>
+}</pre>
+<h2>7.4 Memory, warm-up and "Delayed"</h2>
+<p>The Worker keeps everything in memory (variables like <code>seen</code> and <code>cache</code>). Cloudflare runs copies of it in many cities and sometimes restarts them. A freshly started copy remembers nothing, so its first answer takes longer (~60–70 ms of computing) while it reads all the feeds. That's why the page retries its first request up to 3 times before showing "Delayed". When the Worker can't be reached at all, the page falls back to the history file.</p>
+
+<!-- ============ 8 ============ -->
+<h1><span class="num">8</span>The history file and the GitHub robot</h1>
+<h2>8.1 Why a history file?</h2>
+<p>The Worker only keeps the latest ~60 items per feed in memory and forgets them when it restarts. The page needs something to show the instant it opens, and a fallback if the Worker is down. That's <code>docs/feed.json</code>: the latest <b>800 headlines</b> (~650 KB), saved in the repo and served by GitHub Pages like any file.</p>
+<h2>8.2 The robot that writes it</h2>
+<p>The workflow <code>.github/workflows/update-feed.yml</code> tells GitHub: "every 30 minutes (and whenever someone presses the button), start a computer, run <code>scripts/fetch-feeds.mjs</code>, and if <code>feed.json</code> changed, commit it". The script:</p>
+<ol>
+<li>loads the existing 800 headlines;</li>
+<li>downloads all 29 feeds, using the <i>same</i> reader as the Worker (it imports <code>parseFeed</code> from <code>worker.js</code>);</li>
+<li>skips undated items, corrects times that changed (e.g. the RBI fix), adds new ones;</li>
+<li>sorts newest first, keeps 800, writes the file and prints e.g. <i>"Saved 800 items (1102 new, 27 times corrected)"</i>.</li>
+</ol>
+<h2>8.3 An open problem: GitHub's schedule hasn't run</h2>
+<p>GitHub has <b>never</b> run this job on its schedule so far: 0 scheduled runs; every run was started by hand. GitHub only promises "best effort" for schedules, and new repos are sometimes delayed. Live news doesn't depend on it (that comes from the Worker). But if history falls behind, opening the page shows older headlines for a moment until the Worker fills the gap. The page asks the Worker for at least the last 12 hours on start (<code>START_WINDOW</code>), which covers most gaps.</p>
+<p>The reliable fix would be a <b>Cloudflare Cron Trigger</b> (a free timer on Cloudflare) running the update instead. You decided "not now", and that decision is recorded in the project notes.</p>
+
+<!-- ============ 9 ============ -->
+<h1><span class="num">9</span>The frontend: the web page</h1>
+<p class="lead"><code>docs/index.html</code> is the product. It's one file with three parts: HTML (the skeleton: header, buttons, panels), CSS (~300 lines of styling, including phone layouts) and JavaScript (~900 lines of behaviour). Here's what the JavaScript does, in the order things happen.</p>
+<h2>9.1 Start-up</h2>
+<ol class="steps">
+<li><b>Before anything is drawn</b>, a tiny script in the <code>&lt;head&gt;</code> applies your saved theme and text size, so the page never flashes white before turning dark.</li>
+<li><b>Load the history</b> (<code>feed.json</code>) and draw the headlines straight away.</li>
+<li><b>Ask the Worker quietly</b> for everything from the last 12 hours, to fill any gap. "Quietly" means no alerts, sounds or ⚡ labels for these, because they aren't new arrivals. The badge goes from <i>Connecting…</i> to <i>Live</i> (or <i>Delayed</i> after 3 failed tries).</li>
+<li><b>Start the heartbeat</b>: ask the Worker every 3 seconds from then on.</li>
+</ol>
+<h2>9.2 The heartbeat, even in a background tab</h2>
+<p>Browsers slow down timers in tabs you aren't looking at (to about once a minute) to save battery. That would make Market Flash useless in a background tab. The trick: the page creates a tiny <b>Web Worker</b>, a mini-program running on its own thread (unrelated to the Cloudflare Worker despite the name). Its timers aren't slowed, and it sends the page a "tick" every 3 seconds:</p>
+<pre><span class="k">const</span> code = <span class="s">`setInterval(() =&gt; postMessage(0), ${LIVE_EVERY})`</span>;
+<span class="k">const</span> beat = <span class="k">new</span> Worker(URL.createObjectURL(<span class="k">new</span> Blob([code])));
+beat.onmessage = poll;      <span class="c">// every tick: ask the Cloudflare Worker</span></pre>
+<h2>9.3 What happens to each new headline</h2>
+<p><code>ingest()</code> adds headlines it hasn't seen (checked by their <code>id</code>), and <code>enrich()</code> prepares each one:</p>
+<ul>
+<li><b>Tags.</b> <code>TOPICS</code> is a list of 69 rules, each a tag name plus a <b>regular expression</b> (a text pattern, see chapter 15), e.g. <code>DIVIDEND</code> ↔ <code>/\b(dividends?)\b/i</code>. Tags come from the <b>headline only</b>. Summaries mention things in passing ("Sky Gold" isn't a gold story), and a wrong tag is worse than a missing one (your rule). At most 4 tags per headline.</li>
+<li><b>Sections</b> come from the feed the headline was in (Markets, Economy…). One special rule: if a commodity tag matches <i>first</i> in the headline, it goes to Commodities.</li>
+<li><b>Importance score</b> (next page).</li>
+</ul>
+<h2>9.4 The "Important only" score</h2>
+<p>Each headline gets points from a list of rules (<code>SCORE_RULES</code>). <b>3 points or more = important</b> (red). Rules reward real market-wide events and take points away for things that only look important:</p>
+<table>
+<tr><th>Kind</th><th>Points</th><th>Example that matches</th></tr>
+<tr><td>RBI / SEBI / government action</td><td>+3</td><td>"Sebi eases executive pay disclosure norms…"</td></tr>
+<tr><td>Official data release</td><td>+3</td><td>"India's flash composite PMI rises to 58.2…"</td></tr>
+<tr><td>Big index move (number read from headline)</td><td>+3</td><td>"Sensex Slides 800 Points…" (500+ Sensex, 150+ Nifty, or 1%+)</td></tr>
+<tr><td>FII/DII flows with an amount</td><td>+3</td><td>"FIIs extend buying streak with ₹1,068 crore inflow"</td></tr>
+<tr><td>Trade: deals, tariffs, duties, export bans</td><td>+3</td><td>"Centre imposes anti-dumping duty on Chinese copper cables"</td></tr>
+<tr><td>Explainers, questions, "!"</td><td>−2</td><td>"…what it means for exporters?"</td></tr>
+<tr><td>Speculation (may, could, likely, weighs)</td><td>−2</td><td>"Modi-Trump meeting may see announcement…"</td></tr>
+<tr><td>Forecasts, opinions, stock tips</td><td>−3</td><td>"Jefferies sees Nifty at 29,500 by Dec '27"</td></tr>
+<tr><td>Live blogs, routine notices</td><td>−3</td><td>"Stock Market Live Updates: …", RBI auction notices</td></tr>
+</table>
+<p>Company news (results, appointments, single stocks jumping) is <b>left out on purpose</b>: your call. On a day's 800 headlines about 25 (~3%) score as important. The rules are checked by <code>test/check-important.mjs</code> against 45 real and realistic headlines.</p>
+<h2>9.5 Merging duplicate stories</h2>
+<p>Five sites often report the same news within minutes. <code>regroup()</code> merges them. For each headline it takes the meaningful words (dropping "the", "of", "to"…), then compares them with earlier headlines from <i>other</i> sites in the last 6 hours, using a <b>similarity score</b>:</p>
+<div class="box">
+<p><b>similarity = shared words ÷ all different words in the two headlines</b> (called the Jaccard index)</p>
+<p style="margin:0">"<u>Sebi demands</u> <u>₹10.3 Cr</u> from <u>Avadhut Sathe</u>, <u>academy</u> over unregistered <u>advisory services</u>" vs "<u>Sebi</u> seeks <u>₹10.3 crore</u> from <u>Avadhut Sathe</u>, <u>academy</u> over <u>advisory</u> violations": many shared words, similarity above 0.5 and at least 3 shared words, so <b>same story</b>. It's shown once with "+1 more". If any copy is important, the group is.</p>
+</div>
+<h2>9.6 Everything else the page does</h2>
+<table>
+<tr><th style="width:28%">Feature</th><th>How it works</th></tr>
+<tr><td>New headlines arriving</td><td>At the top of the page they slide in. Scrolled down, a "N new" button appears so the page doesn't jump while you read.</td></tr>
+<tr><td>Alerts</td><td>For important headlines: a short beep made by the browser's audio system (no sound file) and a notification, if you allowed them.</td></tr>
+<tr><td>Filters</td><td>Section buttons, the Topic picker, the Source picker, search and Important only. All are combined in <code>renderFeed()</code>, which redraws the list.</td></tr>
+<tr><td>Search highlight</td><td><code>hl()</code> wraps matching words in a highlight mark.</td></tr>
+<tr><td>Market status</td><td>Checks IST time, weekdays and <code>HOLIDAYS</code> to say "Indian markets open / closed / opens in…". Updated every second.</td></tr>
+<tr><td>While you were away</td><td>When you leave the tab, the time is saved. If you return after more than a minute, it shows a summary of what came in.</td></tr>
+<tr><td>⚡ speed</td><td>For headlines seen arriving: arrival time − publish time. A per-source summary is kept at the bottom.</td></tr>
+<tr><td>Views and theme</td><td>Large / Normal / Compact / Headlines only, and light/dark. Saved in your browser.</td></tr>
+</table>
+<h2>9.7 Your settings live in your browser</h2>
+<p>There's no login and no account. Settings are saved in <b>localStorage</b>, a small storage space each website gets inside your browser: theme, view, Important only, alerts, last-seen time, speed stats and whether you dismissed the install banner. That's why your friends each have their own settings, and why clearing browser data resets them.</p>
+<h2>9.8 Phones and desktop: one page, many layouts</h2>
+<p>CSS <b>media queries</b> change the layout by screen width, e.g. <code>@media (max-width: 720px) { … }</code> for phones. Every visual change is tested at <b>360 px</b> (your phone), <b>412 px</b> and <b>1280 px</b>, checking that nothing overflows sideways and that the phone's top row (name + Important + Aa + theme + bell) stays on one line.</p>
+
+<!-- ============ 10 ============ -->
+<h1><span class="num">10</span>The installable app (PWA)</h1>
+<p>A <b>PWA</b> (Progressive Web App) is a website that can be installed like an app: its own icon, full screen, no address bar. Market Flash uses three ingredients:</p>
+<ul>
+<li><code>docs/manifest.json</code> — the app's ID card: name, colours, start page and icons (including "maskable" icons that Android can crop into circles or squircles).</li>
+<li><b>Icons</b> — <code>icon-192.png</code>, <code>icon-512.png</code>, the maskable versions, <code>apple-touch-icon.png</code> for iPhone and the SVG favicon.</li>
+<li><code>docs/sw.js</code> — the <b>service worker</b>: a script the browser keeps installed, which sits between the app and the network.</li>
+</ul>
+<div class="box why">
+  <h4>the service worker is "network first"</h4>
+  <p>Many apps show their saved copy first for speed. For news that would be a disaster: you could see an old page without knowing it. Market Flash's service worker always tries the network first, uses the saved copy <b>only when offline</b>, and never touches the Worker's live requests. That's also why, after an update, you occasionally need to reload once on a phone (⋮ → ↻) to get the newest page.</p>
+</div>
+<p>Installing: Chrome on Android offers it automatically (the page shows an "Install app" banner when Chrome allows it). On iPhone it's Share → Add to Home Screen, and the banner says so.</p>
+
+<!-- ============ 11 ============ -->
+<h1><span class="num">11</span>Map of the code base</h1>
+<p>Here is every file that matters, with its size in lines and what it's for.</p>
+<div class="tree"><b>market-feed/</b>
+├── <b>docs/</b>                      <i>← everything here is the public website</i>
+│   ├── index.html       1,281   <i>THE app: HTML + CSS + JavaScript</i>
+│   ├── feed.json      ~10,400   <i>saved history, 800 headlines (written by the robot)</i>
+│   ├── manifest.json       20   <i>installable-app ID card</i>
+│   ├── sw.js               33   <i>service worker (offline support)</i>
+│   └── icon-*.png, favicon…     <i>app icons</i>
+├── <b>worker/</b>
+│   └── worker.js          351   <i>the backend: feed list, RSS reader, answers</i>
+├── <b>scripts/</b>
+│   └── fetch-feeds.mjs     65   <i>robot script that updates feed.json</i>
+├── <b>test/</b>                      <i>checks run before/after every change</i>
+│   ├── check-page.mjs           <i>page script has no syntax errors</i>
+│   ├── test-parser.mjs          <i>RSS reader: 24 checks incl. dates</i>
+│   ├── check-tags.mjs           <i>37 real headlines → expected tags</i>
+│   ├── check-important.mjs      <i>45 headlines → important or not</i>
+│   ├── check-live.mjs           <i>the deployed Worker answers correctly</i>
+│   ├── probe-feeds.mjs          <i>try feeds (real or candidates) and report</i>
+│   ├── worker-timing.mjs, page-startup.mjs, check-app.mjs
+│   └── candidate-feeds*.json, sample-rss*.xml   <i>test data</i>
+├── <b>.github/workflows/</b>        <i>the robots (chapter 12)</i>
+│   ├── check-worker.yml   deploy-worker.yml   update-feed.yml
+│   └── probe-feeds.yml    worker-timing.yml   page-startup.yml
+├── wrangler.toml            <i>Cloudflare settings: Worker name and file</i>
+├── package.json             <i>tells Node.js this is a JavaScript project</i>
+├── README.md                <i>description of the features (for people)</i>
+└── CLAUDE.md                <i>notes for future Claude sessions: your rules,</i>
+                             <i>decisions, how to test, open items</i></div>
+<h2>11.1 Finding things inside index.html</h2>
+<table>
+<tr><th>If you want to change…</th><th>Look for</th></tr>
+<tr><td>How often the page asks for news</td><td><code>LIVE_EVERY</code> (3 × 1000 ms)</td></tr>
+<tr><td>Tags and their patterns</td><td><code>const TOPICS = [</code></td></tr>
+<tr><td>What counts as important</td><td><code>SCORE_RULES</code>, <code>indexMove</code>, <code>importance()</code></td></tr>
+<tr><td>Market holidays</td><td><code>HOLIDAYS</code></td></tr>
+<tr><td>Source groups in the Sources panel</td><td><code>SOURCE_GROUPS</code></td></tr>
+<tr><td>Text-size views</td><td><code>VIEWS</code></td></tr>
+<tr><td>Duplicate-merging thresholds</td><td><code>SAME_WINDOW</code>, <code>SAME_MIN_WORDS</code>, <code>SAME_OVERLAP</code></td></tr>
+<tr><td>Colours</td><td>CSS variables at the top: <code>--red</code>, <code>--bg</code>…</td></tr>
+</table>
+<h2>11.2 Finding things inside worker.js</h2>
+<table>
+<tr><th>If you want to change…</th><th>Look for</th></tr>
+<tr><td>Add or remove a news feed</td><td><code>FEEDS</code> (probe it first!)</td></tr>
+<tr><td>How often feeds are read</td><td><code>FAST_EVERY</code>, <code>SLOW_EVERY</code></td></tr>
+<tr><td>How dates are understood</td><td><code>parseDate</code></td></tr>
+<tr><td>How an RSS item becomes JSON</td><td><code>parseFeed</code></td></tr>
+<tr><td>What the page receives</td><td><code>answer</code></td></tr>
+</table>
+
+<!-- ============ 12 ============ -->
+<h1><span class="num">12</span>Publishing: what happens when we push</h1>
+<p>You've seen "pushed to main" many times. Here's what it means and what it sets off.</p>
+<h2>12.1 Git words</h2>
+<ul>
+<li><b>Commit</b>: a saved snapshot of changes, with a message ("Fix RBI times: a date with no time zone is Indian time").</li>
+<li><b>Push</b>: sending commits from the computer where they were made up to GitHub.</li>
+<li><b>Branch</b>: a named line of history. <code>main</code> is the live one. <code>v1</code>…<code>v4</code> are frozen copies of each version, so you can always see or return to it.</li>
+<li><b>Pull request</b>: a proposal to merge a branch, used for review. You asked for direct pushes to main, so this project doesn't use them.</li>
+</ul>
+<h2>12.2 The chain reaction after a push</h2>
+<svg width="660" height="225" viewBox="0 0 660 225">
+  <defs><marker id="b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#5b6470"/></marker></defs>
+  <rect x="5" y="85" width="110" height="55" rx="8" fill="#fbefee" stroke="#e0a49e"/><text x="60" y="108" text-anchor="middle" font-weight="700" font-size="11.5">git push</text><text x="60" y="125" text-anchor="middle" font-size="9.5" fill="#5b6470">to main</text>
+  <line x1="117" y1="112" x2="160" y2="40" stroke="#5b6470" stroke-width="1.6" marker-end="url(#b)"/>
+  <line x1="117" y1="112" x2="160" y2="112" stroke="#5b6470" stroke-width="1.6" marker-end="url(#b)"/>
+  <line x1="117" y1="112" x2="160" y2="185" stroke="#5b6470" stroke-width="1.6" marker-end="url(#b)"/>
+  <rect x="163" y="15" width="200" height="50" rx="8" fill="#f6f7f9" stroke="#cfd4da"/><text x="263" y="36" text-anchor="middle" font-weight="700" font-size="11">GitHub Pages rebuild</text><text x="263" y="52" text-anchor="middle" font-size="9.5" fill="#5b6470">new docs/ live in ~1 minute</text>
+  <rect x="163" y="87" width="200" height="50" rx="8" fill="#fff4ec" stroke="#f0a868"/><text x="263" y="108" text-anchor="middle" font-weight="700" font-size="11">Deploy worker</text><text x="263" y="124" text-anchor="middle" font-size="9.5" fill="#5b6470">only if worker/ changed</text>
+  <rect x="163" y="160" width="200" height="50" rx="8" fill="#eef6ef" stroke="#9cc79f"/><text x="263" y="181" text-anchor="middle" font-weight="700" font-size="11">Check worker</text><text x="263" y="197" text-anchor="middle" font-size="9.5" fill="#5b6470">all tests + every real feed</text>
+  <line x1="365" y1="112" x2="400" y2="112" stroke="#5b6470" stroke-width="1.6" marker-end="url(#b)"/>
+  <rect x="403" y="87" width="250" height="50" rx="8" fill="#fff" stroke="#cfd4da"/><text x="528" y="106" text-anchor="middle" font-size="10">reader tests → Wrangler uploads to</text><text x="528" y="122" text-anchor="middle" font-size="10">Cloudflare → check the live Worker</text>
+  <line x1="365" y1="185" x2="400" y2="185" stroke="#5b6470" stroke-width="1.6" marker-end="url(#b)"/>
+  <rect x="403" y="160" width="250" height="50" rx="8" fill="#fff" stroke="#cfd4da"/><text x="528" y="180" text-anchor="middle" font-size="10">✔ green tick or ✘ red cross on GitHub</text><text x="528" y="196" text-anchor="middle" font-size="10">(checked before saying "it's live")</text>
+</svg>
+<p class="figcap">Figure 2 — One push, three robots.</p>
+<h2>12.3 The six workflows</h2>
+<table>
+<tr><th>Workflow</th><th>When it runs</th><th>What it does</th></tr>
+<tr><td><b>Check worker</b></td><td>every push</td><td>page script, tags, importance, reader tests, downloads all 29 real feeds, tests the deployed Worker and its answer size</td></tr>
+<tr><td><b>Deploy worker</b></td><td>push that changes <code>worker/</code></td><td>tests, then uploads the Worker to Cloudflare with the secret token, then checks it answers</td></tr>
+<tr><td><b>Update feed</b></td><td>every 30 min (supposedly) + button</td><td>refreshes <code>docs/feed.json</code></td></tr>
+<tr><td><b>Probe feeds</b></td><td>button only</td><td>tests a list of candidate feeds (how PIB was checked)</td></tr>
+<tr><td><b>Worker timing</b></td><td>button only</td><td>measures how fast the Worker answers</td></tr>
+<tr><td><b>Page startup</b></td><td>button only</td><td>opens the live site in a real browser, records how it starts and checks it is installable</td></tr>
+</table>
+<div class="box why">
+  <h4>robots do the checking</h4>
+  <p>The cloud computer Claude works in can't reach news sites, workers.dev or github.io (its network only allows certain sites). GitHub's computers can. So anything that needs the real internet is done by asking a GitHub robot to run it and reading its report.</p>
+</div>
+
+<!-- ============ 13 ============ -->
+<h1><span class="num">13</span>Testing: how we know it works</h1>
+<p>A <b>test</b> is a small program that checks other code gives the expected answer. Tests matter because a change in one place can quietly break another. With tests, mistakes are caught before you see them.</p>
+<h2>13.1 The checks run before every push</h2>
+<pre>node test/check-page.mjs        <span class="c"># the page's JavaScript has no syntax errors</span>
+node test/test-parser.mjs       <span class="c"># RSS reader: 24 checks (dates, images, special characters…)</span>
+node test/check-tags.mjs        <span class="c"># 37 real headlines get exactly the expected tags</span>
+node test/check-important.mjs   <span class="c"># 45 headlines are / aren't important, as decided</span></pre>
+<p>Each one prints a line like <i>"All 45 headlines scored correctly"</i> or lists exactly what went wrong. An example from <code>check-tags.mjs</code>, a real headline that once got a wrong tag:</p>
+<pre>[<span class="s">"'Typing error' stalls production, sales at India's biggest power bank maker"</span>, []],
+<span class="c">// "power bank" is a gadget, not a bank or the power sector: no tags expected</span></pre>
+<div class="box why">
+  <h4>every reported mistake becomes a test</h4>
+  <p>When a wrong tag or wrong importance shows up, the fix is two steps: correct the rule, <b>and</b> add that headline to the test file. The same mistake can then never return unnoticed. Over time the tests become a record of every lesson learned.</p>
+</div>
+<h2>13.2 Visual checks</h2>
+<p>For anything you can see, a robot browser (Playwright) opens a copy of the page at 360, 412 and 1280 px, clicks the relevant buttons and measures things like "does anything overflow sideways?", "is the top row one line tall?" and "are there any errors?". It also takes screenshots, which Claude looks at before publishing.</p>
+<h2>13.3 Live checks</h2>
+<p>After publishing, the <b>Check worker</b> robot confirms the real Worker answers correctly and that all 29 real feeds still work. A feed failing only from GitHub while the Worker reads it fine counts as a warning, not a failure (RBI sometimes blocks GitHub's computers).</p>
+
+<!-- ============ 14 ============ -->
+<h1><span class="num">14</span>Limits, numbers and costs</h1>
+<table>
+<tr><th style="width:38%">Thing</th><th>Number</th><th>Why it matters</th></tr>
+<tr><td>Cloudflare free plan requests</td><td>100,000 / day</td><td>One open device asking every 3 s uses ~28,800/day, so about 3 devices open all day. You said you'd take the $5 plan if it's ever hit.</td></tr>
+<tr><td>Cloudflare free plan computing</td><td>~10 ms per request</td><td>Why the Worker reads at most 6 changed feeds per request and reuses its answer.</td></tr>
+<tr><td>Page asks the Worker</td><td>every 3 s</td><td>Fast, and cheap when nothing changed (32 bytes).</td></tr>
+<tr><td>Fast / other feeds read</td><td>every 5 s / 20 s</td><td>11 fast feeds, 18 others.</td></tr>
+<tr><td>Worker waits for slow sites</td><td>max 0.7 s</td><td>Slow sites never delay everyone's answer.</td></tr>
+<tr><td>History size</td><td>800 headlines, ~650 KB</td><td>Downloaded once when the page opens.</td></tr>
+<tr><td>Phone data use</td><td>~5–15 MB/day if left open all day</td><td>Mostly the tiny "same" answers plus their HTTP labels; well within your 40–50 MB/day limit.</td></tr>
+<tr><td>Headlines per day (all sources)</td><td>~800–1,000</td><td>About 3% are "important".</td></tr>
+<tr><td>Monthly cost</td><td><b>₹0</b></td><td>All free plans. (A future AI summary on Haiku: ~$1.50–2/month for every headline, a few cents for important ones only.)</td></tr>
+</table>
+
+<!-- ============ 15 ============ -->
+<h1><span class="num">15</span>Glossary and code basics</h1>
+<h2>15.1 Reading JavaScript: the minimum</h2>
+<div class="keep">
+<pre><span class="c">// A comment: notes for humans, ignored by the computer</span>
+<span class="k">const</span> LIVE_EVERY = 3 * 1000;          <span class="c">// a constant: a named value that never changes</span>
+<span class="k">let</span> checking = <span class="k">false</span>;               <span class="c">// a variable: a named value that can change</span>
+<span class="k">const</span> sites = [<span class="s">"RBI"</span>, <span class="s">"SEBI"</span>];        <span class="c">// an array (list)</span>
+<span class="k">const</span> item = { title: <span class="s">"…"</span>, site: <span class="s">"RBI"</span> };  <span class="c">// an object (named properties)</span>
+item.site                              <span class="c">// reading a property → "RBI"</span>
+
+<span class="k">function</span> isRegulator(it) {              <span class="c">// a function: reusable steps with a name</span>
+  <span class="k">return</span> it.site === <span class="s">"RBI"</span> || it.site === <span class="s">"SEBI"</span>;   <span class="c">// === equals, || or, &amp;&amp; and</span>
+}
+<span class="k">const</span> regs = items.filter(isRegulator);  <span class="c">// keep only items where the function says true</span>
+
+<span class="k">if</span> (score &gt;= 3) { hot = <span class="k">true</span>; } <span class="k">else</span> { hot = <span class="k">false</span>; }   <span class="c">// decisions</span>
+<span class="k">for</span> (<span class="k">const</span> it <span class="k">of</span> items) { … }               <span class="c">// do something for each item</span>
+
+<span class="k">const</span> data = <span class="k">await</span> getJSON(url);       <span class="c">// await: wait for a slow thing (network) to finish</span></pre>
+</div>
+<p><b>async / await / Promise:</b> network requests take time. Instead of freezing the page while waiting, JavaScript gets a <b>Promise</b> ("I'll give you the answer later"). A function marked <code>async</code> can <code>await</code> it, which pauses that function only while everything else keeps running.</p>
+<p><b>Map and Set:</b> a <code>Map</code> is a lookup table (id → headline), used to check "have I seen this before?" instantly. A <code>Set</code> is a list with no duplicates (e.g. the sites in a merged story).</p>
+<h2>15.2 Regular expressions (regex): the language of the tag rules</h2>
+<p>A regex is a pattern for finding text. Most of the "intelligence" in tags and importance is regexes. Here's a real one, taken apart:</p>
+<pre>/\bsebi\b.{0,40}\b(bans?|fines?|eases|proposes)\b/i</pre>
+<table>
+<tr><th style="width:26%">Piece</th><th>Meaning</th></tr>
+<tr><td><code>/ … /i</code></td><td>the pattern; <code>i</code> = ignore upper/lower case</td></tr>
+<tr><td><code>\b</code></td><td>a word boundary: "sebi" as a whole word, not inside another word</td></tr>
+<tr><td><code>sebi</code></td><td>the literal letters s-e-b-i</td></tr>
+<tr><td><code>.{0,40}</code></td><td>any characters, between 0 and 40 of them</td></tr>
+<tr><td><code>( a | b )</code></td><td>either a or b</td></tr>
+<tr><td><code>bans?</code></td><td><code>?</code> makes the "s" optional: "ban" or "bans"</td></tr>
+</table>
+<p>So it matches "<u>Sebi eases</u> executive pay norms" and "<u>SEBI</u> to <u>fine</u>…" but not "Deals designed to evade minority votes? Sebi is watching" (no action word after "Sebi").</p>
+<h2>15.3 Glossary</h2>
+<table style="font-size:9pt">
+<tr><td style="width:24%"><b>API</b></td><td>A way for programs to talk to each other. The Worker's <code>?v=</code> / <code>?since=</code> rules are a tiny API.</td></tr>
+<tr><td><b>API token</b></td><td>A password for a program (e.g. Cloudflare's, stored as a GitHub secret).</td></tr>
+<tr><td><b>Backend / frontend</b></td><td>Code on servers / code on your device.</td></tr>
+<tr><td><b>Branch</b></td><td>A named line of history in Git (<code>main</code>, <code>v1</code>…).</td></tr>
+<tr><td><b>Cache</b></td><td>A saved copy to avoid re-fetching or re-computing.</td></tr>
+<tr><td><b>Commit / push</b></td><td>Save a snapshot of changes / send it to GitHub.</td></tr>
+<tr><td><b>CORS</b></td><td>The browser rule that stops pages reading other sites' data unless allowed. One reason the Worker exists.</td></tr>
+<tr><td><b>CPU time</b></td><td>Time a processor spends computing (not waiting). Cloudflare limits it.</td></tr>
+<tr><td><b>Deploy</b></td><td>Put a new version of code where it runs for real.</td></tr>
+<tr><td><b>ETag / Last-Modified / 304</b></td><td>Labels that let a client ask "changed since?" and get a tiny "no" answer.</td></tr>
+<tr><td><b>Hash (SHA-1)</b></td><td>A short fingerprint of data. Same data → same fingerprint.</td></tr>
+<tr><td><b>HTTP / HTTPS</b></td><td>The language of the web; S = encrypted.</td></tr>
+<tr><td><b>JSON / XML</b></td><td>Text formats for data. We receive XML (RSS) and send JSON.</td></tr>
+<tr><td><b>localStorage</b></td><td>Small per-site storage in your browser; holds your settings.</td></tr>
+<tr><td><b>Media query</b></td><td>CSS rule that applies only at certain screen sizes.</td></tr>
+<tr><td><b>Polling</b></td><td>Asking repeatedly "anything new?" (every 3 s here).</td></tr>
+<tr><td><b>PWA / service worker / manifest</b></td><td>Installable website / its offline helper script / its ID card.</td></tr>
+<tr><td><b>Regex</b></td><td>A text pattern (15.2).</td></tr>
+<tr><td><b>Repository (repo)</b></td><td>A project folder tracked by Git, stored on GitHub.</td></tr>
+<tr><td><b>RSS</b></td><td>A feed of a site's latest articles, in XML.</td></tr>
+<tr><td><b>Serverless</b></td><td>Your code runs on someone else's servers on demand; you manage no machine.</td></tr>
+<tr><td><b>UTC / IST</b></td><td>World standard time / Indian time = UTC + 5:30.</td></tr>
+<tr><td><b>Web Worker vs Cloudflare Worker</b></td><td>A background helper inside your browser vs our backend program on Cloudflare. Same word, different things.</td></tr>
+<tr><td><b>Workflow (GitHub Action)</b></td><td>A recipe a GitHub robot follows when triggered.</td></tr>
+</table>
+
+<!-- ============ 16 ============ -->
+<h1><span class="num">16</span>How it grew, and what to learn next</h1>
+<h2>16.1 The versions</h2>
+<table>
+<tr><th style="width:13%">Version</th><th>What it added</th></tr>
+<tr><td><b>v1</b></td><td>The core: RSS fetcher, web page and history robot; CNBC-TV18 feeds; merged stories across feeds; section filters; flash-style redesign with IST clock, Important only, topic tags, alerts, share/copy; the first Cloudflare Worker; 16 more feeds from 7 sources; skipping undated headlines.</td></tr>
+<tr><td><b>v2</b></td><td>Speed and efficiency: the page asks only for what's new (<code>?since</code>, version codes); checks every 3 s, also in background tabs; fast feeds every 5 s; ⚡ speed labels; RBI slowed to 20 s after HTTP 418.</td></tr>
+<tr><td><b>v3</b></td><td>Merged duplicate stories across sites; while-you-were-away; market status; automatic Worker deploys; 58 topic tags in 7 colour groups (69 today); Commodities section; faster, more reliable start (history first, retries, 0.7 s wait); redesigned header and pickers; light/dark; text-size views.</td></tr>
+<tr><td><b>v4</b></td><td>Installable app (PWA); 9 more feeds (12 sources, 29 feeds); BREAKING label tried and removed (your call); Sources panel redesign; search highlighting; back-to-top button; new logo.</td></tr>
+<tr><td><b>v5</b></td><td>RBI time-zone fix; Important only rebuilt as a points score (market-wide news only, trade announcements included); PIB tested and dropped (Hindi only); this guide added to the project.</td></tr>
+</table>
+<h2>16.2 Decisions you made that shaped the product</h2>
+<ul>
+<li>Speed first; works on phones and desktop alike; calm colours (only important headlines red).</li>
+<li>Tag accuracy over coverage; tags from headlines only.</li>
+<li>No BREAKING label, no "Latest" section, no company news in Important only.</li>
+<li>Free plans for now; Cloudflare timer, private mode and pages.dev move postponed.</li>
+<li>English sources only (PIB dropped).</li>
+</ul>
+<h2>16.3 Try it yourself</h2>
+<div class="box tip"><h4>watch the heartbeat</h4><p>On a laptop, open the site in Chrome, press <b>F12</b> (Developer Tools) and open the <b>Network</b> tab. Every 3 seconds you'll see a request to <code>market-flash…workers.dev</code>. Click one: most answers are the 32-byte <code>{"same":true,…}</code>. That's the protocol from chapter 7, live.</p></div>
+<div class="box tip"><h4>ask the Worker yourself</h4><p>Open <span class="mono">market-flash.vedanshinfomarket.workers.dev</span> in a browser tab. You'll see the raw JSON the page receives: every headline with its site, sections and UTC time. Chrome's "pretty print" makes it readable.</p></div>
+<div class="box tip"><h4>read the history file</h4><p>Open <span class="mono">vedansh-hub.github.io/market-feed/feed.json</span>. It's the 800 saved headlines the page shows first.</p></div>
+<div class="box tip"><h4>read the code on GitHub</h4><p>On <span class="mono">github.com/Vedansh-Hub/market-feed</span>, open <code>worker/worker.js</code> and read just the comments (lines starting with <code>//</code>). They're written in plain English and tell the story of the file. Then search <code>docs/index.html</code> for <code>const HOLIDAYS</code> and see how a holiday is listed.</p></div>
+<div class="box tip"><h4>see the robots at work</h4><p>On GitHub, click the <b>Actions</b> tab. Each push shows green ticks or red crosses. Click a run, then a step, to read exactly what the tests printed.</p></div>
+<h2>16.4 What to learn next, in order</h2>
+<ol>
+<li><b>HTML and CSS basics</b>: build a one-page site about anything. (MDN Web Docs "Learn web development" is free and excellent.)</li>
+<li><b>JavaScript basics</b>: variables, functions, arrays, objects, <code>fetch</code>, <code>async/await</code>. Then reread chapter 15.1.</li>
+<li><b>Git and GitHub</b>: make a repo, commit, push, look at history.</li>
+<li><b>Regular expressions</b>: regex101.com lets you test patterns. Paste a tag rule from <code>TOPICS</code> and try headlines against it.</li>
+<li><b>Your first change, with Claude watching</b>: e.g. add an NSE 2027 holiday to <code>HOLIDAYS</code> yourself, run the tests, and have Claude review it before pushing.</li>
+</ol>
+<div class="box why">
+  <h4>regular explainers</h4>
+  <p>From now on, after each version, you'll get a short "what changed and how it works" explainer in the same style, so this guide keeps up with the project.</p>
+</div>
+</body>
+</html>

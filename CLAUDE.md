@@ -121,9 +121,18 @@ node test/check-important.mjs # 45 headlines → important or not
   `test/check-tags.mjs`.
 - Phones may show a cached old page: ask the owner to reload (⋮ → ↻).
 
+## The owner's guide (keep it up to date)
+
+The owner wants to *learn* how the project works, not just use it.
+`guide/how-it-works.html` (source) and `guide/Market-Flash-How-It-Works.pdf`
+explain everything for a beginner. **With every new version, update the
+guide** (affected chapters + the versions table in chapter 16), rebuild with
+`node guide/build-pdf.cjs`, check the pages look right, commit both, and give
+the owner a short "what changed and how it works" explainer.
+
 ## Saved versions
 
-Branches `v1`, `v2`, `v3`, `v4` are frozen snapshots — never commit to them.
+Branches `v1` … `v5` are frozen snapshots — never commit to them.
 This session cannot create tags/releases; save a version by pushing a new
 branch `vN` at the current commit (and update the README first).
 
