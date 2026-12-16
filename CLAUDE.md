@@ -59,10 +59,14 @@ README.md describes the features; this file holds what the code doesn't say.
 
 ## Page behaviour worth knowing
 
-- Start-up: history (`feed.json`) first → render → Worker `?since=` (at
-  least the last 12 h, `START_WINDOW`, so new sources / a stale history are
-  filled in) quietly
-  (no alerts / ⚡ / highlight for those). Badge: Connecting… → Live / Delayed.
+- Start-up: the Worker (`?since=` the last 12 h, `START_WINDOW`) and the
+  history (`feed.json`) load **at the same time**. The Worker's fresh
+  headlines are shown first; the history only fills in older ones underneath.
+  If the Worker hasn't answered after 1.5 s (`HISTORY_AFTER`), the history is
+  shown **with a label** ("Showing saved headlines from 15:06 · fetching the
+  latest…", `#stale`) — the owner saw a 4-hour-old history flash on refresh
+  and didn't want stale news shown as current. Start-up arrivals are quiet
+  (no alerts / ⚡ / highlight). Badge: Connecting… → Live / Delayed.
 - Sources panel: every source the data lists (`sites`), grouped in
   `SOURCE_GROUPS` — add new sources there too. All ticked = no filter.
 - A BREAKING label was tried and **removed at the owner's request** — don't
@@ -149,13 +153,12 @@ branch `vN` at the current commit (and update the README first).
 
 ## Open items
 
-- **The 30-minute history job has not run on schedule yet** (checked
-  16 Dec ~05:35 IST: 0 scheduled runs since the repo was created ~3.5 h
-  earlier; all runs were manual). Live updates don't depend on it, but the
-  saved history and the "Delayed" fallback do. First check
+- **History schedule**: GitHub ran the 30-minute job on schedule for the
+  first time on 16 Dec 15:06 IST (~13 h after the repo was created; before
+  that only manual runs). Check it keeps running:
   `gh api repos/Vedansh-Hub/market-feed/actions/workflows/update-feed.yml/runs?event=schedule`.
-  If still 0, the reliable fix is a Cloudflare Cron Trigger (free) that
-  runs the update instead of GitHub's schedule — needs the owner's OK.
+  If it stalls again, the reliable fix is a Cloudflare Cron Trigger (free)
+  that runs the update — needs the owner's OK.
 
 - **NSE holidays 2027**: add to `HOLIDAYS` in docs/index.html once NSE
   publishes them (only 2026-12-25 is listed).

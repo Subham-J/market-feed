@@ -441,7 +441,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 5mm 0; }
 <li>sorts newest first, keeps 800, writes the file and prints e.g. <i>"Saved 800 items (1102 new, 27 times corrected)"</i>.</li>
 </ol>
 <h2>8.3 An open problem: GitHub's schedule hasn't run</h2>
-<p>GitHub has <b>never</b> run this job on its schedule so far: 0 scheduled runs; every run was started by hand. GitHub only promises "best effort" for schedules, and new repos are sometimes delayed. Live news doesn't depend on it (that comes from the Worker). But if history falls behind, opening the page shows older headlines for a moment until the Worker fills the gap. The page asks the Worker for at least the last 12 hours on start (<code>START_WINDOW</code>), which covers most gaps.</p>
+<p>For its first ~13 hours GitHub did not run this job on schedule at all; every run was started by hand. The first scheduled run came on 16 Dec at 15:06 IST. GitHub only promises "best effort" for schedules, and new repos are often delayed. Live news doesn't depend on it (that comes from the Worker). But if history falls behind, opening the page shows older headlines for a moment until the Worker fills the gap. The page asks the Worker for at least the last 12 hours on start (<code>START_WINDOW</code>), which covers most gaps.</p>
 <p>The reliable fix would be a <b>Cloudflare Cron Trigger</b> (a free timer on Cloudflare) running the update instead. You decided "not now", and that decision is recorded in the project notes.</p>
 
 <!-- ============ 9 ============ -->
@@ -450,8 +450,8 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 5mm 0; }
 <h2>9.1 Start-up</h2>
 <ol class="steps">
 <li><b>Before anything is drawn</b>, a tiny script in the <code>&lt;head&gt;</code> applies your saved theme and text size, so the page never flashes white before turning dark.</li>
-<li><b>Load the history</b> (<code>feed.json</code>) and draw the headlines straight away.</li>
-<li><b>Ask the Worker quietly</b> for everything from the last 12 hours, to fill any gap. "Quietly" means no alerts, sounds or ⚡ labels for these, because they aren't new arrivals. The badge goes from <i>Connecting…</i> to <i>Live</i> (or <i>Delayed</i> after 3 failed tries).</li>
+<li><b>Ask the Worker and load the history at the same time.</b> The Worker sends everything from the last 12 hours; those fresh headlines are drawn first. The history (<code>feed.json</code>) then adds older headlines underneath. "Quietly": no alerts, sounds or ⚡ labels for these, because they aren't new arrivals. The badge goes from <i>Connecting…</i> to <i>Live</i> (or <i>Delayed</i> after 3 failed tries).</li>
+<li><b>If the Worker is slow</b> (no answer after 1.5 seconds), the history is shown meanwhile, with a label: <i>"Showing saved headlines from 15:06 · fetching the latest…"</i>. You once saw 4-hour-old headlines flash on every refresh because the history was stale; now old news is never shown as if it were current.</li>
 <li><b>Start the heartbeat</b>: ask the Worker every 3 seconds from then on.</li>
 </ol>
 <h2>9.2 The heartbeat, even in a background tab</h2>

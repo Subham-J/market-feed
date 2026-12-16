@@ -165,6 +165,9 @@ button{font:inherit;color:inherit}
 .vinstall button{margin-left:6px;padding:4px 12px;border:0;border-radius:14px;background:var(--on);color:#fff;font-weight:600;cursor:pointer}
 @media(max-width:720px){#install,#away{margin:10px 12px 0}#away{padding:8px 10px 10px 12px}.aw-row{padding-right:34px}.aw-x{position:absolute;top:6px;right:6px}.aw-acts{margin-left:0}.aw-list li:nth-child(4){display:none}.aw-list button{padding:5px 4px;grid-template-columns:40px minmax(0,1fr)}.since{padding:10px 12px}.item.unread::after{left:2px;top:19px;width:7px;height:7px}}
 #away .hotn{color:var(--red);font-weight:600}
+.stale{margin:10px 20px 0;padding:8px 14px;border-radius:10px;background:light-dark(#fff6e0,#2a2312);color:light-dark(#7a5a12,#e2c27a);font-size:13px;font-weight:600;text-align:center}
+.stale[hidden]{display:none}
+@media(max-width:720px){.stale{margin:10px 12px 0}}
 .since{display:flex;align-items:center;gap:12px;margin:0;padding:10px 20px;font-size:13px;font-weight:700;color:light-dark(#2f5d9e,#93b5e6);background:light-dark(#eef3fb,#18202b);text-align:center}
 .since::before,.since::after{content:"";flex:1;min-width:16px;height:2px;border-radius:1px;background:currentColor;opacity:.45}
 #toTop{position:fixed;right:max(20px,calc((100vw - 1240px) / 2 + 20px));bottom:max(20px,env(safe-area-inset-bottom));z-index:15;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);
@@ -374,6 +377,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   <div id="away" hidden></div>
   <button id="more" hidden></button>
   <button id="toTop" title="Back to the newest headlines" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span class="dot" hidden></span></button>
+  <p id="stale" class="stale" hidden></p>
   <main id="feed"></main>
   <p class="foot" id="speed" hidden></p>
   <p class="foot">Headlines and summaries from the RSS feeds of CNBC-TV18, Economic Times, Livemint, Business Standard, Hindu BusinessLine, The Hindu, Business Today, Times of India, CNBC (US), NDTV Profit, RBI and SEBI. Each item links to the original article. Times in IST. “Important” and topic tags are matched by keywords, not editorial judgement.</p>
@@ -1044,6 +1048,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     t.classList.toggle("down", ok !== true);
     t.textContent = ok === true ? "Live" : ok === false ? "Delayed" : "Connecting…";
     t.setAttribute("aria-label", t.textContent);
+    if (typeof renderStale === "function" && $("#stale")) renderStale();
     t.title = ok === true ? "Checking for news every 3 seconds"
       : ok === false ? "Live updates unavailable: showing headlines saved every ~30 minutes" : "Connecting to live updates…";
   }
@@ -1093,7 +1098,8 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
       const newest = newestTime();
       // While starting, cover at least the last 12 hours: fills any gap in the
       // saved history (e.g. a newly added source, or a late history update).
-      if (newest) params.set("since", new Date(quiet ? Math.min(newest - OVERLAP, Date.now() - START_WINDOW) : newest - OVERLAP).toISOString());
+      if (quiet) params.set("since", new Date(Math.min(newest ? newest - OVERLAP : Infinity, Date.now() - START_WINDOW)).toISOString());
+      else if (newest) params.set("since", new Date(newest - OVERLAP).toISOString());
       const data = await getJSON(LIVE_URL + "?" + params);
       liveVersion = data.v || "";
       oldWorker = !data.v;
@@ -1150,22 +1156,43 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     catch { if (!LIVE_URL) toast("Couldn't reach the feed. Will retry."); }
   }
 
+  // Start-up. The saved history can be hours old, so it must never look like
+  // the latest news: ask the Worker and load the history at the same time,
+  // show the Worker's fresh headlines first, and fall back to the history
+  // (labelled with its age) only if the Worker is slow or down.
+  const HISTORY_AFTER = 1500; // ms to wait for the Worker before showing saved headlines
+  let savedNote = "";
+  function renderStale() {
+    const el = $("#stale");
+    el.hidden = !savedNote || liveOk === true;
+    el.textContent = savedNote ? `Showing saved headlines from ${savedNote} · ${liveOk === false ? "live updates delayed, retrying" : "fetching the latest…"}` : "";
+  }
   async function start() {
     if (LIVE_URL) setLive(null); // Connecting…
-    // 1. The history first: one small file, so headlines appear right away.
-    try { ingest(await getJSON(FEED_URL)); } catch {}
-    items = [...byId.values()];
-    if (items.length) { renderFilters(); renderFeed(); }
     renderSpeed();
-    // 2. Then only what's newer from the Worker (the whole list only if
-    //    the history couldn't load). A first try can fail while Cloudflare
-    //    starts a fresh copy of the Worker: retry before saying "Delayed".
+    const history = getJSON(FEED_URL).catch(() => null);
+    const addHistory = async (label) => {
+      const d = await history;
+      if (!d) return;
+      const older = ingest(d);
+      if (!older.length) return;
+      items.push(...older);
+      renderFilters(); renderFeed();
+      if (label && d.updated) { savedNote = whenLabel(Date.parse(d.updated)); renderStale(); }
+    };
+    // Worker slow (or not set up): show the saved headlines, clearly labelled.
+    const fallback = setTimeout(() => { if (!items.length) addHistory(true); }, LIVE_URL ? HISTORY_AFTER : 0);
+    // A first try can fail while Cloudflare starts a fresh copy of the Worker: retry before saying "Delayed".
     let ok = false;
     for (let attempt = 1; LIVE_URL && attempt <= 3 && !ok; attempt++) {
       ok = await checkLive(true);
       if (!ok && attempt < 3) await new Promise(r => setTimeout(r, 1000));
     }
+    clearTimeout(fallback);
     if (LIVE_URL && !ok) setLive(false);
+    // Older headlines (beyond the Worker's last 12 hours) come from the history, quietly underneath.
+    await addHistory(!ok);
+    renderStale();
     if (!items.length) $("#feed").innerHTML = `<p class="none">Can't load headlines right now. Retrying…</p>`;
     const lastSeen = +store("lastSeen") || 0;
     if (lastSeen && Date.now() - lastSeen > AWAY_MIN) showAway(lastSeen);
