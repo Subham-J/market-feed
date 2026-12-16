@@ -371,7 +371,64 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   const OVERLAP = 2 * 60 * 60 * 1000;    // ask for 2 hours before our newest headline: sites sometimes add stories late
 
   // A headline counts as "important" if it matches any of these.
-  const IMPORTANT = /\b(sensex|nifty|rbi|repo rate|monetary policy|mpc|sebi|rate (cut|hike)s?|gdp|inflation|cpi|wpi|fii|fiis|fpi|fpis|budget|gst council|fed|federal reserve|record high|all-time high|crash(es|ed)?|plunges?|tanks?|slumps?|soars?|surges?|circuit|block deal|bulk deal|stocks to watch|closing bell|opening bell)\b/i;
+  // ---------- Importance score ----------
+  // Each headline gets points; 3 or more = important (red). Only market-wide
+  // events count: RBI/SEBI/government actions, data releases, big index moves,
+  // FII flows, rupee extremes, trade deals. Company news is left out on purpose
+  // (owner's choice). Tested on the saved history: ~3% of headlines.
+  const SCORE_RULES = [
+    // Policy actions: a decision, not just a mention
+    [3, "policy", /\b(rbi|mpc|reserve bank)\b.{0,40}\b(cuts?|hikes?|raises?|reduces?|keeps?|holds?|retains?|leaves?|unchanged|pauses?|slashes|announces|infuses|injects|creates|gives|allows|permits|directs|issues|releases|proposes|tightens|eases|relaxes|bars|fines|imposes|cancels|revokes|mandates|extends|scraps|caps)\b|\b(repo rate|reverse repo|crr|slr|policy rate)s?\b.{0,30}\b(cut|hike|raised|reduced|unchanged|held|kept)\b/i],
+    [3, "policy", /\bsebi\b.{0,40}\b(bans?|bars?|fines?|penal(ty|ises|izes)|orders?|approves?|notifies|tightens|eases|slaps|imposes|issues|new rules?|framework|cracks? down|attaches?|demands?|seeks|proposes|floats|introduces|mandates|allows|permits|extends|directs|suspends?|cancels?|revokes?|probes?|scraps?|relaxes)\b/i],
+    [3, "policy", /\b(government|govt|centre|cabinet|finance ministry|finmin|union budget|gst council|parliament|cbdt|dgft)\b.{0,40}\b(approves?|cuts?|hikes?|raises?|announces?|notifies|imposes?|scraps?|clears?|extends?|slashes|exempts?|bans?|passes|allows?)\b/i],
+    [3, "policy", /\b(fed|federal reserve|fomc|ecb|bank of japan|boj|bank of england|pboc)\b(?! (rate[- ]hike |rate[- ]cut )?(bets?|hopes?|fears?|expectations?|worries|concerns))\s+(\w+\s+){0,2}(cuts?|hikes?|raises?|holds?|keeps?|leaves?|pauses?)\s+(\w+\s+)?(rates?|interest|policy|key)\b/i],
+    // India signing / sealing a trade deal (not "fails to", not other countries' deals)
+    [3, "policy", /^(?!.*\bfail).*\b(india|indian|india-\w+|\w+-india)\b.{0,40}\b(signs?|signed|seals?|sealed|clinch(es|ed)?|conclude[sd]?|inks?|announces?|to sign)\b.{0,30}\b(trade (deal|pact|agreement)|fta|free trade)/i],
+    // Official data releases
+    [3, "data", /\b(gdp|economy|economic growth)\b.{0,30}\b(grows?|grew|expands?|contracts?|slows?|accelerates?|rises?|at \d)|\b(inflation|cpi|wpi|retail prices|wholesale prices)\b.{0,40}(\d+(\.\d+)?\s?%|\b(rises?|eases?|falls?|accelerates?|slows?|hits?|jumps?|cools?)\b)|\b(iip|industrial output|pmi|core sector|trade deficit|current account deficit|fiscal deficit|forex reserves|gst collections?)\b.{0,40}(\d|\b(widens?|narrows?|rises?|falls?|hits?|record)\b)/i],
+    // Big index moves (number read from the headline below), records
+    [3, "market", /\b(sensex|nifty|bank nifty|markets?|indices|benchmarks?|dalal street|d-street)\b.{0,50}\b(record high|all-time high|lifetime high|record low|crash(es|ed)?|tumbles?|tanks?|plunges?|soars?|skyrockets?|biggest (fall|gain|drop|rally|single-day))\b/i],
+    // Money flows with amounts
+    [3, "flows", /\b(fiis?|fpis?|diis?|foreign (portfolio |institutional )?investors)\b.{0,50}(₹|rs\.?|\$)\s?[\d,]+(\.\d+)?\s?(crore|cr|bn|billion|lakh crore)/i],
+    // Rupee / commodities at extremes
+    [3, "market", /\brupee\b.{0,40}\b(record|all-time|lifetime) (low|high)\b|\brupee\b.{0,30}\b(breaches|crosses|slips past|hits)\b.{0,10}\d/i],
+    [2, "market", /\b(gold|silver|crude|oil|brent)\b.{0,30}\b(record high|all-time high|crash(es|ed)?|plunges?|soars?|biggest)\b/i],
+    // Not news: opinion, forecasts, explainers, guides
+    [-2, "explainer", /\?|!|\b(what it means|explained|explainer|here'?s why|what'?s driving|what'?s spooking|reasons?|all you need|things to know|key things)\b/i],
+    [-3, "opinion", /\b(should you|how to|expert(s)? (view|say|answer)|analysts? (say|see|expect)|sees .{0,30}\b(at|by)\b|expects?\b|target price|price target|outlook|forecast|prediction|predicts?|top \d+|stocks to (buy|watch)|buy or sell|check (list|details|full list)|decode|lessons?|opinion|column|views?:)/i],
+    [-2, "opinion", /\b(could|may|might|likely to|set to|expected to|plans? to|eyes?|mulls?|considers?)\b/i],
+    // Not news: live blogs, routine notices, personal finance, lifestyle
+    [-3, "routine", /\b(live updates?|live blog|market live|share price today|gold rate today|silver rate today|petrol price|city-wise|rates in|fd rates?|fixed deposit|emi|credit card|savings account|itr|tax saving|money market operations|auction result|full auction|result of (the )?(yield|price|\d+-day)|statement of position|weekly statistical|reserve money|amendment directions)\b/i],
+    [-3, "aside", /\b(despite|amid|in) (a |the )?(weak |falling )?(sensex|nifty|markets?|dow|nasdaq)\b.{0,30}\b(crash|fall|selloff|sell-off|slump)|\bdespite\b.{0,40}\bcrash/i],
+    [-4, "lifestyle", /\b(bollywood|cricket|ipl|actor|actress|film|movie|celebrity|horoscope|wedding|olympics?|recipe)\b/i],
+  ];
+  // Big index moves written as numbers: Sensex 500+ points, Nifty 150+ points, or 1%+.
+  function indexMove(title) {
+    if (!/\b(sensex|nifty|markets?|indices|benchmarks?)\b/i.test(title)) return 0;
+    if (/\b(expects?|sees|target|forecast|predicts?|to (gain|hit|reach|touch)|by (dec|march|june|sept?|fy|20\d\d))/i.test(title)) return 0; // a forecast, not a move
+    let pts = 0, pct = 0, m;
+    const re1 = /(\d[\d,]*)\s*(pts|points)/gi; while ((m = re1.exec(title))) pts = Math.max(pts, +m[1].replace(/,/g, ""));
+    // a % counts only when it belongs to Sensex/Nifty itself ("Nifty falls 1.2%", not "Nifty IT down 2%")
+    const re2 = /\b(sensex|nifty(?: ?50)?)\b(?! (it|bank|auto|pharma|fmcg|metal|realty|midcap|smallcap|psu|500|200|next))[^;,|%]{0,25}?(\d+(\.\d+)?)\s?%/gi; while ((m = re2.exec(title))) pct = Math.max(pct, +m[3]);
+    const sensexBig = /sensex/i.test(title) && pts >= 500, niftyBig = /nifty/i.test(title) && !/sensex/i.test(title) && pts >= 150;
+    return sensexBig || niftyBig || (pct >= 1 && pct < 20) ? 3 : 0;
+  }
+  const IMPORTANT_AT = 3;
+  function importance(title, site) {
+    let score = 0; const why = [];
+    const mv = indexMove(title);
+    for (const [pts, kind, re] of SCORE_RULES) {
+      // A big index move is news even inside a live blog or an explainer headline.
+      if (mv && (kind === "routine" || kind === "explainer")) continue;
+      if (re.test(title)) { score += pts; if (pts > 0 && !why.includes(kind)) why.push(kind); }
+    }
+    if (!mv && why.length && SCORE_RULES.some(([p, k, re]) => p >= 3 && re.test(title)) && SCORE_RULES.find(r => r[1] === "explainer")[2].test(title)) score += 2;
+    if (mv) { score += mv; if (!why.includes("market")) why.push("market"); }
+    // Another country's data matters less here (US data still moves Indian markets).
+    if (why.includes("data") && !/\b(india|indian|rbi|centre|govt)/i.test(title) && /\b(japan|china|chinese|uk|britain|euro ?zone|europe|germany|german|france|korea|australia)/i.test(title)) score -= 2;
+    if (site === "RBI" || site === "SEBI") score += 1; // official source
+    return { score, why };
+  }
 
   // Topic tags: [label, pattern matched against the headline, colour group].
   const TOPICS = [
@@ -519,7 +576,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     // Tags come from the headline only: summaries mention many things in
     // passing (a "Sky Gold" stock, "earnings growth"), which gave wrong tags.
     const text = it.title;
-    it.ownHot = IMPORTANT.test(it.title);
+    it.ownHot = importance(it.title, it.site).score >= IMPORTANT_AT;
     it.ownTags = [];
     let firstCommodity = Infinity, firstOther = Infinity;
     for (const [label, re, kind] of TOPICS) {

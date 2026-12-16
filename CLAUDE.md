@@ -34,7 +34,7 @@ README.md describes the features; this file holds what the code doesn't say.
   (`parseFeed`). `scripts/fetch-feeds.mjs` imports both. To add a feed:
   edit `FEEDS`, probe it first (below), push.
 - **docs/index.html** is the whole page (HTML + CSS + JS in one file):
-  tags (`TOPICS`), important rule (`IMPORTANT`), sections, pickers, views,
+  tags (`TOPICS`), important score (`SCORE_RULES`, `importance()`), sections, pickers, views,
   market status (`HOLIDAYS`), merging of duplicate stories (`regroup`).
 - **Pushing to `main` deploys everything**: GitHub Pages serves `docs/`;
   the "Deploy worker" workflow deploys the Worker to Cloudflare (secrets
@@ -76,6 +76,13 @@ README.md describes the features; this file holds what the code doesn't say.
   "banking on", silver lining, film "debut").
 - A story is a **Commodity story** (Commodities section, not Markets/
   Economy) when a commodity tag matches *first* in the headline.
+- **Important only** is a points score (`importance()`, 3+ = red), not a
+  word list. Only **market-wide** news counts: RBI/SEBI/government actions,
+  official data, Sensex 500+ / Nifty 150+ pts or 1%+ moves, FII flows with
+  amounts, rupee records, India trade deals. **Company news is left out on
+  purpose** (owner's choice) — results, appointments, single-stock jumps.
+  Forecasts, "?" explainers, live blogs and foreign data lose points.
+  ~3% of headlines. Change a rule → update `test/check-important.mjs`.
 - "Latest" is not a section: it was only two sites' feeds. "All" is newest
   first across all sources.
 - Headlines without a readable date are **skipped**, never stamped "now"
@@ -96,6 +103,7 @@ README.md describes the features; this file holds what the code doesn't say.
 node test/check-page.mjs      # page script has no syntax errors
 node test/test-parser.mjs     # RSS reader
 node test/check-tags.mjs      # 37 real headlines → expected tags
+node test/check-important.mjs # 27 real headlines → important or not
 ```
 - For UI: serve `docs/` locally (`python3 -m http.server`) with `LIVE_URL`
   set to "" in a copy, and check with Playwright at 360/412/1280 px.
