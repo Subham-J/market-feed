@@ -129,6 +129,11 @@ explain everything for a beginner. **With every new version, update the
 guide** (affected chapters + the versions table in chapter 16), rebuild with
 `node guide/build-pdf.cjs`, check the pages look right, commit both, and give
 the owner a short "what changed and how it works" explainer.
+The HTML is also published as a private claude.ai page for the owner:
+https://claude.ai/artifact/6WUuRoVRX8JcgzR9u6Vb7u (artifact slug
+`2c9b7583-4613-493d-9bb7-3d026d924388`). After changing the guide, republish
+`guide/how-it-works.html` as `index.html` to that slug (publish_files with
+slug + base_version from get_artifact), so the link always shows the latest.
 
 ## Saved versions
 

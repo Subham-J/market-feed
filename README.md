@@ -79,7 +79,8 @@ across 12 sources, newest first, with exact times in IST.
 
 `guide/` holds a beginner-friendly explainer of the whole project (tools,
 backend, page, code map, testing, glossary): `how-it-works.html` is the
-source, `Market-Flash-How-It-Works.pdf` the readable copy. It is updated
+source, `Market-Flash-How-It-Works.pdf` the readable copy. The HTML also reads well
+in a browser (phone or desktop). It is updated
 with each version: edit the HTML, run `node guide/build-pdf.cjs`, commit both.
 
 ## Versions

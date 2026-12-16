@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Market Flash — How it works</title>
+<meta name="claude:search" content="A beginner's guide to the Market Flash project, a live Indian market news feed. It explains in plain words how the app collects news from RSS feeds through a Cloudflare Worker, how the web page tags and ranks headlines, how the code is organised, tested and published, with diagrams, code excerpts, a glossary and exercises. Also known as the Market Flash explainer or how-it-works handbook.">
 <style>
 @page { size: A4; margin: 18mm 17mm 20mm 17mm; }
 :root { --red:#c0392f; --ink:#1d2125; --grey:#5b6470; --line:#e3e6ea; --soft:#f6f7f9; --blue:#2f5d9e; --green:#2f7637; --amber:#8f5f17; --purple:#69479e; --teal:#1f7469; }
@@ -57,6 +59,22 @@ svg text { font-family: "Inter", sans-serif; }
 .tree b { color: var(--red); } .tree i { color: var(--grey); font-style: normal; }
 .keep { break-inside: avoid; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 5mm 0; }
+/* On a screen (not in the PDF): a centred, readable column */
+@media screen {
+  html { background: #eceef1; font-size: 16px; color-scheme: light; }
+  body { max-width: 860px; margin: 0 auto; background: #fff; padding: 28px clamp(16px, 5vw, 56px) 64px; overflow-x: clip; }
+  h1 { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .cover { height: auto; min-height: 0; gap: 32px; padding-bottom: 8px; }
+  .tree, table { display: block; overflow-x: auto; }
+  .tree { white-space: pre; }
+  .cols { flex-wrap: wrap; } .cols > div { min-width: 200px; }
+  svg { height: auto; }
+}
+@media screen and (max-width: 600px) {
+  html { font-size: 14.5px; }
+  .brand { font-size: 32pt; } .toc { columns: 1; }
+  h1 { font-size: 18pt; }
+}
 </style>
 </head>
 <body>
