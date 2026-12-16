@@ -114,6 +114,14 @@ branch `vN` at the current commit (and update the README first).
 
 ## Open items
 
+- **The 30-minute history job has not run on schedule yet** (checked
+  16 Dec ~05:35 IST: 0 scheduled runs since the repo was created ~3.5 h
+  earlier; all runs were manual). Live updates don't depend on it, but the
+  saved history and the "Delayed" fallback do. First check
+  `gh api repos/Vedansh-Hub/market-feed/actions/workflows/update-feed.yml/runs?event=schedule`.
+  If still 0, the reliable fix is a Cloudflare Cron Trigger (free) that
+  runs the update instead of GitHub's schedule — needs the owner's OK.
+
 - **NSE holidays 2027**: add to `HOLIDAYS` in docs/index.html once NSE
   publishes them (only 2026-12-25 is listed).
 - **Speed review**: after a trading day, ask the owner for the ⚡ speed
