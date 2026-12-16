@@ -9,6 +9,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" id="themeColor" content="#171a1e">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700;800&display=swap" rel="stylesheet">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Market Flash">
@@ -24,7 +27,7 @@
   --grey:light-dark(#5d6269,#9aa1a9);--line:light-dark(#e5e7eb,#262b31);--chip:light-dark(#eff1f4,#1e2329);
   --red:light-dark(#b83a34,#e07a72);--hot:light-dark(#fdf8f5,#1e1a19);--on:#b83a34;
   --font:system-ui,-apple-system,"Segoe UI",sans-serif;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --serif:"Newsreader","Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
   --rule:light-dark(#22252a,#454c55)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);overflow-x:clip}
@@ -35,10 +38,12 @@ button{font:inherit;color:inherit}
 /* Top bar */
 .top{position:sticky;top:0;z-index:5;background:var(--panel);display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;border-bottom:2px solid var(--rule)}
 /* Logo: "Market" + a red FLASH tag with a lightning bolt */
-.brand{display:inline-flex;align-items:center;gap:7px;font-family:var(--font);font-weight:800;letter-spacing:-.02em;font-size:22px;line-height:1;margin:0;white-space:nowrap}
+.brand{display:inline-flex;align-items:center;gap:7px;font-family:var(--serif);font-weight:800;letter-spacing:-.01em;font-size:22px;line-height:1;margin:0;white-space:nowrap}
 .brand em{font-style:normal;display:inline-flex;align-items:center;gap:4px;background:#c0392f;color:#fff;border-radius:4px;padding:4px 8px 4px 6px;font-size:.8em;letter-spacing:.03em;text-transform:uppercase}
-@media(min-width:721px){.brand{font-family:var(--serif);letter-spacing:-.01em}}
 .brand em svg{width:.62em;height:.86em;flex:none}
+/* Phones keep the sans masthead: the wider serif would push the tools
+   onto a second row at 360px. Headlines are Newsreader at every width. */
+@media(max-width:720px){.brand{font-family:var(--font);letter-spacing:-.02em}}
 .status{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #clock{color:var(--grey);font-variant-numeric:tabular-nums;font-size:16px;white-space:nowrap}
 /* Below wide desktop: search on its own row, centred, just above the filter bar */
