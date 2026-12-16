@@ -145,6 +145,14 @@ button{font:inherit;color:inherit}
 #away button{min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);cursor:pointer;font-size:13px}
 #away button:last-child{margin-left:auto}
 .since{margin:0;padding:6px 20px;font-size:13px;font-weight:600;color:light-dark(#2f5d9e,#93b5e6);background:light-dark(#eef3fb,#18202b);text-align:center}
+#toTop{position:fixed;right:max(20px,calc((100vw - 1240px) / 2 + 20px));bottom:max(20px,env(safe-area-inset-bottom));z-index:15;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .2s,transform .2s}
+#toTop[hidden]{display:grid;opacity:0;transform:translateY(12px);pointer-events:none}
+#toTop svg{width:22px;height:22px}
+#toTop .dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid var(--panel)}
+#toTop .dot[hidden]{display:none}
+@media(max-width:720px){#toTop{right:14px;bottom:max(16px,env(safe-area-inset-bottom));width:46px;height:46px}}
+mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padding:0 1px}
 #more{position:sticky;top:76px;z-index:4;display:block;margin:10px auto;min-height:40px;padding:8px 20px;border:0;border-radius:20px;background:var(--red);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #more[hidden]{display:none}
 .day{margin:0;padding:12px 20px;color:var(--grey);font-size:14px;font-weight:500;border-bottom:1px solid var(--line)}
@@ -334,6 +342,7 @@ button{font:inherit;color:inherit}
   <div id="install" hidden></div>
   <div id="away" hidden></div>
   <button id="more" hidden></button>
+  <button id="toTop" title="Back to the newest headlines" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span class="dot" hidden></span></button>
   <main id="feed"></main>
   <p class="foot" id="speed" hidden></p>
   <p class="foot">Headlines and summaries from the RSS feeds of CNBC-TV18, Economic Times, Livemint, Business Standard, Hindu BusinessLine, The Hindu, Business Today, Times of India, CNBC (US), NDTV Profit, RBI and SEBI. Each item links to the original article. Times in IST. “Important” and topic tags are matched by keywords, not editorial judgement.</p>
@@ -594,6 +603,15 @@ button{font:inherit;color:inherit}
   const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>';
   const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
 
+  // Search words highlighted in headlines and summaries. The text is split
+  // around the matches first and each piece escaped, so it stays safe.
+  function hl(text) {
+    const s = q.trim();
+    if (!s) return esc(text);
+    const re = new RegExp(`(${s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
+    return String(text).split(re).map((part, i) => i % 2 ? `<mark>${esc(part)}</mark>` : esc(part)).join("");
+  }
+
   function renderFeed() {
     const list = shown();
     let last = "", marked = !awayMark || !list.length || list[0].date.getTime() <= awayMark;
@@ -610,8 +628,8 @@ button{font:inherit;color:inherit}
           ? `<time class="t" datetime="${it.date.toISOString()}" title="This source gives the date but not the time">—</time>`
           : `<time class="t" datetime="${it.date.toISOString()}">${fTime.format(it.date).slice(0, 5)}<span class="tsec">${fTime.format(it.date).slice(5)}</span>${it.lag != null ? `<span class="lag" title="Reached you ${fmtLag(it.lag)} after its publish time">⚡ ${fmtLag(it.lag)}</span>` : ""}</time>`}
         <div>
-          <h3><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
-          ${it.summary ? `<p>${esc(it.summary)}</p>` : ""}
+          <h3><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${hl(it.title)}</a></h3>
+          ${it.summary ? `<p>${hl(it.summary)}</p>` : ""}
           ${dupsHtml(it)}
           <div class="meta"><span class="secs"><b class="site">${esc(it.site)}</b>${it.dups.length ? ' <span class="first">first</span>' : ""}${sectionsOf(it).length ? " · " + esc(sectionsOf(it).join(" · ")) : ""}</span>${it.tags.slice().sort((a, b) => tagRank(it, a) - tagRank(it, b)).slice(0, MAX_TAGS).map(t => `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span>`).join("")}</div>
         </div>
@@ -744,9 +762,17 @@ button{font:inherit;color:inherit}
     if (!$("#sitePanel").hidden) renderSitePanel();
   }
 
+  // Back to top: shows once you've scrolled down; a red dot means new headlines are waiting.
+  function renderToTop() {
+    $("#toTop").hidden = window.scrollY < 600;
+    $("#toTop .dot").hidden = !pending.length;
+  }
+  addEventListener("scroll", renderToTop, { passive: true });
+
   function renderMore() {
     const n = pending.filter(it => it.group === it).length || pending.length;
     $("#more").hidden = !pending.length;
+    renderToTop();
     $("#more").textContent = `↑ ${n} new headline${n === 1 ? "" : "s"}`;
   }
 
@@ -1050,6 +1076,10 @@ button{font:inherit;color:inherit}
     awayMark = 0;
     $("#away").hidden = true;
     renderFeed();
+  });
+  $("#toTop").addEventListener("click", () => {
+    if (pending.length) { const p = pending; pending = []; renderMore(); showNew(p); }
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
   $("#more").addEventListener("click", () => {
     const p = pending; pending = []; renderMore(); showNew(p);
