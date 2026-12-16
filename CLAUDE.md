@@ -107,6 +107,11 @@ README.md describes the features; this file holds what the code doesn't say.
   the saved `impOnly` from it. Closing the card keeps the "you left here"
   marker (`#leftHere`). Unread dots (`unread` set) fade after 1.2 s on screen.
   Long jumps scroll instantly (smooth scrolling 60 screens takes too long).
+- **Never move the page while the owner reads.** Scrolled down (>200 px),
+  new headlines go to `pending` behind the blue floating pill (`#more`,
+  position:fixed under the top bar via `--toph`); they show on tap or when
+  scrolled back to the top. `renderFeed()` keeps the headline at the top of
+  the screen in place (`readingPos()`), e.g. when a copy adds "+1 more" above.
 - Settings kept in the browser (`localStorage`): theme, view, impOnly,
   alerts, lastSeen, speed, installDismissed. Theme and view are applied in `<head>` (no flash).
 

@@ -490,7 +490,7 @@ beat.onmessage = poll;      <span class="c">// every tick: ask the Cloudflare Wo
 <h2>9.6 Everything else the page does</h2>
 <table>
 <tr><th style="width:28%">Feature</th><th>How it works</th></tr>
-<tr><td>New headlines arriving</td><td>At the top of the page they slide in. Scrolled down, a "N new" button appears so the page doesn't jump while you read.</td></tr>
+<tr><td>New headlines arriving</td><td>At the top of the page they slide in. Scrolled down, they wait: a blue floating pill shows "↑ 3 new headlines · 1 important" (like X). They appear when you tap it or scroll back to the top. The pill floats over the page and takes no space. Whenever the list has to be redrawn while you read (e.g. another site adds "+1 more" to a story above you), the page puts the headline you were reading back exactly where it was (<code>readingPos()</code>), so nothing jumps.</td></tr>
 <tr><td>Alerts</td><td>For important headlines: a short beep made by the browser's audio system (no sound file) and a notification, if you allowed them.</td></tr>
 <tr><td>Filters</td><td>Section buttons, the Topic picker, the Source picker, search and Important only. All are combined in <code>renderFeed()</code>, which redraws the list.</td></tr>
 <tr><td>Search highlight</td><td><code>hl()</code> wraps matching words in a highlight mark.</td></tr>
