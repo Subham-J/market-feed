@@ -11,7 +11,6 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Market Flash">
@@ -219,7 +218,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 .tag.glb{background:light-dark(color-mix(in srgb,#9c3a5a 7%,var(--panel)),color-mix(in srgb,#e49ab3 14%,var(--panel)));color:light-dark(#9c3a5a,#e49ab3)}
 .tag.sec{background:light-dark(color-mix(in srgb,#4b5563 7%,var(--panel)),color-mix(in srgb,#b4bcc8 14%,var(--panel)));color:light-dark(#4b5563,#b4bcc8)}
 .tag.corp{background:light-dark(color-mix(in srgb,#2f7637 7%,var(--panel)),color-mix(in srgb,#93cf9a 14%,var(--panel)));color:light-dark(#2f7637,#93cf9a)}
-.secs{color:var(--ink2);margin-right:4px;text-transform:uppercase;letter-spacing:.04em;font-size:12px;font-weight:600}
+.secs{color:var(--grey);margin-right:4px;font-size:12px;font-weight:500}
 .site{display:inline-block;color:var(--ink);font-weight:600;border:1px solid var(--line);border-radius:4px;padding:1px 7px;margin-right:2px}
 .acts{display:flex;gap:2px;align-items:start;opacity:.55}
 .item:hover .acts,.acts:focus-within{opacity:1}
@@ -343,8 +342,134 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* ===== Research Rebuilt News wire UI ===== */
+:root{
+  --bg:light-dark(#ffffff,#1e1e20); --panel:light-dark(#ffffff,#1e1e20);
+  --ink:light-dark(#1c1c1e,#ececee); --ink2:light-dark(#4f4f55,#b5b5ba);
+  --grey:light-dark(#5f5f66,#9a9aa1); --line:light-dark(#e9e9ed,#313134);
+  --chip:light-dark(#f4f4f6,#29292c); --red:light-dark(#c2322c,#ff6b5f);
+  --hot:light-dark(#f7f7f9,#232326); --on:light-dark(#2b6fe0,#5b93f0);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+  --rule:light-dark(#d8d8dd,#3a3a3e); --go:light-dark(#1f7a39,#4cc06c);
+  --sel2:light-dark(#2b6fe0,#3a78e6); --segon:light-dark(#e6e6ea,#46464a);
+  --fieldline:light-dark(#c9c9cf,#454549); --field:light-dark(#ffffff,#2c2c2f);
+  --btn:light-dark(#ffffff,#333336); --tagwash:light-dark(rgba(0,0,0,.045),rgba(255,255,255,.06));
+}
+body{font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+:focus-visible{outline-color:var(--on)}
+.wrap{max-width:1040px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.top{padding:8px 14px;gap:10px;border-bottom:1px solid var(--line)}
+.brand{font-size:15px;font-weight:600;letter-spacing:0;flex:none}
+.brand em{flex:none;font-size:10px;padding:2px 6px;background:var(--red)}
+.status{gap:8px;min-width:0}
+#clock{font-size:12px;font-weight:400;color:var(--grey)}
+.csec{display:none}
+.mkt,.livetag{background:none!important;padding:0!important;border-radius:0;font-size:12px;font-weight:400;color:var(--grey)!important;gap:5px}
+.mkt::before,.livetag::before{width:6px;height:6px}
+.mkt.open::before,.livetag:not(.down)::before{background:var(--go)}
+.mkt.pre::before,.mkt.post::before{background:light-dark(#b7791f,#e4b56a)}
+.mkt.closed::before,.livetag.down::before{background:var(--grey)}
+.search #q{height:26px;min-height:26px;border:1px solid var(--fieldline);border-radius:5px;padding:3px 10px 3px 28px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f949b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 8px 50%/13px;font-size:12.5px}
+.tools{flex:none;gap:2px}
+.tools .icon{width:28px;height:28px;border-radius:5px}
+.tools .icon svg{width:17px;height:17px}
+.aa{font-size:13.5px;font-weight:600}
+@media(min-width:1080px){.search{flex:1 1 160px;max-width:240px;min-width:120px}}
+.filters{gap:6px;padding:6px 14px}
+.winsel{border-color:var(--fieldline);border-radius:5px;background:var(--btn)}
+.winsel button{min-height:24px;height:24px;padding:0 8px;font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink2)}
+.winsel button[aria-pressed=true]{background:var(--segon);color:var(--ink);font-weight:600}
+.scroller{gap:2px;padding-right:16px}
+.scroller .pill{min-height:24px;height:24px;padding:0 8px;border-color:transparent;border-radius:5px;background:transparent;font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink2)}
+.scroller .pill:hover{background:var(--chip);color:var(--ink)}
+.scroller .pill.on{background:var(--segon);color:var(--ink);font-weight:600;border-color:transparent}
+.sep{height:16px;margin:0 2px}
+#topicBtn,#siteBtn{min-height:24px;height:24px;padding:0 8px;border-color:var(--fieldline);border-radius:5px;background:var(--btn);font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink2)}
+#topicBtn.on,#siteBtn.on{background:var(--segon);color:var(--ink);font-weight:600}
+body[data-density] .day{font-size:12px;font-weight:600;color:var(--grey);padding:6px 10px 4px;margin:0;background:transparent;letter-spacing:.02em;text-transform:none}
+body[data-density] .item{display:grid;grid-template-columns:8px 36px 20px minmax(0,1fr) auto;grid-template-areas:"dot when pub head head" ". . . secs acts";column-gap:6px;row-gap:3px;align-items:start;padding:10px 12px;border-bottom:1px solid var(--line);background:transparent}
+@media(min-width:900px){
+  body[data-density] .item{grid-template-columns:20px 50px 28px minmax(0,1fr) 155px 46px;grid-template-areas:"dot when pub head tags acts" ". . . secs tags acts";column-gap:6px;row-gap:2px;padding:6px 8px}
+}
+.udot{grid-area:dot;width:6px;height:6px;border-radius:50%;background:var(--sel2);margin-top:6px;justify-self:center}
+.item.read .udot{visibility:hidden}
+.item.hot .udot{background:var(--red)}
+body[data-density] .item .t{grid-area:when;font-size:12px;color:var(--grey);font-variant-numeric:tabular-nums;padding-top:1px}
+.item .tsec,.item .lag{display:none}
+.pub{grid-area:pub;position:relative;width:16px;height:16px;border-radius:4px;background:var(--chip);overflow:hidden;margin-top:2px}
+.pub img{position:absolute;inset:0;width:16px;height:16px;object-fit:contain;display:block}
+.pub>span{width:100%;height:100%;display:grid;place-items:center;background:var(--chip);color:var(--grey);font-size:9px;font-weight:600;line-height:1}
+.pub:has(img)>span{display:none}
+body[data-density] .item .head{grid-area:head;min-width:0}
+body[data-density] .item h3{font-size:14px;line-height:1.35;letter-spacing:0}
+body[data-density] .item h3::before{display:none}
+body[data-density] .item h3 a{color:light-dark(#111827,#f3f4f6);font-weight:500;text-decoration:none}
+body[data-density] .item.read h3 a{font-weight:400}
+body[data-density] .item.hot h3 a{color:var(--red);font-weight:600}
+body[data-density] .item h3 a:hover{color:var(--on)}
+body[data-density] .item .head>p{display:block;font-size:12.5px;color:var(--grey);line-height:1.45;max-width:none;margin:3px 0 0}
+body[data-density] .item .secs{grid-area:secs;margin:2px 0 0;max-width:none;font-size:11.5px;color:var(--grey);font-weight:400;align-self:center;min-width:0}
+.tags{grid-area:tags;min-width:0;padding-top:1px;font-size:11.5px;line-height:1.4;color:var(--grey)}
+.trow{display:block;text-wrap:pretty}
+.trow+.trow{margin-top:1px}
+.trow.ev{color:var(--on);font-weight:500}
+.ntag{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.ntag:hover{text-decoration:underline;text-underline-offset:2px}
+.ntag[aria-pressed=true]{font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.ntag.glb{color:light-dark(#9c3a5a,#e49ab3)}
+.ntag.com{color:light-dark(#8f5f17,#dcb06c)}
+.mtags{display:none}
+.colhead{display:none}
+@media(min-width:900px){
+  .colhead{display:grid;grid-template-columns:20px 50px 28px minmax(0,1fr) 155px 46px;column-gap:6px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--line);font-size:11px;line-height:1.4;color:var(--grey);letter-spacing:.02em}
+}
+@media(max-width:899px){
+  .tags{display:none}
+  body[data-density] .item .head>p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .mtags{display:inline;font-size:11.5px;line-height:1.4;color:var(--grey)}
+  .mtags::before{content:" · ";color:var(--grey)}
+  .mtags .trow{display:inline}
+  .mtags .trow+.trow::before{content:", ";color:var(--grey);font-weight:400}
+  .mtags .ntag.corp{color:var(--on);font-weight:500}
+  .mtags .ntag.glb{color:light-dark(#9c3a5a,#e49ab3)}
+  .mtags .ntag.com{color:light-dark(#8f5f17,#dcb06c)}
+}
+.acts{grid-area:acts;display:flex;flex-direction:row;align-items:center;gap:0;opacity:.65}
+.acts .icon{width:26px;height:26px}
+.acts .icon svg{width:14px;height:14px}
+@media(min-width:900px){
+  .acts{flex-direction:column;gap:2px;opacity:0;transition:opacity .12s ease-out}
+  .acts .icon{width:30px;height:30px}
+  .acts .icon svg{width:16px;height:16px}
+  .item:hover .acts,.item:focus-within .acts{opacity:1}
+}
+.tchip.tag{background:var(--tagwash);color:var(--ink2);border-radius:4px;font-size:12px;font-weight:500}
+@media(max-width:720px){
+  .wrap{border-left:0;border-right:0}
+  .top{padding:8px 12px 6px;gap:4px 8px}
+  .brand{font-size:15px}
+  .tools .icon{width:30px;height:30px}
+  .status{order:2;width:100%;flex-wrap:nowrap;overflow:hidden;gap:8px;font-size:11.5px}
+  #clock{font-size:11.5px;flex:none}
+  .mkt{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .livetag{font-size:11.5px;flex:none}
+  .search{order:3;width:100%;margin:2px 0 0}
+  .search #q{height:30px;min-height:30px;font-size:13px;padding:3px 10px 3px 30px;background-position:9px 50%}
+  .filters{padding:6px 12px;gap:6px}
+  .scroller{order:1;flex:1 0 100%}
+  .scroller .pill{min-height:26px;height:26px;font-size:12.5px;padding:0 8px}
+  .filters>.tpk{order:2;flex:1 1 0}
+  .tpk .pill{min-height:26px;height:26px;font-size:12px;padding:0 8px}
+}
+@media(max-width:400px){
+  .livetag{font-size:0!important;gap:0;padding:0!important}
+  .brand{font-size:15px}
+  .tools .icon{width:28px;height:28px}
+}
+</style>
 </head>
-<body>
+<body data-density="normal">
 <div class="wrap">
   <header class="top">
     <h1 class="brand" aria-label="Market Flash">Market<em><svg viewBox="0 0 26 54" aria-hidden="true"><path d="M24 0 0 32h12L8 54 34 20H20L26 0z" transform="scale(.76 1)" fill="#fff"/></svg>Flash</em></h1>
@@ -355,10 +480,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     </div>
     <div class="search"><input id="q" type="search" placeholder="Search headlines" aria-label="Search headlines"></div>
     <div class="tools">
-      <label class="switch" title="Show only important news">
-        <span class="lbl">Important<span class="x"> only</span></span>
-        <input type="checkbox" id="imp"><span class="track"></span>
-      </label>
+      <input type="checkbox" id="imp" hidden>
       <div class="tpk">
         <button class="icon" id="viewBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="viewPanel" title="Text size and density" aria-label="Text size and density"><span class="aa">Aa</span></button>
         <div id="viewPanel" class="tpanel narrow" role="dialog" aria-label="Text size and density" hidden></div>
@@ -371,9 +493,6 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   </header>
 
   <nav class="filters" aria-label="Filters">
-    <div class="winsel" role="group" aria-label="Time window">
-      <button data-win="0" aria-pressed="true">Live</button><button data-win="7" aria-pressed="false">7D</button><button data-win="30" aria-pressed="false">30D</button>
-    </div>
     <div id="sections" class="scroller" role="group" aria-label="Sections"></div>
     <span class="sep"></span>
     <div class="tpk">
@@ -385,6 +504,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
       <div id="sitePanel" class="tpanel narrow" role="dialog" aria-label="Choose sources" hidden></div>
     </div>
   </nav>
+  <div class="colhead" aria-hidden="true"><span></span><span>When</span><span></span><span>Headline</span><span>Tags</span><span></span></div>
 
   <div id="install" hidden></div>
   <div id="away" hidden></div>
@@ -515,6 +635,33 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   const TAG_RANK = Object.fromEntries(TOPICS.map(([l, , k], i) => [l, KINDS.findIndex(x => x[0] === k) * 100 + i]));
   // On a commodity story, its commodity tags come first.
   const tagRank = (it, t) => TAG_RANK[t] - (it.isCommodity && TAG_KIND[t] === "com" ? 10000 : 0);
+  // Display names only: quiet sentence case, and commodity tags lose the
+  // repeated "COMMODITY - " prefix. Matching and filtering still use the
+  // exact labels above, so tag accuracy is unchanged.
+  const TAG_LABEL = {
+    "RESULTS": "Results", "IPO": "IPO", "DIVIDEND": "Dividend", "BONUS / SPLIT": "Bonus / split",
+    "BUYBACK": "Buyback", "M&A": "M&A", "FUNDRAISE": "Fundraise", "BLOCK DEAL": "Block deal",
+    "ORDER WIN": "Order win", "MGMT CHANGE": "Management change", "BROKER VIEW": "Broker view",
+    "CREDIT RATING": "Credit rating", "RBI": "RBI", "SEBI": "SEBI", "US FED": "US Fed",
+    "INFLATION": "Inflation", "GDP & DATA": "GDP & data", "BONDS": "Bonds", "TRADE": "Trade",
+    "BUDGET & TAX": "Budget & tax", "NIFTY": "Nifty", "BANK NIFTY": "Bank Nifty", "SENSEX": "Sensex",
+    "MID / SMALLCAP": "Mid / smallcap", "GIFT NIFTY": "Gift Nifty", "PRE-MARKET": "Pre-market",
+    "MARKET WRAP": "Market wrap", "F&O": "F&O", "NEW HIGH / LOW": "New high / low",
+    "US MARKETS": "US markets", "CHINA": "China", "GEOPOLITICS": "Geopolitics",
+    "COMMODITY - GOLD": "Gold", "COMMODITY - SILVER": "Silver", "COMMODITY - OIL": "Oil",
+    "COMMODITY - GAS": "Gas", "COMMODITY - COPPER": "Copper", "COMMODITY - ALUMINIUM": "Aluminium",
+    "COMMODITY - ZINC": "Zinc", "COMMODITY - NICKEL": "Nickel", "COMMODITY - IRON ORE": "Iron ore",
+    "COMMODITY - COAL": "Coal", "COMMODITY - SUGAR": "Sugar", "COMMODITY - COTTON": "Cotton",
+    "COMMODITY - EDIBLE OIL": "Edible oil", "COMMODITY - WHEAT": "Wheat", "COMMODITY - RICE": "Rice",
+    "COMMODITY - DAIRY": "Dairy", "COMMODITY - AGRI": "Agri", "RUPEE": "Rupee", "FII / FPI": "FII / FPI",
+    "DII": "DII", "MUTUAL FUNDS": "Mutual funds", "CRYPTO": "Crypto", "BANKS": "Banks",
+    "NBFC & FINTECH": "NBFC & fintech", "IT": "IT", "TECH & AI": "Tech & AI", "AUTO": "Auto",
+    "PHARMA & HEALTH": "Pharma & health", "FMCG & RETAIL": "FMCG & retail",
+    "METALS & MINING": "Metals & mining", "ENERGY & POWER": "Energy & power", "REALTY": "Realty",
+    "TELECOM": "Telecom", "INFRA & CEMENT": "Infra & cement", "DEFENCE": "Defence",
+    "AVIATION": "Aviation", "INSURANCE": "Insurance",
+  };
+  const tagLabel = t => TAG_LABEL[t] || t.charAt(0) + t.slice(1).toLowerCase();
 
   // NSE trading holidays, "YYYY-MM-DD", from NSE's official holiday list
   // (nseindia.com → Resources → Exchange Communication → Holidays).
@@ -541,7 +688,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     (it.dayKey === today ? "Today · " : it.dayKey === yest ? "Yesterday · " : "") + fDay.format(it.date);
 
   let items = [], pending = [], byId = new Map(), sites = new Set(), siteCounts = {}, knownSites = new Set();
-  let sel = "All", topics = new Set(), topicSearch = "", q = "", impOnly = store("impOnly") === "1", alerts = store("alerts") === "1";
+  let sel = "All", topics = new Set(), topicSearch = "", q = "", impOnly = false, alerts = store("alerts") === "1";
   // Time window: 0 = Live (hot feed + Worker), 7/30 = also load archive shards.
   let winDays = 0;
   const shardCache = new Map();
@@ -572,10 +719,13 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     return ["Commodities", ...own.filter(s => s !== "Markets" && s !== "Economy")];
   }
 
+  const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", apos: "'", nbsp: " " };
+  const unent = s => s ? s.replace(/&(amp|lt|gt|quot|#39|apos|nbsp);/gi, (m, k) => ENT[k.toLowerCase()] ?? m).replace(/\s+/g, " ").trim() : s;
   function enrich(it) {
     // Headlines saved before more sites were added are all CNBC-TV18.
     it.site ||= "CNBC-TV18";
     it.sources = (it.sources || []).map(s => s === "Market" ? "Markets" : s);
+    if (it.summary) it.summary = unent(it.summary);
     // Tags come from the headline only: summaries mention many things in
     // passing (a "Sky Gold" stock, "earnings growth"), which gave wrong tags.
     const text = it.title;
@@ -706,6 +856,28 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   const PAGE_SIZE = 80;
   let shownList = [], shownCount = 0, awayIdx = -1, todayKey = "", yestKey = "", feedObserver = null;
 
+  // Tags: two quiet lines on desktop — event tags in the accent colour, then
+  // themes in grey (Global stays pink, commodities amber). Phones get the same
+  // tags as one inline line above the summary, where there is no side column.
+  // Commas are real text: a trailing space inside a button is dropped by the
+  // browser, which is why the old ", " pseudo-element ran the tags together.
+  function tagButtons(tags) {
+    const btn = (t, i) => `${i ? '<span class="tsep">, </span>' : ""}<button type="button" class="ntag ${TAG_KIND[t] || ""}" data-t="${esc(t)}" title="Only ${esc(tagLabel(t))} headlines" aria-pressed="${topics.has(t)}">${esc(tagLabel(t))}</button>`;
+    const ev = tags.filter(t => TAG_KIND[t] === "corp");
+    const rest = tags.filter(t => TAG_KIND[t] !== "corp");
+    return `${ev.length ? `<span class="trow ev">${ev.map(btn).join("")}</span>` : ""}${rest.length ? `<span class="trow th">${rest.map(btn).join("")}</span>` : ""}`;
+  }
+
+  const SITE_DOMAIN = {
+    "Business Standard": "business-standard.com", "Business Today": "businesstoday.in",
+    "CNBC (US)": "cnbc.com", "CNBC-TV18": "cnbctv18.com",
+    "Economic Times": "economictimes.indiatimes.com", "Hindu BusinessLine": "thehindubusinessline.com",
+    "Hindustan Times": "hindustantimes.com", "Indian Express": "indianexpress.com",
+    "Livemint": "livemint.com", "NDTV Profit": "ndtvprofit.com", "RBI": "rbi.org.in",
+    "SEBI": "sebi.gov.in", "The Hindu": "thehindu.com", "ThePrint": "theprint.in",
+    "Times of India": "timesofindia.indiatimes.com",
+  };
+  const SITE_ICON = {"Business Standard": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAb1BMVEWwERb29vatAAD5/f2qAADLhYXSnZ33+fmvBg6vAAq3P0GwDBL9//+nAAC/UVTjysnw5+bo0NDZp6Xq2djfvbuuJSa1MzOzOjuwICDHeHfgubf07u7ds7LSl5e5S0rJgIDCbWu/YmG9WlnNjo3EYGNOYgvHAAADAklEQVRYhe2WW8ObIAyGJUGjRT61Wmur9rT9/984EFA8zPZ6a+6o6UMSwkuC4Gtf+z9NiM1f44VtewFICBIuARbfRf1z8O18boBDvPy7uFzzlrVt3oU1hzngmM6N5Vlf88TzSXjEEJExQkJMy8ucwC/qkzaq+uiaIxFhWtz46AHnHBl2jZTNUbtiwYOZ8ZwGAN65yvRhYGnkvJIbEsOIC73ZTbnSCnC1gFCHBk8TEPZg82+JUc5N7UARVgCI0AMEPLO8evgP6LCpc/+BC24A/AiCxIUQwRCA/oi/xrrJalWDRQSiNjwqwOyoPx1HgBDvUgggN6fSSr3o9EcqvUMJyzcAdypsAJiK4Gs6e+g+A5hdLYDyqYVXV2JZg6Q1yytMAIYZX/T3XwHxITXLl25n6G2fYhHAZwC4o91Sr1QfMktgN/4RQJbDyec2VelKOrR38h4Aoe68tIptyvBwISiP8ryVxgi4AwC/q8uIxZOPpebVRCB22UjDAai7hH2JlIUn6W0keDkRWBrJlWQ5AMM01bLByirknnIJ8AlYrQhTBGHYF+rya0XpmikIwQufkC2zmGqgBIXXxhnpMfkJeUw9Qr/byrHMhiWhL338wWgiHOIdQBA3rl4nzw/qqRC0SGJ1nTu7rny/2EsDA7EHSH6cTPOZ3yjfumP2AOJkt8Kb6lw/DdeU2O0D4nbaKH557Q82Bsr2ATA+FBBA0Xh52PK8A4wRqN2huPpt3Rh9qt7UwKaaqhsNGR68JHixUPnNU7AaMui6AvgqDuZ1vCV7AOOkAngmgyb6+5l3KpfBDkA9hmZ5dapMUxJDCjh/36fOGwBCGgFRkQsHaIUlxLo8q6fNiKC9jWAEiNKjacNB1ik3lxu0K+bzKUe491zpwT3sK0QtB1Vto4ThdhO7S87ljxo/sFj8v/mlZMiYG3G0ILkOhkfGBiYVVat82vv8ggTi/PvHt8O54b6eqQGpeUWZmrCI1Ij15CtZFsnMNsY8kYAa75r6pCa9ZHMI/MjE9pj5ta/9A/YHaKUolGQ1TNMAAAAASUVORK5CYII=", "Business Today": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAY1BMVEUAru////8QEBBx0vZXyfUuvPF5eXlbW1s+wfMet/BHR0eo4/kkJCRnz/X7/v9eXl67u7vp+P7g9f3s+f6f4fmK2vhYyvSFhYVra2uT3fjKysr0/P8UtPC/6/t71fakpKTK7vxrxt+YAAABAklEQVQ4jbXS23bEEBgFYIZMqdIQMU1Jmvd/ysqPHM3qmovuK1m+5bAFoSUUn/L4iPlaRqgO7reYz/8DdhAA3tu2/a4BjhgAQK8A5b16DpRlAYXGjaoODEM5VNcA42gNN5JOP285D3RN4zEWMmbaejiGYExAPgPI1ICbu27MR50qwEIDiqRTXAHJJaq0hj6D0JWaZ/gez2B7CwWNiDMgK8Cwh30ZsL+2CLqAEb7nyzXl8ZodAK52RQ1pXuYd+1z5rmo6ai1Y0SKt6+uPFWszecRkDcR3UU0eN5V5t5zNHoEM2zz1u+sUIOayVOjTr4+9y0AsMdhbygOnw9pYfNjJMdr/AmjODVT1prisAAAAAElFTkSuQmCC", "CNBC (US)": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAk1BMVEUAHlr///8AAFEAdv8AAE3m6e8Aev8AHFkAAEoAAEYAGVgAG1UAAEgANoXo6u4AQ50+THYAAEPJzNYAAEAADlQAFlcAElUAff+yt8Xu8fVPWoDb3uVgaosACFKorb0AOowAJ2oACksTKWHR1d1ocZCUm6+GjaUhM2bAxNAAADQtPW1ZYoRxepdHU3ueo7Q1RHIAADmO0JRPAAAB4UlEQVRYhe2T2XabMBBApYlAixXbLMHsbsHGSbz1/7+uIwlwS/zSnNM33QcOjEYXjTQixOPxeDz/m9XEd+fvXx37H98V7ELLbvMPa1AgEFCEMPbzNXwxhJsVMAukLuvNZDHGv86Hrq2Komo7gL4/S2cINzqPLflBmEnsngdF0R8n3wMx0JFB4qN0hnATrad4LwiR7fRVZ4v/2/lVYB4JnQ0owFAQBNbciNxmGec7/F3/ycSY0F1cALO/KDUanOBDiOSG46LG+E0L+Rn00WIBqO4jLFIxrpyAbtHgBEmasjOleVJR2kq7k3yxiwJXdXZVcY6CoHKGnRXUl8tQUHo35oy7pMUWahyCMWgFydoa9lYwbpv8pLTQz3vACJo/BRqsga3ELKBDhwL5XGBKONij5W9WIJQzNEYQAcAVa1AYOSmXtRAAnu9aYjRjJVgBGQ2mBMk513gMl5jSOFGEp/y6aCRFzPneI1lWtNZWMBpOKPiFrXzHj8sWA3En9aGg28UamsNcKpVOMBqqx0DGjvN7xZZF1ONI0AncK0EmQzfvYpk9Gj5uvlynFIb3qs9rrZq2PTausqzFy9UabjUzfQLZEbPaq3hyHUljbq3NgmYMccCeA4vrIMJt1vIQPB6Px+Nx/AYf5B+YRDVwfwAAAABJRU5ErkJggg==", "CNBC-TV18": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAaVBMVEX///8Ad/+izP+irsPw9v33+v59uP/7/f8LLmjn7vbK4f4mQXTHztqz1v6IlbEGf/9ysv40k//b4OnW6f4bhv8ojv9iqv89VIG1v9GSn7lYa5JfcpdrfJ6RxP8AE1lKnf9zg6OkvNt8i6m1IKpLAAABsElEQVQ4jdWS6bKkIAyFUdYgO4qIW3e//0PeaHfX3B/zADMpqrCSY84XgJB/KWTWGPC3EkvACMvFd50PDDD4lYb03ll1rTlDX8/gUVAf2/ZYEoH6aOuSJOF1VvOsXqtan8X74NQwD8oBna99YSQNg0uJmk0d8zOMwQ000aHRWdFkFiOJOdZEJJebGrBHEE5t9DG4RW1AJJMEBa8bZTuoU3PVTqkBLZxy/D2COVpCYrYdBh6qVazUug7r0HDiawxAOkrXZT2MBOyxqlelTS0NrZaGkNLM6K5cOwwnabsmQost1XalKbaQqS6LAUMBiaAaQymtcKepYViHrK3OmeG6jk0DZ3B/gtUXJ5Tpiqj3KDhhfdxziZMlsMdpOhGUiTN241my9pGRXCarJ9/1xMYYTt9zPAy2dwGYlNFbbsfCeA4o6MeQ91FcJrLvBPIR4QUIv+M/AgX6nMTp7VUgH0GO0Y4Tun4EYxzHW/DtwMJYfJEfQfC73tHwVwepfYf4H0Hp9tyP528B4bEr8BX08bLY7xvT4c0irbA3tQ2acCtK6Nn7uXL5ebdS/klIyb/5/z9+AHGoHb2GAmf/AAAAAElFTkSuQmCC", "Economic Times": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAKlBMVEXtGjvtGjvrAiTtEjPqAAn//f34o6v0cXzuKkLwQVb819zzYW/6vcL2iJEUgR8FAAAAAXRSTlPuB1QXGQAAAQJJREFUOI3Nk9uWwyAIRSvITfD/f3dAk6btmravPQ8RXFsuYm63b2qf9TsApvbalrWWvbcAhN47lHpf1vLyswFE42CeKY6IEVPSn0E0AY8UMihMzXwShagNmmqTBsAGoDPxDs1D0xjkmUpCTwATSDpJmQqAgySLsGn4BKC6qpZbQLZQzgVkTJ1W+ydwtVlAaJbFCm0DDvhwUQUM8aTaeyBTaMSHCJxdOt9reAbw7MIU/wV2mzUkULes402KBLqxQ38F8lxQnFdt0DVnsUZ5TLMZDyIWkRxhAGa/NPKa8QLE3aU0xaCJlHcBlQPuDwbKq/WxyIbHs9uHyj2sX/ovPgLf9AcJ0wtSQ+5GGgAAAABJRU5ErkJggg==", "Hindu BusinessLine": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAaVBMVEX////9/f34+/2ho6VXmtEvMjju7u/z+Pz29/fu9fr5+vqeoKJUVlvKy8za6fVkotRxqtjExcc8ism9vr+Ki481OD54eX3k6/FCjstoam6+xcy0vMTY2NnX3+Xe4eSEhYmtrrFeYGWWl5rKGPHzAAAAdUlEQVQYlbWO2w6DIAxAWwUsReYNL9vYRP//I4WEJc53+3R6ctIU4I7B64rAihIWOgs2tY30aNoiF0Z2kXQvfqKUgx2UXk7CuHGaz6Lj5/j6E7DK9yLIe843YKo/vfiuTqUmbLt3VjftHAKlgkjF17CqkBjwAGjmBUJLG/pmAAAAAElFTkSuQmCC", "Hindustan Times": "data:image/png;base64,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", "Indian Express": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAe1BMVEVHcEz/AQG4xMTiZ2dw8fH8Cgq7oaH6Bgb/AgL7Dw/9CgoX8fHYf3/wOzvcc3PwQED/AAD/AADZgIDrUVHuRETEq6vAYWHkLi77HBz9EhL8Cgr8Dw/jT0/zNDTjLCzlV1eGh4fIZmb/AHP+Ekj/AAD/AAD8EhLuSEj6GBj+Lr50AAAAI3RSTlMAsEB9Cv5AB7tNQwS77LD89cgUwrJVSvvBNfGDghmzsYi9GbzB/Y4AAAM0SURBVFiFtVeLtqIwDAR5gwj4Frm6u6cp/P8XbtO0tVUWEc/mqAh2hiSTpOh5/9sOwXf4uL9+R3BmXxEkPmPl9hs8ALB9uBQf7hka3ywlCAaGHrB6oRDHiAk0vvl6EUEKMgLhxTKGmCMUZBCMp58TbAdGAcgX+J+pmQjpSANQHKyMP8DH54MgOcsQTCJO2Wx8fopQubgiGUCx1EExEy9u3OCXQ/XII4YyU4z4hLALfl31FL/OA2tm4ItU+tvHikElQR2b1VuCLqLMnRN5mjp4QXx8F0CkXfaJwY+0DsTRZtOp3On7AaPaSe6DEkO5EW0m+5tbQZcHzEnY1VYI4jhMMazUvciHnlKWRU4a2LCf8KB3cgYXon0WY7y3Ev+P511MvPRWwyR16wHGCiJJ6x9xWHN9L7mU3+nXXeTq+epDkrIWCYqb7QAWBLXh5ikRL7NWVAzvKBLLVXxRGxZZC3Y9DJ2L3+HiWi5N9gOzCIC1nbzbsdSRyd9apybXVMCV1C3ccOOs/BxuctGhtOsB7D0r17kn5cOAmRQQJpXXt6mdBougqJge4dSF3sWRQtiJKqKxPLAm1JVGHyUoJ4ae4GB8oeuNOgdbyG1pjV/NHJ8d3U0T6f6OrCFb7JmaXLQJ0MrEN51NmR/2CamM51Fua5Dzh2wy6QmJEdlpEAc5ItDfl/G4AbfWU9WGNXPthsOkEy3/28WLQUj5Ak1DBeHlvYaSGxx766dl6etUarQ4OkcU46p5amSh5k+dJi94UcucuWsDm9mY6OPtfQwv+1g3ioyH76zrph5gYq6LlIEJQtavnKqF7Awzo379m8DLWjN/CSKnKjKDqQc+tbMkcWlriWJk2jfNe5/AC9v6g6ub6oBMp7eaxgtbM1cMIIacJiW829jwZo4D5qlgLbeUWQ98x8qtB76WDFiTuzl41chg6gGov69is5yHF3bnj6JGTZAhGPzxAhyzMHjUA36cxPCIb/PxwvJHPSAPBv8RXohR2S3EPwNLE5sAGDmXEKhNgChm6vdsegCzfuGflrBUgz5/v3bcVnLHGjYzH3FHLECC5f+6RBAntRkstt2XeO865/F6ymYMkC/tL+sFt+8AP1RSAAAAAElFTkSuQmCC", "Livemint": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAANlBMVEVHcEz5nRz////5nBP5nRz5nRz5nRz5nRz6nRz5nRz5lAD6qTz5mQT/9ej7vHX+69T94sb90aCTBZGBAAAACnRSTlMA/////stRmhTq0otwhAAAAOZJREFUOI2NU1kWhCAMYxUom3P/yw60KuKATD7ow4QUS8tYw2a0U8pps7EBrOE3GPvkOxol/XH35Euqm4l90gS74Jvix/+Em9yv3cNQAjVTcGUPg4DgAQCC5LJGef1s5WOugBSFyD74LERMARWlvmUFURE/GHLCIMhiowxEnYi4koVhuoaAnw6nBLkJNBVBIgOAZz3sTeCYeheotWCZQr8LNL1EmArMrVBip3JET9sksVCsCT4DAT2W9ATeB0mPVftJIq54bo+emjbM1dqrlls37bLtR4NT/Pvpe95U9aP3x/BWDMf/C7pVC/JcOoTPAAAAAElFTkSuQmCC", "NDTV Profit": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAe1BMVEX///8AAACCiP//RP4AbNjdY///6//uAAAAnO0ArPWke//DcP//R+n/RtH5P4scuP94yf/0Vf8aBQUAdtsAg+EQlOj/Uv4Aj+jy+///5vz9QJxMov//Sv7zO4M1rv/++P//W/70TY7t8/8AZ9cAc9r+Ov7/OOL7OsbtNHkY6MqcAAAArUlEQVQ4je2Q6RKCMAyEN0RuFRXEA1EUr/d/QkOn0FZ/yAOwM70yX3YzBSaNFhGpzZGqG4BgFdWplwbkTmHoAGQMoPs3NtC1WDNYI/TWZAz+q82LrVMomef2e5YXu2hvFZhxAI5LAwBRjAwVkKTAicVhIUD9BZwreEnqXxouGwVc7QggWwEe4K/BARQwRNzVIcDNAfoEtAMgER3wCPB8/QKxADKkDw2gfo//qkkfVosH/XB7W4oAAAAASUVORK5CYII=", "RBI": "data:image/png;base64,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", "SEBI": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAsSAAALEgHS3X78AAACiElEQVQ4EaVTzU8TURCf2tJuS7tQtlRb6UKBIkQwkRRSEzkQgyEc6lkOKgcOph78Y+CgjXjDs2i44FXY9AMTlQRUELZapVlouy3d7kKtb0Zr0MSLTvL2zb75eL838xtTvV6H/xELBptMJojeXLCXyobnyog4YhzXYvmCFi6qVSfaeRdXdrfaU1areV5KykmX06rcvzumjY/1ggkR3Jh+bNf1mr8v1D5bLuvR3qDgFbvbBJYIrE1mCIoCrKxsHuzK+Rzvsi29+6DEbTZz9unijEYI8ObBgXOzlcrx9OAlXyDYKUCzwwrDQx1wVDGg089Dt+gR3mxmhcUnaWeoxwMbm/vzDFzmDEKMMNhquRqduT1KwXiGt0vre6iSeAUHNDE0d26NBtAXY9BACQyjFusKuL2Ry+IPb/Y9ZglwuVscdHaknUChqLF/O4jn3V5dP4mhgRJgwSYm+gV0Oi3XrvYB30yvhGa7BS70eGFHPoTJyQHhMK+F0ZesRVVznvXw5Ixv7/C10moEo6OZXbWvlFAF9FVZDOqEABUMRIkMd8GnLwVWg9/RkJF9sA4oDfYQAuzzjqzwvnaRUFxn/X2ZlmGLXAE7AL52B4xHgqAUqrC1nSNuoJkQtLkdqReszz/9aRvq90NOKdOS1nch8TpL555WDp49f3uAMXhACRjD5j4ykuCtf5PP7Fm1b0DIsl/VHGezzP1KwOiZQobFF9YyjSRYQETRENSlVzI8iK9mWlzckpSSCQHVALmN9Az1euDho9Xo8vKGd2rqooA8yBcrwHgCqYR0kMkWci08t/R+W4ljDCanWTg9TJGwGNaNk3vYZ7VUdeKsYJGFNkfSzjXNrSX20s4/h6kB81/271ghG17l+rPTAAAAAElFTkSuQmCC", "The Hindu": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAXVBMVEX///8jHyBiY2bh4uM1NDWTlZi5u717fX9GRkifoaRlZmhtb3GKjI50dnhfYGKQkpUwLS9UVFbv8PCmqKsrKCnMztCtr7H39/iytLeXmpx6fH/W19nCxMY9PD7Iysy2PlamAAAAkUlEQVQ4je3Qyw6CMBAF0Htp7YOCWMCCL/7/M62FGhfEGE1ccZN2JpOTWQyw5Y+hrJu9KRt3oLDeGK3QdoUxLiygPwIFHRAkULEfHsNAXvIGjQUgvh1lGipSZDAmUMffroMhAT13awBPgI9Af7Ix9Q8bvgbn98CznJt4yVRfLwlcK5LVBIjuRuoJ7ejJUmFLzh3GEAUQhU3iMQAAAABJRU5ErkJggg==", "ThePrint": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAVFBMVEVHcEzMRB3FQhzPRR7IQh3APxvGQh3FQRzCQBy1Oxn////PRh7QQRXNOQOhWErJMADjo5bswLbSblf06+mrSzWsiIGtJwPCsKzSVTTah3XZ3NzhzcniUwjtAAAACnRSTlMA6+r/0kW1k28XME9UdAAABDxJREFUWIWVVw0XqiAMLbE0BuFXWvr//+fbGOPDZ77ezskE2XW7G3NcLl/kcWvudaWUUVV9b26Pb+uO5dagqgIApeS/am6/aj/ainRKwRlVtT/Z0ahcqwBRqvmneksmKxHI7oO059bXrEYGe9c9AngehJL6xI/WKyTT/6bCg3w1oskshWiHBCKO4RsT9523QR0Spgo+qfuRfr2n60zq4/dDfJUK7kJmiRAKhzY0gXW2M5Evoywp+emOh/Z/7Pdiilg89o9h938keT7UIMki3ofUFZclkCqNcyLPHDixITlRroNsaFQiswiSvx5lIKuJ2OHEthiJR8zXgPweWN7DqOcYXSVRzsbMYxv54UW206+XXl+bnnsGiLYHAKE3sHAtK4Cy/cu99eKcnhDAOouTFqXcFR6gIv1bxAtvsctsEMDa7tlru429UbZbts7mysEcqpNNYjUIriQAZVyvl+eiP67bZqMDguSLkhJ3hcIEFg8AFl0gY5x+De9xjSaksFYUg4xh2XXeBWKDAQZkFcXKkpgNFIdbbj7IZQ/wtJgUMYlUTGgkoaFbJ2It5x4BgHeBbpXunU8qqe54MWxtc7njlB1F1u6NvpMLm0Nc4WDT/acjVqTkKvPhKnHHSoaj56pRMH1QkGwzbOu6WPPZ1sUt6zbYZRyXOXFM8ZnIVtySV7IKkw/lad+MAGaeZ6esoyteMBHwzvp8IjULm9YT3gJUF8gADNqq9YhMvLt+gL5/WwuffkACzdD1Dmf7AR3xq7tuILCLygGQNQQY+pFGeOG7l/144EF7RecX63F8GQgAqgQgVa0X/A3MDT/GJ/5i3If+J3QPVS8+ntEFWrLO/CrPigcgzmh+9ssmywDGq+JeBAGYhEsPsEzTZIEBvGWrM58CgPQrqqfCgbdwxaQbwgKk+RCgixZA7RMpWLBgvj8xZgzw9AtOAMJXsslIpCjj7I8A/nlD9SRFgTNdAChXzwCMrygPleUB77N/Avi/wVHJfviSqHyYMIe5ZHAUMOWUYQDLYXSBfo6NpgpTcUmzY4h7Twj8Hq03a9589+l5IjwY2OAV40Ql7YY6zyAT17MwQh/CdJiQobITxUtxUSUf5EskuzWN+EYmwj/VA2OkrNOnNX36Ul8qlTu1J3+P29gcBDVpScq2Trqd2MLIWFqEJhT62BGpVKJ3Zbwo66nNKb/gADu0/NtbjLMGA4pXKXEoA5LmKo3zjvW/ekSRvFcsm6zY4p1L0XRLlyTtVX5WKbp2JeN9y92kjlTiDbBzPjYAhw33PaaCyq7S+MW2QMYH7XYNEkFJpaxhTk0Sjw+a7djuJ8XyOxwphi/t/kG7902+Hr3astvKIgm5HSfnrkedq5eNj2To2aHrwns7ttpx56b9+I9jX2Diaz344eBJfrTXvCRIkQF1/e3oS3JrrpGBYMT198N3sIOO/1fSvp4e//8AIKlq8JxlsMUAAAAASUVORK5CYII=", "Times of India": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAeFBMVEVHcEzWdHamTU3aa2yUMDDEOTvxW17yQkbxSU3vUVXZhYfvNDnwP0PuOj/tLzO0HyGdHh+UHR6MGxzAHiHtISbSICOlHiCrHyHo6Onq8fHhHSLr+fnVb3HZk5XACw7iv8HehYfUVFfjCA3cp6nTDRHn3+DMfH7lz9CQ0SXIAAAAC3RSTlMAU+Oe/f3t/f7+F0TRC70AAAO/SURBVFiFrZeBdqMqEIY1iQpFSbtqAgIqIer7v+EdBjVxT8/ure5PS2AYPn8Qk2MUecXnNPuh0nP8Ec2Kz3m1Q0Uaz/NTXvEdqiqChI9013REIOG8DbL/Ub8I6UcUZ9Uryv5afPXW43F0riDyEib8od70OavSKK020/9eb1qcRGRj4Kfi2T8BFAcIfgkwv9hdAMCKAwIAPQ7IjwP2lwIBB+QBRX7EQgAccED/BSCDRpZnBAqIhEaezSkQAqt+5BVYBD0SpWEw2X5T1EVIIRnjdZInNWeBD6nrlwfMzMEBXJvk1mmtx1HP9egsWiJFbUfnDPxZRADEhjQ9apJ7QJpDmFkplew6IaV0HTSVZoSQjCdODj2ltJ+ksxwJ1AkFaWrqoRcAhLBeqo5W2gNslQLCcZjPRqEGwsEqY5MSpvC5OdeDFGqCJTBeMQRkrFMODmYPAKFZkTs1MZJBX0nqrcBa6KCk8cuF9U4AMA/8cQiAnA4d+JsBBcnzTmRZMQ5KdZwEAVSJ3icz270APEr9VvUTzckL4K+nIQ/W2hczIIP1qcn635Ok2zhAukFvK4Ay57iBnRooDMAmApN0Sqgepj2KrQMCoz1gKAKE1DklNEtN7idM0CZwkmC7Kgf9rv4NwBBAKV4FHXiAn0Xt5CeEuSijhBySbx3MJVsAiMOb5d5+jY0UQtrHNw7o7AABos/QTWWFT2uW6Y+mB4DSW0DDZwCKBAe8ANPNYwU0VdP4ygPkBgBBcEA3ACHso0FZXAI2K6znJTQLAIPcA6wvJC8aPYgV8Cz8XXB1s6jGTSxw5AUABxYWDFvd1M3jHdDUeNvKFyDcRmhtHcDZqr2aup4BzzoERnA8XZt67pYeYGDwGU4ipjVJlNSrnisA7Pg8OMrQa5D+TAZ/lDcACPOo+A6wdKUy7dxrR/9kPPGqLwf1xkEbAO0KhK8DeQvd532CxxkntQHQLoCynktZwuMj5NiWc+AJRNVdoF+2N6cGE8ItntGuxDTvoCyxXWoz+Ts9GZ0sodY60ekkSayTnW4xmIxgAOSsT/IOZiWjMT3ImHGNlW1roT+OxumynfN6TOuN/g3gs4PKd0EXHCTv0fc0D7jO8asvXmskhOCjDc1NVggA4LqoDMFlfAktH5vwmvUO2KXDgGuU3L8fuM//f9L9egMHt/sRHQZcouTzdkTewSFdosvt84BufglHBHtw+jpEuETnryP6PEXx5RDhHMEa9uvXCV5/49Ov3brgq+t+wuUc3r/j09eu+af1/f0jPl1+rFO4/H903gvwsOtrxAAAAABJRU5ErkJggg=="};
   function feedChunk(from, to) {
     let html = "";
     for (let i = from; i < to; i++) {
@@ -715,16 +887,20 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
       if (i === 0 || it.dayKey !== shownList[i - 1].dayKey) head += `<h2 class="day">${esc(dayLabel(it, todayKey, yestKey))}</h2>`;
       const secs = sectionsOf(it);
       const tags = it.tagList || it.tags.slice().sort((a, b) => tagRank(it, a) - tagRank(it, b)).slice(0, MAX_TAGS);
+      const mtags = tags.length ? `<span class="mtags">${tagButtons(tags)}</span>` : "";
       html += head + `<article class="item${it.hot ? " hot" : ""}${it.fresh ? " fresh" : ""}${it.read ? " read" : ""}" data-id="${esc(it.id)}">
+        <span class="udot" aria-hidden="true"></span>
         ${it.dateOnly
           ? `<time class="t" datetime="${it.date.toISOString()}" title="This source gives the date but not the time">—</time>`
           : `<time class="t" datetime="${it.date.toISOString()}">${it.timeHM}<span class="tsec">${it.timeSec}</span>${it.lag != null ? `<span class="lag" title="Reached you ${fmtLag(it.lag)} after its publish time">⚡ ${fmtLag(it.lag)}</span>` : ""}</time>`}
-        <div>
+        <span class="pub" title="${esc(it.site)}" role="img" aria-label="${esc(it.site)}">${(SITE_ICON[it.site] || SITE_DOMAIN[it.site]) ? `<img src="${SITE_ICON[it.site] || `publishers/${SITE_DOMAIN[it.site]}.png`}" alt="" width="16" height="16" onerror="this.remove()">` : ""}<span>${esc(it.site.split(/[^A-Za-z0-9]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase())}</span></span>
+        <div class="head">
           <h3><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${hl(it.title)}</a></h3>
           ${it.summary ? `<p>${hl(it.summary)}</p>` : ""}
           ${dupsHtml(it)}
-          <div class="meta"><span class="secs"><b class="site">${esc(it.site)}</b>${it.dups.length ? ' <span class="first">first</span>' : ""}${secs.length ? " · " + esc(secs.join(" · ")) : ""}</span>${tags.map(t => `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span>`).join("")}</div>
         </div>
+        <p class="secs">${esc(it.site)}${it.dups.length ? ' · <span class="first">first</span>' : ""}${secs.length ? " · " + esc(secs.join(" · ")) : ""}${mtags}</p>
+        ${tags.length ? `<div class="tags">${tagButtons(tags)}</div>` : ""}
         <div class="acts">
           <button class="icon" data-act="share" title="Share" aria-label="Share">${ICON_SHARE}</button>
           <button class="icon" data-act="copy" title="Copy headline and link" aria-label="Copy">${ICON_COPY}</button>
@@ -845,8 +1021,8 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   function renderTopicPanel(keepFocus) {
     const f = topicSearch.trim().toLowerCase();
     const groups = TOPIC_GROUPS.map(([name, kinds]) => {
-      const chips = TOPICS.filter(([l, , kind]) => kinds.includes(kind) && (topicCounts[l] || topics.has(l)) && (!f || l.toLowerCase().includes(f)))
-        .map(([l, , kind]) => `<button class="tchip tag ${kind}" data-t="${esc(l)}" aria-pressed="${topics.has(l)}">${esc(l)} <small>${topicCounts[l] || 0}</small></button>`).join("");
+      const chips = TOPICS.filter(([l, , kind]) => kinds.includes(kind) && (topicCounts[l] || topics.has(l)) && (!f || `${l} ${tagLabel(l)}`.toLowerCase().includes(f)))
+        .map(([l, , kind]) => `<button class="tchip tag ${kind}" data-t="${esc(l)}" aria-pressed="${topics.has(l)}">${esc(tagLabel(l))} <small>${topicCounts[l] || 0}</small></button>`).join("");
       return chips ? `<div class="tp-group"><h4><i style="background:${KIND_DOT[kinds[0]]}"></i>${esc(name)}</h4><div class="tp-chips">${chips}</div></div>` : "";
     }).join("");
     const panel = $("#topicPanel");
@@ -941,7 +1117,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     const btn = $("#topicBtn");
     btn.classList.toggle("on", topics.size > 0);
     btn.innerHTML = topics.size === 0 ? "All topics"
-      : topics.size === 1 ? esc([...topics][0])
+      : topics.size === 1 ? esc(tagLabel([...topics][0]))
       : `Topics <span class="n">${topics.size}</span>`;
     if (!$("#topicPanel").hidden) renderTopicPanel();
     siteCounts = {};
@@ -1231,7 +1407,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     const b = e.target.closest(".pill");
     if (b) { sel = b.dataset.s; renderFilters(); renderFeed(); }
   });
-  document.querySelector(".winsel").addEventListener("click", e => {
+  document.querySelector(".winsel")?.addEventListener("click", e => {
     const b = e.target.closest("button[data-win]");
     if (b) loadWindow(+b.dataset.win);
   });
@@ -1317,7 +1493,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   $("#away").addEventListener("click", e => {
     const b = e.target.closest("[data-away]");
     if (!b) return;
-    if (b.dataset.away === "imp") { impOnly = true; $("#imp").checked = true; store("impOnly", "1"); }
+    if (b.dataset.away === "imp") { sel = "__imp"; renderFilters(); }
     awayMark = 0;
     $("#away").hidden = true;
     renderFeed();
@@ -1334,6 +1510,14 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     if (window.scrollY < 50 && pending.length) { const p = pending; pending = []; renderMore(); showNew(p); }
   }, { passive: true });
 
+  $("#feed").addEventListener("click", e => {
+    const tg = e.target.closest(".ntag");
+    if (!tg) return;
+    const t = tg.dataset.t;
+    if (topics.has(t) && topics.size === 1) topics.clear();
+    else { topics.clear(); topics.add(t); }
+    renderFilters(); renderFeed();
+  });
   $("#feed").addEventListener("click", async e => {
     const anchor = e.target.closest("a");
     if (anchor) markRead(anchor.closest(".item"));
