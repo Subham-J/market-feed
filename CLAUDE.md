@@ -67,6 +67,11 @@ README.md describes the features; this file holds what the code doesn't say.
   latest…", `#stale`) — the owner saw a 4-hour-old history flash on refresh
   and didn't want stale news shown as current. Start-up arrivals are quiet
   (no alerts / ⚡ / highlight). Badge: Connecting… → Live / Delayed.
+  **Owner's decision (16 Dec): accuracy over looking fast.** The visible
+  "Connecting…" wait is the Worker waking up at the owner's nearest Cloudflare
+  location (a sleeping copy downloads all feeds, may fail once and retry).
+  Do NOT show the history instantly again to hide it, even when it's recent.
+  Real speed-ups of the wake-up itself are fine.
 - Sources panel: every source the data lists (`sites`), grouped in
   `SOURCE_GROUPS` — add new sources there too. All ticked = no filter.
 - A BREAKING label was tried and **removed at the owner's request** — don't
