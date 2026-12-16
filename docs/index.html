@@ -382,8 +382,15 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     [3, "policy", /\bsebi\b.{0,40}\b(bans?|bars?|fines?|penal(ty|ises|izes)|orders?|approves?|notifies|tightens|eases|slaps|imposes|issues|new rules?|framework|cracks? down|attaches?|demands?|seeks|proposes|floats|introduces|mandates|allows|permits|extends|directs|suspends?|cancels?|revokes?|probes?|scraps?|relaxes)\b/i],
     [3, "policy", /\b(government|govt|centre|cabinet|finance ministry|finmin|union budget|gst council|parliament|cbdt|dgft)\b.{0,40}\b(approves?|cuts?|hikes?|raises?|announces?|notifies|imposes?|scraps?|clears?|extends?|slashes|exempts?|bans?|passes|allows?)\b/i],
     [3, "policy", /\b(fed|federal reserve|fomc|ecb|bank of japan|boj|bank of england|pboc)\b(?! (rate[- ]hike |rate[- ]cut )?(bets?|hopes?|fears?|expectations?|worries|concerns))\s+(\w+\s+){0,2}(cuts?|hikes?|raises?|holds?|keeps?|leaves?|pauses?)\s+(\w+\s+)?(rates?|interest|policy|key)\b/i],
-    // India signing / sealing a trade deal (not "fails to", not other countries' deals)
-    [3, "policy", /^(?!.*\bfail).*\b(india|indian|india-\w+|\w+-india)\b.{0,40}\b(signs?|signed|seals?|sealed|clinch(es|ed)?|conclude[sd]?|inks?|announces?|to sign)\b.{0,30}\b(trade (deal|pact|agreement)|fta|free trade)/i],
+    // Trade: deals announced/signed, tariffs, import/export duties, export bans.
+    // These move whole sectors. Only the announcement counts, not the
+    // reactions and explainers that follow (those lose points below).
+    [3, "trade", /^(?!.*\bfail)(?=.*\b(india|indian|india-\w+|\w+-india|us-china|china-us|modi)\b).*\b(signs?|signed|signing|seals?|sealed|clinch(es|ed)?|conclude[sd]?|conclusion|inks?|inked|announces?|announced|finali[sz]es|finali[sz]ed|strikes?|reach(es)?)\b.{0,60}\b(trade (deal|pact|agreement)|fta|bta|free trade)|\b(trade (deal|pact|agreement)|fta|bta)\b.{0,30}\b(signed|sealed|announced|concluded|finali[sz]ed|comes into force|takes effect)\b/i],
+    [3, "trade", /\b(us|u\.s\.|trump|white house|washington|america|china|beijing|eu|govt|government|centre|india)\b.{0,40}\b(imposes?|imposed|announces?|slaps?|raises?|hikes?|cuts?|lowers?|slashes|removes?|scraps?|doubles?|pauses?|suspends?|extends?)\b.{0,40}\btariffs?\b|\btariffs?\b.{0,30}\b(imposed|announced|hiked|raised|cut|slashed|removed|scrapped|take effect|kicks? in)\b/i],
+    [3, "trade", /\b(anti-dumping|countervailing|safeguard|customs|import|export) (duty|duties|tariffs?)\b.{0,40}\b(on|imposed|hiked|raised|cut|slashed|removed|scrapped|extended)\b|\b(imposes?|imposed|slaps?|hikes?|raises?|cuts?|slashes|removes?|scraps?|extends?|recommends?)\b.{0,30}\b(anti-dumping|countervailing|safeguard|customs|import|export) (duty|duties|tariffs?)\b/i],
+    [3, "trade", /\b(bans?|banned|curbs?|restricts?|lifts? (the )?ban on|allows?)\b.{0,30}\bexports? of\b|\bexport (ban|curbs?)\b.{0,30}\b(on|imposed|lifted|extended)\b/i],
+    // Tax changes that hit investors directly
+    [3, "policy", /\b(stt|securities transaction tax|ltcg|stcg|capital gains tax|windfall tax|gst rates?)\b.{0,40}\b(hiked|raised|cut|slashed|scrapped|removed|increased|reduced|changed|revised)\b|\b(hikes?|raises?|cuts?|slashes|scraps?|removes?|revises?)\b.{0,30}\b(stt|securities transaction tax|ltcg|stcg|capital gains tax|windfall tax|gst rates?)\b/i],
     // Official data releases
     [3, "data", /\b(gdp|economy|economic growth)\b.{0,30}\b(grows?|grew|expands?|contracts?|slows?|accelerates?|rises?|at \d)|\b(inflation|cpi|wpi|retail prices|wholesale prices)\b.{0,40}(\d+(\.\d+)?\s?%|\b(rises?|eases?|falls?|accelerates?|slows?|hits?|jumps?|cools?)\b)|\b(iip|industrial output|pmi|core sector|trade deficit|current account deficit|fiscal deficit|forex reserves|gst collections?)\b.{0,40}(\d|\b(widens?|narrows?|rises?|falls?|hits?|record)\b)/i],
     // Big index moves (number read from the headline below), records
@@ -394,9 +401,9 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     [3, "market", /\brupee\b.{0,40}\b(record|all-time|lifetime) (low|high)\b|\brupee\b.{0,30}\b(breaches|crosses|slips past|hits)\b.{0,10}\d/i],
     [2, "market", /\b(gold|silver|crude|oil|brent)\b.{0,30}\b(record high|all-time high|crash(es|ed)?|plunges?|soars?|biggest)\b/i],
     // Not news: opinion, forecasts, explainers, guides
-    [-2, "explainer", /\?|!|\b(what it means|explained|explainer|here'?s why|what'?s driving|what'?s spooking|reasons?|all you need|things to know|key things)\b/i],
+    [-2, "explainer", /\?|!|\b(what (it|this|the \w+|\w+) means?|how\b|key (things|points|highlights|takeaways)|takeaways|winners|faq|guide|beneficiar(y|ies)|who benefits|stand to (gain|benefit)|could get cheaper|explained|explainer|here'?s why|what'?s driving|what'?s spooking|reasons?|all you need|things to know|key things)\b/i],
     [-3, "opinion", /\b(should you|how to|expert(s)? (view|say|answer)|analysts? (say|see|expect)|sees .{0,30}\b(at|by)\b|expects?\b|target price|price target|outlook|forecast|prediction|predicts?|top \d+|stocks to (buy|watch)|buy or sell|check (list|details|full list)|decode|lessons?|opinion|column|views?:)/i],
-    [-2, "opinion", /\b(could|may|might|likely to|set to|expected to|plans? to|eyes?|mulls?|considers?)\b/i],
+    [-2, "opinion", /\b(could|may|might|likely to|set to|expected to|plans? to|eyes?|mulls?|considers?|weighs?|even if|if|must|should|needs? to|about to|urges?|calls? for)\b/i],
     // Not news: live blogs, routine notices, personal finance, lifestyle
     [-3, "routine", /\b(live updates?|live blog|market live|share price today|gold rate today|silver rate today|petrol price|city-wise|rates in|fd rates?|fixed deposit|emi|credit card|savings account|itr|tax saving|money market operations|auction result|full auction|result of (the )?(yield|price|\d+-day)|statement of position|weekly statistical|reserve money|amendment directions)\b/i],
     [-3, "aside", /\b(despite|amid|in) (a |the )?(weak |falling )?(sensex|nifty|markets?|dow|nasdaq)\b.{0,30}\b(crash|fall|selloff|sell-off|slump)|\bdespite\b.{0,40}\bcrash/i],
@@ -422,7 +429,6 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
       if (mv && (kind === "routine" || kind === "explainer")) continue;
       if (re.test(title)) { score += pts; if (pts > 0 && !why.includes(kind)) why.push(kind); }
     }
-    if (!mv && why.length && SCORE_RULES.some(([p, k, re]) => p >= 3 && re.test(title)) && SCORE_RULES.find(r => r[1] === "explainer")[2].test(title)) score += 2;
     if (mv) { score += mv; if (!why.includes("market")) why.push("market"); }
     // Another country's data matters less here (US data still moves Indian markets).
     if (why.includes("data") && !/\b(india|indian|rbi|centre|govt)/i.test(title) && /\b(japan|china|chinese|uk|britain|euro ?zone|europe|germany|german|france|korea|australia)/i.test(title)) score -= 2;

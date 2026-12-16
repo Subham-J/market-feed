@@ -23,6 +23,15 @@ const yes = [
   "US Market Sell-Off: Dow Jones tanks 800 points, turns negative for 2026 with Nasdaq",
   "RBI cuts repo rate by 25 bps to 5.25%",
   "Fed holds interest rates steady",
+  "Sebi demands Rs 10.3 cr from Avadhut Sathe, academy over unregistered advisory services",
+  // trade announcements move whole sectors
+  "Trump, Modi announce substantial conclusion of India-US interim trade pact negotiations",
+  "India, EU to formally sign FTA in Brussels on 16 December",
+  "US imposes 25% tariff on Indian goods from August 1",
+  "Trump raises tariffs on India to 50% over Russian oil purchases",
+  "Govt slashes customs duty on gold and silver to 6%",
+  "India bans exports of non-basmati white rice",
+  "Govt hikes STT on futures and options",
 ];
 const no = [
   // company news (owner: not important)
@@ -42,6 +51,17 @@ const no = [
   "After 19% fall in a year, small-cap realty stock rises 4% despite Sensex, Nifty crash | Check stock returns",
   "Japan's trade deficit widens as rise in fuel import costs take a toll ahead of BoJ decision",
   "India and EU fail to conclude investment pact to coincide with trade deal",
+  // trade reactions, explainers and opinions (the announcement is enough)
+  "India-US trade deal explained: Which exports get tariff relief and which face 17% duty?",
+  "India-US trade deal: 30 stocks in focus as 15 sectors eye export gains from lower tariffs;who benefits? Experts weigh in",
+  "Piyush Goyal calls India-US trade deal a defining moment in India’s global rise",
+  "Free Trade Agreement about to be signed, EU and India must conclude Bilateral Investment Treaty soon: EU Ambassador",
+  "India must cut import duties and release stocks to tame food inflation, says Ashok Gulati",
+  "Modi-Trump meeting in Miami may see announcement on substantial conclusion of trade pact",
+  "India weighs copper producers' requests for import tariffs: Report",
+  "From 50% tariffs to $500 billion ambition, how Modi and Trump sealed the pact",
+  "U.S., Vietnam sign trade deal that includes Boeing planes and end to nearly all tariffs on U.S. goods",
+  "Gold imports drop 40% after duty hike, but smuggling may be rising",
   "RBI to conduct 14-day Variable Rate Repo (VRR) auction under LAF on December 16, 2026",
 ];
 let bad = 0;
