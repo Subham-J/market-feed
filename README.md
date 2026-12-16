@@ -36,7 +36,10 @@ across 12 sources, newest first, with exact times in IST.
   headline search
 - The same story from several sources is shown once, under the source that
   published it first ("+2 more" lists the others and how much later)
-- "While you were away": a summary and a marker in the feed when you return
+- "While you were away": a catch-up card (time away, the important headlines,
+  most-covered topics, market open/close), unread dots, a "you left here"
+  divider with a jump button, and a temporary important-only view; the tab
+  title counts new important headlines while you are on another tab
 - Bell: a sound and desktop alert for new important news while the page is open
 
 **Comfort**

@@ -132,7 +132,29 @@ button{font:inherit;color:inherit}
 #q{width:100%;min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:19px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
 
 /* Feed */
-#away{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 20px 0;padding:10px 14px;border-radius:10px;background:light-dark(#eef3fb,#18202b);font-size:14px}
+#away{margin:12px 20px 0;padding:12px 16px 14px;border-radius:12px;background:light-dark(#eef3fb,#18202b);border:1px solid light-dark(#d5e1f3,#26354a);font-size:14px;animation:awayIn .35s ease-out}
+@keyframes awayIn{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){#away{animation:none}}
+.aw-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}
+.aw-head > div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding-top:6px}
+.aw-head b{font-size:15px}
+.aw-time{color:var(--grey);font-size:13px}
+.aw-x{margin:-2px -6px 0 0;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--grey);font-size:20px;line-height:1;cursor:pointer}
+.aw-x:hover{background:var(--panel);color:var(--ink)}
+.aw-sum{margin:2px 0 0}
+.aw-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+.aw-list button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;width:100%;padding:6px 8px;border:0;border-radius:8px;background:none;color:var(--red);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.aw-list button:hover,.aw-list button:focus-visible{background:var(--panel)}
+.aw-list time{color:var(--grey);font-weight:500;font-variant-numeric:tabular-nums}
+.aw-list span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.aw-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0;font-size:13px;color:var(--grey)}
+.aw-top .n{margin-right:4px}
+.aw-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.aw-acts button{min-height:36px;padding:6px 14px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+.aw-acts button.on{background:var(--red);border-color:var(--red);color:#fff}
+.awayfilter{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;margin:0;padding:10px 20px;font-size:13px;font-weight:600;color:var(--red);background:var(--hot);border-bottom:1px solid var(--line)}
+.awayfilter button{min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font-size:13px;cursor:pointer}
+.item.unread::after{content:"";position:absolute;left:5px;top:23px;width:8px;height:8px;border-radius:50%;background:light-dark(#2f6fd6,#6ea0f0)}
 #away[hidden]{display:none}
 #install{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 20px 0;padding:10px 14px;border-radius:10px;background:light-dark(#fbefee,#2a1a1b);font-size:14px}
 #install[hidden]{display:none}
@@ -142,11 +164,10 @@ button{font:inherit;color:inherit}
 #install button[data-i=close]{margin-left:auto}
 .vinstall{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:13px;color:var(--grey)}
 .vinstall button{margin-left:6px;padding:4px 12px;border:0;border-radius:14px;background:var(--on);color:#fff;font-weight:600;cursor:pointer}
-@media(max-width:720px){#install{margin:10px 12px 0}}
+@media(max-width:720px){#install,#away{margin:10px 12px 0}#away{padding:10px 12px 12px}.aw-list li:nth-child(4){display:none}.aw-list button{padding:5px 4px;grid-template-columns:40px minmax(0,1fr)}.since{padding:10px 12px}.item.unread::after{left:2px;top:19px;width:7px;height:7px}}
 #away .hotn{color:var(--red);font-weight:600}
-#away button{min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);cursor:pointer;font-size:13px}
-#away button:last-child{margin-left:auto}
-.since{margin:0;padding:6px 20px;font-size:13px;font-weight:600;color:light-dark(#2f5d9e,#93b5e6);background:light-dark(#eef3fb,#18202b);text-align:center}
+.since{display:flex;align-items:center;gap:12px;margin:0;padding:10px 20px;font-size:13px;font-weight:700;color:light-dark(#2f5d9e,#93b5e6);background:light-dark(#eef3fb,#18202b);text-align:center}
+.since::before,.since::after{content:"";flex:1;min-width:16px;height:2px;border-radius:1px;background:currentColor;opacity:.45}
 #toTop{position:fixed;right:max(20px,calc((100vw - 1240px) / 2 + 20px));bottom:max(20px,env(safe-area-inset-bottom));z-index:15;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);
   background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .2s,transform .2s}
 #toTop[hidden]{display:grid;opacity:0;transform:translateY(12px);pointer-events:none}
@@ -642,22 +663,101 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 
   // ---------- While you were away ----------
   // Leaving the tab (or closing the page) for over a minute: on return, a
-  // summary of what arrived and a marker in the feed where you left off.
+  // catch-up card (what was important, what was covered most, market
+  // open/close), unread dots on what's new, and a marker where you left off.
   const AWAY_MIN = 60 * 1000;
-  let awayMark = 0, hiddenAt = 0;
+  let awayMark = 0, hiddenAt = 0, awayBack = 0, awayImp = false;
+  const unread = new Set();
   function leaving() { hiddenAt = Date.now(); store("lastSeen", String(hiddenAt)); }
+  const fWday = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" });
+  // "08:09", "yesterday 21:30" or "Mon 21:30"
+  function whenLabel(t, withTime = true) {
+    const d = new Date(t), hm = withTime ? fTime.format(d).slice(0, 5) : "";
+    const k = fDayKey.format(d);
+    if (k === fDayKey.format(new Date())) return hm;
+    const day = k === fDayKey.format(new Date(Date.now() - 864e5)) ? "yesterday" : fWday.format(d);
+    return withTime ? `${day} ${hm}` : day;
+  }
+  function awayFor(ms) {
+    const m = Math.max(1, Math.round(ms / 60000));
+    if (m < 60) return `${m}m`;
+    const h = Math.floor(m / 60);
+    return h < 24 ? `${h}h ${m % 60}m` : `${Math.floor(h / 24)}d ${h % 24}h`;
+  }
+  // Indian market opens (9:15) and closes (3:30) between two times.
+  function marketEvents(from, to) {
+    const out = [], days = new Set();
+    for (let t = from; t <= to + 864e5; t += 864e5) {
+      const day = istNow(new Date(Math.min(t, to)));
+      if (days.has(day.date) || !tradingDay(day)) { days.add(day.date); continue; }
+      days.add(day.date);
+      for (const [hm, what, label] of [["09:15", "opened", "9:15 AM"], ["15:30", "closed", "3:30 PM"]]) {
+        const at = Date.parse(`${day.date}T${hm}:00+05:30`);
+        if (at > from && at <= to) out.push(`${what} ${whenLabel(at, false) ? whenLabel(at, false) + " " : ""}${label}`);
+      }
+    }
+    return out.slice(-2);
+  }
+  const awayNew = () => [...byId.values()].filter(it => it.group === it && !it.dateOnly && it.date.getTime() > awayMark && it.date.getTime() <= awayBack);
   function showAway(since) {
-    const fresh = [...byId.values()].filter(it => it.group === it && !it.dateOnly && it.date.getTime() > since);
-    if (!fresh.length) return;
+    const prev = [awayMark, awayBack];
     awayMark = since;
-    const hot = fresh.filter(it => it.hot).length;
-    const el = $("#away");
-    el.hidden = false;
-    el.innerHTML = `<span><b>While you were away</b> (since ${esc(fTime.format(new Date(since)).slice(0, 5))}): ` +
-      `${fresh.length} new headline${fresh.length === 1 ? "" : "s"}${hot ? `, <span class="hotn">${hot} important</span>` : ""}</span>` +
-      (hot ? `<button data-away="imp">Show important</button>` : "") + `<button data-away="close">Dismiss</button>`;
+    awayBack = Date.now();
+    const fresh = awayNew();
+    if (!fresh.length) { [awayMark, awayBack] = prev; return; } // nothing new: keep the earlier marker
+    for (const it of fresh) unread.add(it.id);
+    awayImp = false;
+    renderAway();
     if (pending.length) { const p = pending; pending = []; renderMore(); showNew(p); }
     else renderFeed();
+  }
+  function renderAway() {
+    const el = $("#away");
+    const fresh = awayNew();
+    if (!awayMark || !fresh.length) { el.hidden = true; return; }
+    const hot = fresh.filter(it => it.hot).sort((a, b) => b.date - a.date);
+    // Topics covered by the most stories while away (3+ stories)
+    const counts = {};
+    for (const it of fresh) for (const t of it.tags) counts[t] = (counts[t] || 0) + 1;
+    const top = Object.entries(counts).filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const mkt = marketEvents(awayMark, awayBack);
+    const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+    el.hidden = false;
+    el.innerHTML =
+      `<div class="aw-head"><div><b>While you were away</b><span class="aw-time">Away ${awayFor(awayBack - awayMark)} · since ${esc(whenLabel(awayMark))}</span></div>` +
+      `<button class="aw-x" data-away="close" aria-label="Close this summary" title="Close (your place stays marked)">×</button></div>` +
+      `<p class="aw-sum"><b>${plural(fresh.length, "new headline")}</b>${hot.length ? ` · <b class="hotn">${hot.length} important</b>` : ""}` +
+      `${mkt.length ? ` · Indian markets ${esc(mkt.join(", "))}` : ""}</p>` +
+      (hot.length ? `<ul class="aw-list">${hot.slice(0, 4).map(it =>
+        `<li><button data-away="go" data-id="${esc(it.id)}"><time>${esc(fTime.format(it.date).slice(0, 5))}</time><span>${esc(it.title)}</span></button></li>`).join("")}</ul>` : "") +
+      (top.length ? `<p class="aw-top"><span class="n">Most covered:</span>${top.map(([t, n]) =>
+        `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span><span class="n">${n}</span>`).join("")}</p>` : "") +
+      `<div class="aw-acts"><button data-away="jump">↓ Where I left off</button>` +
+      (hot.length ? `<button data-away="imp" class="${awayImp ? "on" : ""}" aria-pressed="${awayImp}">${awayImp ? "Show all headlines" : hot.length > 4 ? `All ${hot.length} important` : "Only important"}</button>` : "") +
+      `</div>`;
+  }
+  // Unread dots fade once a headline has been on screen for a moment.
+  const seenWatch = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) {
+      const el = e.target;
+      setTimeout(() => { unread.delete(el.dataset.id); el.classList.remove("unread"); seenWatch.unobserve(el); }, 1200);
+    }
+  }, { threshold: 0.6 }) : null;
+  function watchUnread() {
+    if (!seenWatch) return;
+    seenWatch.disconnect();
+    document.querySelectorAll("#feed .item.unread").forEach(el => seenWatch.observe(el));
+  }
+  // Smooth for short distances; a long jump (e.g. 60 screens) goes there at once.
+  function scrollToEl(el) {
+    const far = Math.abs(el.getBoundingClientRect().top) > 3 * innerHeight;
+    el.scrollIntoView({ block: "center", behavior: far || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  function goTo(id) {
+    const el = [...document.querySelectorAll("#feed .item")].find(a => a.dataset.id === id);
+    if (!el) return toast("Hidden by your filters");
+    scrollToEl(el);
+    el.classList.remove("fresh"); void el.offsetWidth; el.classList.add("fresh");
   }
 
   function shown() {
@@ -667,6 +767,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
       (!sites.size || sites.has(it.site)) &&
       (!topics.size || it.tags.some(t => topics.has(t))) &&
       (!impOnly || it.hot) &&
+      (!awayImp || (it.hot && !it.dateOnly && it.date.getTime() > awayMark && it.date.getTime() <= awayBack)) &&
       (!s || (it.title + " " + it.summary).toLowerCase().includes(s));
     const onPage = new Set(items);
     // A later copy of a story is hidden when the first one is shown.
@@ -688,16 +789,18 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 
   function renderFeed() {
     const list = shown();
-    let last = "", marked = !awayMark || !list.length || list[0].date.getTime() <= awayMark;
-    $("#feed").innerHTML = list.length ? list.map(it => {
+    let last = "", marked = awayImp || !awayMark || !list.length || list[0].date.getTime() <= awayMark;
+    const above = awayMark ? list.filter(it => it.date.getTime() > awayMark).length : 0;
+    const note = awayImp ? `<p class="awayfilter">Important while you were away · ${list.length} headline${list.length === 1 ? "" : "s"} <button data-away="imp">Show all</button></p>` : "";
+    $("#feed").innerHTML = note + (list.length ? list.map(it => {
       const k = fDayKey.format(it.date);
       let head = k !== last ? `<h2 class="day">${esc(dayLabel(it.date))}</h2>` : "";
       last = k;
       if (!marked && it.date.getTime() <= awayMark) {
         marked = true;
-        head = `<p class="since">▲ New since you left at ${esc(fTime.format(new Date(awayMark)).slice(0, 5))}</p>` + head;
+        head = `<p class="since" id="leftHere">▲ ${above} new above · you left here at ${esc(whenLabel(awayMark))}</p>` + head;
       }
-      return head + `<article class="item${it.hot ? " hot" : ""}${it.fresh ? " fresh" : ""}" data-id="${esc(it.id)}">
+      return head + `<article class="item${it.hot ? " hot" : ""}${it.fresh ? " fresh" : ""}${unread.has(it.id) ? " unread" : ""}" data-id="${esc(it.id)}">
         ${it.dateOnly
           ? `<time class="t" datetime="${it.date.toISOString()}" title="This source gives the date but not the time">—</time>`
           : `<time class="t" datetime="${it.date.toISOString()}">${fTime.format(it.date).slice(0, 5)}<span class="tsec">${fTime.format(it.date).slice(5)}</span>${it.lag != null ? `<span class="lag" title="Reached you ${fmtLag(it.lag)} after its publish time">⚡ ${fmtLag(it.lag)}</span>` : ""}</time>`}
@@ -712,8 +815,9 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
           <button class="icon" data-act="copy" title="Copy headline and link" aria-label="Copy">${ICON_COPY}</button>
         </div>
       </article>`;
-    }).join("") : `<p class="none">${items.length ? "No headlines match these filters." : "Loading headlines…"}</p>`;
+    }).join("") : `<p class="none">${items.length ? "No headlines match these filters." : "Loading headlines…"}</p>`);
     items.forEach(it => it.fresh = false);
+    watchUnread();
   }
 
   // "+2 more sources" under a story, and the list when opened.
@@ -916,12 +1020,18 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     if (copies.length) { items.push(...copies); renderFeed(); }
     if (!fresh.length) return;
     alertFor(fresh.filter(it => it.group === it));
+    if (document.hidden) {
+      hiddenHot += fresh.filter(it => it.group === it && it.hot).length;
+      if (hiddenHot) document.title = `(${hiddenHot}) ${BASE_TITLE}`;
+    }
     // At the top of the page: slide new headlines straight in. Scrolled down: offer a button.
     if (window.scrollY < 200) showNew(fresh);
     else { pending.push(...fresh); renderMore(); }
   }
 
   let liveVersion = "", liveOk = null;
+  const BASE_TITLE = document.title;
+  let hiddenHot = 0; // important headlines that came in while the tab was hidden
   // An older Worker sends no version code and always the full list: then
   // check only every 30 seconds, so as not to download it every 10.
   let oldWorker = false, lastFull = 0;
@@ -1029,6 +1139,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return leaving();
+    if (hiddenHot) { hiddenHot = 0; document.title = BASE_TITLE; }
     poll(); // back on the tab: check right away
     if (hiddenAt && Date.now() - hiddenAt > AWAY_MIN) setTimeout(() => showAway(hiddenAt), 1500); // after that check lands
   });
@@ -1143,14 +1254,24 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     if (alerts && !audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch {} }
   }, { once: true });
 
-  $("#away").addEventListener("click", e => {
+  // Catch-up card and the "important while away" note: the important view is
+  // temporary and never changes the saved Important-only switch.
+  function awayClick(e) {
     const b = e.target.closest("[data-away]");
     if (!b) return;
-    if (b.dataset.away === "imp") { impOnly = true; $("#imp").checked = true; store("impOnly", "1"); }
-    awayMark = 0;
-    $("#away").hidden = true;
-    renderFeed();
-  });
+    const what = b.dataset.away;
+    if (what === "close") { $("#away").hidden = true; if (awayImp) { awayImp = false; renderFeed(); } return; } // the marker stays
+    if (what === "imp") { awayImp = !awayImp; renderAway(); renderFeed(); return; }
+    if (what === "go") { if (awayImp) { awayImp = false; renderAway(); renderFeed(); } return goTo(b.dataset.id); }
+    if (what === "jump") {
+      if (awayImp) { awayImp = false; renderAway(); renderFeed(); }
+      const m = $("#leftHere");
+      if (!m) return toast("Your place is hidden by the filters");
+      scrollToEl(m);
+    }
+  }
+  $("#away").addEventListener("click", awayClick);
+  $("#feed").addEventListener("click", e => { if (e.target.closest(".awayfilter")) awayClick(e); });
   $("#toTop").addEventListener("click", () => {
     if (pending.length) { const p = pending; pending = []; renderMore(); showNew(p); }
     window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });

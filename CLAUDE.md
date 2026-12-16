@@ -97,6 +97,12 @@ README.md describes the features; this file holds what the code doesn't say.
   offers install (beforeinstallprompt) or on iPhone (Share → Add to Home
   Screen); "Not now" hides it for good (installDismissed), the Aa panel
   still offers it.
+- **While you were away** (`showAway`, `renderAway`): counts only stories
+  published between leaving (`awayMark`) and returning (`awayBack`). The
+  "All N important" button is a *temporary* filter (`awayImp`) — never touch
+  the saved `impOnly` from it. Closing the card keeps the "you left here"
+  marker (`#leftHere`). Unread dots (`unread` set) fade after 1.2 s on screen.
+  Long jumps scroll instantly (smooth scrolling 60 screens takes too long).
 - Settings kept in the browser (`localStorage`): theme, view, impOnly,
   alerts, lastSeen, speed, installDismissed. Theme and view are applied in `<head>` (no flash).
 
