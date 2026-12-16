@@ -33,8 +33,10 @@ button{font:inherit;color:inherit}
 
 /* Top bar */
 .top{position:sticky;top:0;z-index:5;background:var(--panel);display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line)}
-.brand{font-family:Archivo,Inter,sans-serif;font-weight:800;font-stretch:112%;font-size:22px;line-height:1;margin:0;white-space:nowrap}
-.brand span{color:var(--red)}
+/* Logo: "Market" + a red FLASH tag with a lightning bolt */
+.brand{display:inline-flex;align-items:center;gap:7px;font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;font-size:22px;line-height:1;margin:0;white-space:nowrap}
+.brand em{font-style:normal;display:inline-flex;align-items:center;gap:4px;background:#c0392f;color:#fff;border-radius:7px;padding:4px 8px 4px 6px;font-size:.8em;letter-spacing:.03em;text-transform:uppercase}
+.brand em svg{width:.62em;height:.86em;flex:none}
 .status{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #clock{color:var(--grey);font-variant-numeric:tabular-nums;font-size:16px;white-space:nowrap}
 /* Desktop: search on its own row, centred, just above the filter bar */
@@ -203,7 +205,8 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
      Row 1: name + Important / light-dark / bell. Row 2: clock, market
      status, Live. Row 3: search (always visible). Then the filters. */
   .top{padding:8px 12px;gap:6px 6px}
-  .brand{font-size:19px}
+  .brand{font-size:19px;gap:6px}
+  .brand em{padding:3px 7px 3px 5px;border-radius:6px}
   .tools{margin-left:auto;gap:0}
   .tools .icon{width:36px;height:36px}
   .switch .x{display:none}
@@ -236,7 +239,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 }
 @media(max-width:400px){
   /* Narrow phones: a slightly smaller name and icons so the top row fits */
-  .brand{font-size:17px}
+  .brand{font-size:16.5px;gap:5px}
   .tools .icon{width:32px;height:32px}
   .tools .icon svg{width:19px;height:19px}
   .aa{font-size:15px}
@@ -296,13 +299,21 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   :root[data-view=headlines] .day{padding:8px 12px}
   :root[data-view=large] .item{padding:18px 12px}
 }
+@media(min-width:721px) and (max-width:1150px){
+  /* Medium screens: the header clock shows the time only (the date is above the headlines) */
+  .cdate{display:none}
+}
+@media(min-width:721px) and (max-width:1000px){
+  /* Tablets / small laptops: the status line gets its own row under the logo */
+  .status{order:3;width:100%}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <h1 class="brand">Market <span>Flash</span></h1>
+    <h1 class="brand" aria-label="Market Flash">Market<em><svg viewBox="0 0 26 54" aria-hidden="true"><path d="M24 0 0 32h12L8 54 34 20H20L26 0z" transform="scale(.76 1)" fill="#fff"/></svg>Flash</em></h1>
     <div class="status">
       <span id="clock">IST</span>
       <span id="mkt" class="mkt"></span>
