@@ -1,8 +1,8 @@
 {
   "feeds": [
-    { "site": "PIB", "name": "All releases (Delhi, English)", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3" },
-    { "site": "PIB", "name": "All releases (www)", "url": "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3" },
-    { "site": "PIB", "name": "All releases (region 1)", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=1" },
-    { "site": "PIB", "name": "Features", "url": "https://pib.gov.in/RssMain.aspx?ModId=3&Lang=1&Regid=3" }
+    { "site": "PIB", "name": "Lang 2, Delhi", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=3" },
+    { "site": "PIB", "name": "Lang 1, Mumbai", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=2" },
+    { "site": "PIB", "name": "Lang 2, region 1", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=1" },
+    { "site": "PIB", "name": "Lang 1, all", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1" }
   ]
 }
