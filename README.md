@@ -42,7 +42,8 @@ across 8 sources, newest first, with exact times in IST.
 - **Installable as an app** (no app store): an icon on the home screen, full
   screen, opens offline with the last saved headlines
 - Designed for phones and desktop alike; bottom sheets on phones
-- Share and copy buttons on every headline; lightning-bolt site icon
+- Share and copy buttons on every headline; search words highlighted;
+  back-to-top button; "Market ⚡FLASH" logo and lightning-bolt app icon
 
 ## How it works
 

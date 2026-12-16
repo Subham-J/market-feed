@@ -112,7 +112,7 @@ node test/check-tags.mjs      # 37 real headlines → expected tags
 
 ## Saved versions
 
-Branches `v1`, `v2`, `v3` are frozen snapshots — never commit to them.
+Branches `v1`, `v2`, `v3`, `v4` are frozen snapshots — never commit to them.
 This session cannot create tags/releases; save a version by pushing a new
 branch `vN` at the current commit (and update the README first).
 
