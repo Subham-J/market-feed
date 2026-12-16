@@ -1,7 +1,0 @@
-{
-  "feeds": [
-    { "site": "PIB", "name": "Accept-Language en", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3", "headers": { "Accept-Language": "en-IN,en;q=0.9" } },
-    { "site": "PIB", "name": "Cookie lang en", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3", "headers": { "Cookie": "PIB_Lang=1; lang=1; Lang=1; ckLang=1" } },
-    { "site": "PIB", "name": "Browser UA + en", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3", "headers": { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36", "Accept-Language": "en-US,en;q=0.9" } }
-  ]
-}

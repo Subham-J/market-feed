@@ -146,4 +146,5 @@ branch `vN` at the current commit (and update the README first).
   alerts with the tab closed, Telegram alerts.
 - Skipped feeds and why: Moneycontrol (stale since ~2024), Financial
   Express (403), Zee Business (404), NSE announcements (only 3 items),
-  CNBC-TV18 web stories (slideshows).
+  CNBC-TV18 web stories (slideshows), PIB (feed always Hindi whatever the
+  language setting, and no dates; owner: skip unless English is available).
