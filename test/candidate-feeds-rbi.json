@@ -1,0 +1,4 @@
+{ "feeds": [
+  { "site": "RBI", "name": "Press releases", "url": "https://www.rbi.org.in/pressreleases_rss.xml" },
+  { "site": "RBI", "name": "Notifications", "url": "https://www.rbi.org.in/notifications_rss.xml" }
+] }

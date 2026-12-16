@@ -34,6 +34,9 @@ const rows = await Promise.all(feeds.map(async f => {
     r.sample = items[0]?.title?.slice(0, 90) || "";
     if (!items.length) r.head = xml.slice(0, 160).replace(/\s+/g, " ");
     if (items.length && !dated.length) r.rawDates = [...new Set([...xml.matchAll(/<(pubDate|dc:date|published|updated)[^>]*>([^<]{0,80})/gi)].map(m => m[0]))].slice(0, 3).join("  ");
+    if (detail) r.allDates = [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].slice(0, 10).map(m => {
+      const d = /<pubDate>([^<]*)<\/pubDate>/i.exec(m[0])?.[1] || "?"; const t = (/<title>(?:<!\[CDATA\[)?([^<\]]*)/i.exec(m[0])?.[1] || "").slice(0, 60);
+      return `${d}  |  ${t}`; });
     if (detail) r.raw = (/<item\b[\s\S]*?<\/item>/i.exec(xml)?.[0] || "").replace(/\s+/g, " ").slice(0, 500);
   } catch (e) { r.error = e.message; }
   r.ok = r.status === 200 && r.items > 0 && !r.future && r.newestMin !== null; // no readable dates counts as a failure
@@ -48,6 +51,7 @@ for (const r of rows) {
   if (r.error) console.log(`       error: ${r.error}`);
   if (r.head) console.log(`       starts: ${r.head}`);
   if (r.raw) console.log(`       raw item: ${r.raw}`);
+  for (const d of r.allDates || []) console.log(`       date: ${d}`);
   if (r.rawDates !== undefined) console.log(`       dates we couldn't read: ${r.rawDates || "(no date tags at all)"}`);
 }
 // A feed that fails from here (GitHub) but that the live Worker reads fine
