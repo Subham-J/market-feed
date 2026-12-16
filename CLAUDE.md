@@ -158,7 +158,9 @@ branch `vN` at the current commit (and update the README first).
   that only manual runs). Check it keeps running:
   `gh api repos/Vedansh-Hub/market-feed/actions/workflows/update-feed.yml/runs?event=schedule`.
   If it stalls again, the reliable fix is a Cloudflare Cron Trigger (free)
-  that runs the update — needs the owner's OK.
+  that runs the update — needs the owner's OK. **Check this at the start of
+  each session and tell the owner proactively if the timer is needed**
+  (they asked to be told; don't set it up without their go-ahead).
 
 - **NSE holidays 2027**: add to `HOLIDAYS` in docs/index.html once NSE
   publishes them (only 2026-12-25 is listed).
