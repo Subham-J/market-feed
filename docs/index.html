@@ -153,7 +153,11 @@ button{font:inherit;color:inherit}
 .aw-acts button.on{background:var(--red);border-color:var(--red);color:#fff}
 .awayfilter{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;margin:0;padding:10px 20px;font-size:13px;font-weight:600;color:var(--red);background:var(--hot);border-bottom:1px solid var(--line)}
 .awayfilter button{min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font-size:13px;cursor:pointer}
-.item.unread::after{content:"";position:absolute;left:5px;top:23px;width:8px;height:8px;border-radius:50%;background:light-dark(#2f6fd6,#6ea0f0)}
+/* Unread (new while you read, or while you were away): a blue dot and a soft blue tint, both fading once seen */
+.item{transition:background-color .8s}
+.item::after{content:"";position:absolute;left:5px;top:23px;width:8px;height:8px;border-radius:50%;background:light-dark(#2f6fd6,#6ea0f0);opacity:0;transition:opacity .8s;pointer-events:none}
+.item.unread::after{opacity:1}
+.item.unread:not(.hot){background:light-dark(#f0f5fe,#162131)}
 #away[hidden]{display:none}
 #install{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 20px 0;padding:10px 14px;border-radius:10px;background:light-dark(#fbefee,#2a1a1b);font-size:14px}
 #install[hidden]{display:none}
@@ -163,7 +167,7 @@ button{font:inherit;color:inherit}
 #install button[data-i=close]{margin-left:auto}
 .vinstall{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:13px;color:var(--grey)}
 .vinstall button{margin-left:6px;padding:4px 12px;border:0;border-radius:14px;background:var(--on);color:#fff;font-weight:600;cursor:pointer}
-@media(max-width:720px){#install,#away{margin:10px 12px 0}#away{padding:8px 10px 10px 12px}.aw-row{padding-right:34px}.aw-x{position:absolute;top:6px;right:6px}.aw-acts{margin-left:0}.aw-list li:nth-child(4){display:none}.aw-list button{padding:5px 4px;grid-template-columns:40px minmax(0,1fr)}.since{padding:10px 12px}.item.unread::after{left:2px;top:19px;width:7px;height:7px}}
+@media(max-width:720px){#install,#away{margin:10px 12px 0}#away{padding:8px 10px 10px 12px}.aw-row{padding-right:34px}.aw-x{position:absolute;top:6px;right:6px}.aw-acts{margin-left:0}.aw-list li:nth-child(4){display:none}.aw-list button{padding:5px 4px;grid-template-columns:40px minmax(0,1fr)}.since{padding:10px 12px}.item::after{left:2px;top:19px;width:7px;height:7px}}
 #away .hotn{color:var(--red);font-weight:600}
 .stale{margin:10px 20px 0;padding:8px 14px;border-radius:10px;background:light-dark(#fff6e0,#2a2312);color:light-dark(#7a5a12,#e2c27a);font-size:13px;font-weight:600;text-align:center}
 .stale[hidden]{display:none}
@@ -224,7 +228,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 .acts .icon{width:36px;height:36px}
 .acts .icon svg{width:18px;height:18px}
 .fresh{animation:flash 3s}
-@keyframes flash{from{background:color-mix(in srgb,var(--red) 10%,var(--panel))}}
+@keyframes flash{from{background:light-dark(#d9e6fc,#1e3354)}} /* blue: red is kept for important news */
 .none{color:var(--grey);padding:32px 20px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 18px;border-radius:8px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
@@ -748,15 +752,23 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
         `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span><span class="n">${n}</span>`).join("")}</p>` : "");
   }
   // Unread dots fade once a headline has been on screen for a moment.
+  // A headline counts as seen only if it stays on screen for 1.2 s (not when the page just scrolls past it).
+  const seenTimers = new Map();
   const seenWatch = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
-    for (const e of entries) if (e.isIntersecting) {
+    for (const e of entries) {
       const el = e.target;
-      setTimeout(() => { unread.delete(el.dataset.id); el.classList.remove("unread"); seenWatch.unobserve(el); }, 1200);
+      if (e.isIntersecting) {
+        if (!seenTimers.has(el)) seenTimers.set(el, setTimeout(() => {
+          seenTimers.delete(el); unread.delete(el.dataset.id); el.classList.remove("unread"); seenWatch.unobserve(el);
+        }, 1200));
+      } else if (seenTimers.has(el)) { clearTimeout(seenTimers.get(el)); seenTimers.delete(el); }
     }
   }, { threshold: 0.6 }) : null;
   function watchUnread() {
     if (!seenWatch) return;
     seenWatch.disconnect();
+    for (const t of seenTimers.values()) clearTimeout(t);
+    seenTimers.clear();
     document.querySelectorAll("#feed .item.unread").forEach(el => seenWatch.observe(el));
   }
   // Smooth for short distances; a long jump (e.g. 60 screens) goes there at once.
@@ -982,7 +994,8 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   }
 
   function showNew(list) {
-    list.forEach(it => it.fresh = true);
+    // New headlines stay marked (dot + tint) until each has been on screen for a moment.
+    list.forEach(it => { it.fresh = true; if (it.group === it) unread.add(it.id); });
     items.push(...list);
     renderFilters();
     renderFeed();
