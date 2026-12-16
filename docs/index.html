@@ -132,25 +132,24 @@ button{font:inherit;color:inherit}
 #q{width:100%;min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:19px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
 
 /* Feed */
-#away{margin:12px 20px 0;padding:12px 16px 14px;border-radius:12px;background:light-dark(#eef3fb,#18202b);border:1px solid light-dark(#d5e1f3,#26354a);font-size:14px;animation:awayIn .35s ease-out}
+#away{position:relative;margin:12px 20px 0;padding:8px 10px 8px 16px;border-radius:12px;background:light-dark(#eef3fb,#18202b);border:1px solid light-dark(#d5e1f3,#26354a);font-size:14px;animation:awayIn .35s ease-out}
 @keyframes awayIn{from{opacity:0;transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){#away{animation:none}}
-.aw-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}
-.aw-head > div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding-top:6px}
-.aw-head b{font-size:15px}
+.aw-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:36px}
+.aw-title{font-size:15px}
 .aw-time{color:var(--grey);font-size:13px}
-.aw-x{margin:-2px -6px 0 0;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--grey);font-size:20px;line-height:1;cursor:pointer}
+.aw-x{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--grey);font-size:20px;line-height:1;cursor:pointer}
 .aw-x:hover{background:var(--panel);color:var(--ink)}
-.aw-sum{margin:2px 0 0}
-.aw-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+.aw-sum{margin:0}
+.aw-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}
 .aw-list button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;width:100%;padding:6px 8px;border:0;border-radius:8px;background:none;color:var(--red);font:inherit;font-weight:600;text-align:left;cursor:pointer}
 .aw-list button:hover,.aw-list button:focus-visible{background:var(--panel)}
 .aw-list time{color:var(--grey);font-weight:500;font-variant-numeric:tabular-nums}
 .aw-list span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.aw-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0;font-size:13px;color:var(--grey)}
+.aw-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px;font-size:13px;color:var(--grey)}
 .aw-top .n{margin-right:4px}
-.aw-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.aw-acts button{min-height:36px;padding:6px 14px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+.aw-acts{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.aw-acts button{min-height:34px;padding:5px 14px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
 .aw-acts button.on{background:var(--red);border-color:var(--red);color:#fff}
 .awayfilter{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;margin:0;padding:10px 20px;font-size:13px;font-weight:600;color:var(--red);background:var(--hot);border-bottom:1px solid var(--line)}
 .awayfilter button{min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font-size:13px;cursor:pointer}
@@ -164,7 +163,7 @@ button{font:inherit;color:inherit}
 #install button[data-i=close]{margin-left:auto}
 .vinstall{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:13px;color:var(--grey)}
 .vinstall button{margin-left:6px;padding:4px 12px;border:0;border-radius:14px;background:var(--on);color:#fff;font-weight:600;cursor:pointer}
-@media(max-width:720px){#install,#away{margin:10px 12px 0}#away{padding:10px 12px 12px}.aw-list li:nth-child(4){display:none}.aw-list button{padding:5px 4px;grid-template-columns:40px minmax(0,1fr)}.since{padding:10px 12px}.item.unread::after{left:2px;top:19px;width:7px;height:7px}}
+@media(max-width:720px){#install,#away{margin:10px 12px 0}#away{padding:8px 10px 10px 12px}.aw-row{padding-right:34px}.aw-x{position:absolute;top:6px;right:6px}.aw-acts{margin-left:0}.aw-list li:nth-child(4){display:none}.aw-list button{padding:5px 4px;grid-template-columns:40px minmax(0,1fr)}.since{padding:10px 12px}.item.unread::after{left:2px;top:19px;width:7px;height:7px}}
 #away .hotn{color:var(--red);font-weight:600}
 .since{display:flex;align-items:center;gap:12px;margin:0;padding:10px 20px;font-size:13px;font-weight:700;color:light-dark(#2f5d9e,#93b5e6);background:light-dark(#eef3fb,#18202b);text-align:center}
 .since::before,.since::after{content:"";flex:1;min-width:16px;height:2px;border-radius:1px;background:currentColor;opacity:.45}
@@ -724,17 +723,18 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
     el.hidden = false;
     el.innerHTML =
-      `<div class="aw-head"><div><b>While you were away</b><span class="aw-time">Away ${awayFor(awayBack - awayMark)} · since ${esc(whenLabel(awayMark))}</span></div>` +
-      `<button class="aw-x" data-away="close" aria-label="Close this summary" title="Close (your place stays marked)">×</button></div>` +
-      `<p class="aw-sum"><b>${plural(fresh.length, "new headline")}</b>${hot.length ? ` · <b class="hotn">${hot.length} important</b>` : ""}` +
-      `${mkt.length ? ` · Indian markets ${esc(mkt.join(", "))}` : ""}</p>` +
+      // One row: title · time away · counts · buttons · close. Lists below only when there is something to list.
+      `<div class="aw-row"><b class="aw-title">While you were away</b>` +
+      `<span class="aw-time">Away ${awayFor(awayBack - awayMark)} · since ${esc(whenLabel(awayMark))}</span>` +
+      `<span class="aw-sum"><b>${plural(fresh.length, "new headline")}</b>${hot.length ? ` · <b class="hotn">${hot.length} important</b>` : ""}` +
+      `${mkt.length ? ` · Indian markets ${esc(mkt.join(", "))}` : ""}</span>` +
+      `<span class="aw-acts"><button data-away="jump">↓ Where I left off</button>` +
+      (hot.length ? `<button data-away="imp" class="${awayImp ? "on" : ""}" aria-pressed="${awayImp}">${awayImp ? "Show all headlines" : hot.length > 4 ? `All ${hot.length} important` : "Only important"}</button>` : "") +
+      `</span><button class="aw-x" data-away="close" aria-label="Close this summary" title="Close (your place stays marked)">×</button></div>` +
       (hot.length ? `<ul class="aw-list">${hot.slice(0, 4).map(it =>
         `<li><button data-away="go" data-id="${esc(it.id)}"><time>${esc(fTime.format(it.date).slice(0, 5))}</time><span>${esc(it.title)}</span></button></li>`).join("")}</ul>` : "") +
       (top.length ? `<p class="aw-top"><span class="n">Most covered:</span>${top.map(([t, n]) =>
-        `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span><span class="n">${n}</span>`).join("")}</p>` : "") +
-      `<div class="aw-acts"><button data-away="jump">↓ Where I left off</button>` +
-      (hot.length ? `<button data-away="imp" class="${awayImp ? "on" : ""}" aria-pressed="${awayImp}">${awayImp ? "Show all headlines" : hot.length > 4 ? `All ${hot.length} important` : "Only important"}</button>` : "") +
-      `</div>`;
+        `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span><span class="n">${n}</span>`).join("")}</p>` : "");
   }
   // Unread dots fade once a headline has been on screen for a moment.
   const seenWatch = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
