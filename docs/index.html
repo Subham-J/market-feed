@@ -92,6 +92,20 @@ button{font:inherit;color:inherit}
 .tpanel.narrow{width:min(380px,calc(100vw - 32px))}
 .tp-title{flex:1;font-weight:600}
 .tchip.plain{background:var(--chip);color:var(--ink)}
+/* Sources: a grouped list with a badge, name, count and checkbox */
+@media(min-width:721px){#sitePanel{width:min(580px,calc(100vw - 32px))}}
+.srows{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.srow{display:grid;grid-template-columns:28px minmax(0,1fr) auto 20px;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border:1.5px solid transparent;border-radius:10px;background:none;text-align:left;cursor:pointer;font-size:14px}
+.srow:hover{background:var(--chip)}
+.srow i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:11px;letter-spacing:.02em}
+.srow span{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow small{color:var(--grey);font-variant-numeric:tabular-nums}
+.srow b{width:18px;height:18px;border-radius:5px;border:2px solid var(--grey)}
+.srow[aria-pressed=true]{background:var(--chip);border-color:var(--line)}
+.srow[aria-pressed=true] b{background:var(--on);border-color:var(--on);position:relative}
+.srow[aria-pressed=true] b::after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#sitePanel .tp-group h4{margin:14px 0 6px}
+@media(max-width:520px){.srows{grid-template-columns:1fr}}
 .tp-head{display:flex;gap:8px;align-items:center;padding:12px;border-bottom:1px solid var(--line)}
 .tp-head input{flex:1;min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
 .tp-head button{min-height:38px;padding:4px 12px;border:0;border-radius:10px;background:var(--chip);cursor:pointer;font-size:14px}
@@ -333,6 +347,7 @@ button{font:inherit;color:inherit}
   const LIVE_URL = "https://market-flash.vedanshinfomarket.workers.dev/"; // the Cloudflare Worker (worker/worker.js)
   const LIVE_EVERY = 3 * 1000;           // ask the Worker every 3 seconds (a "same" answer is 32 bytes)
   const HISTORY_EVERY = 30 * 60 * 1000;  // re-read the history every 30 minutes (when GitHub updates it)
+  const START_WINDOW = 12 * 60 * 60 * 1000; // on opening, ask the Worker for the last 12 hours
   const OVERLAP = 2 * 60 * 60 * 1000;    // ask for 2 hours before our newest headline: sites sometimes add stories late
 
   // A headline counts as "important" if it matches any of these.
@@ -458,7 +473,7 @@ button{font:inherit;color:inherit}
     return (k === today ? "Today · " : k === yest ? "Yesterday · " : "") + fDay.format(d);
   };
 
-  let items = [], pending = [], byId = new Map(), sites = new Set(), siteCounts = {};
+  let items = [], pending = [], byId = new Map(), sites = new Set(), siteCounts = {}, knownSites = new Set();
   let sel = "All", topics = new Set(), topicSearch = "", q = "", impOnly = store("impOnly") === "1", alerts = store("alerts") === "1";
   let audio = null;
 
@@ -641,12 +656,27 @@ button{font:inherit;color:inherit}
     if (keepFocus) panel.querySelector("#topicFind").focus();
   }
   // Sources: one chip per site with its count; several can be chosen.
+  // Sources, grouped; every known source is listed, even with no stories now.
+  const SOURCE_GROUPS = [
+    ["Indian business news", ["CNBC-TV18", "Economic Times", "Livemint", "Business Standard", "Hindu BusinessLine", "The Hindu", "Business Today", "Times of India", "NDTV Profit"]],
+    ["Regulators", ["RBI", "SEBI"]],
+    ["Global", ["CNBC (US)"]],
+  ];
+  const SOURCE_COLOURS = ["#c0392f", "#2f5d9e", "#2f7637", "#8f5f17", "#69479e", "#1f7469", "#9c3a5a", "#4b5563"];
+  const badgeColour = name => SOURCE_COLOURS[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % SOURCE_COLOURS.length];
+  const initials = name => name.replace(/\(.*?\)/g, "").split(/[\s-]+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase();
   function renderSitePanel() {
-    const list = Object.keys(siteCounts).sort((a, b) => siteCounts[b] - siteCounts[a]);
+    const all = [...new Set([...knownSites, ...Object.keys(siteCounts)])];
+    const grouped = SOURCE_GROUPS.map(([g, names]) => [g, names.filter(n => all.includes(n))]);
+    const listed = grouped.flatMap(([, n]) => n);
+    const other = all.filter(n => !listed.includes(n));
+    if (other.length) grouped[0][1].push(...other);
+    const row = n => `<button class="srow" data-site="${esc(n)}" aria-pressed="${!sites.size || sites.has(n)}">
+        <i style="background:${badgeColour(n)}">${esc(initials(n))}</i><span>${esc(n)}</span><small>${siteCounts[n] || 0}</small><b></b></button>`;
     $("#sitePanel").innerHTML = `<div class="tp-grip"></div><div class="tp-head"><span class="tp-title">Sources</span>` +
-      `<button data-tp="clear">Clear</button><button data-tp="done">Done</button></div>` +
-      `<div class="tp-body"><div class="tp-chips" style="padding-top:12px">${list.map(x =>
-        `<button class="tchip plain" data-site="${esc(x)}" aria-pressed="${sites.has(x)}">${esc(x)} <small>${siteCounts[x]}</small></button>`).join("")}</div></div>`;
+      `<button data-tp="all">Select all</button><button data-tp="done">Done</button></div>` +
+      `<div class="tp-body">${grouped.filter(([, n]) => n.length).map(([g, names]) =>
+        `<div class="tp-group"><h4>${esc(g)}</h4><div class="srows">${names.map(row).join("")}</div></div>`).join("")}</div>`;
   }
 
   // Opening one panel closes the other; each opens towards the side with room.
@@ -763,6 +793,7 @@ button{font:inherit;color:inherit}
 
   // Add headlines we haven't seen before; returns the new ones.
   function ingest(data) {
+    for (const x of data.sites || []) knownSites.add(x);
     const incoming = [];
     for (const it of data.items || []) {
       if (!it.published) continue;
@@ -850,7 +881,9 @@ button{font:inherit;color:inherit}
       const params = new URLSearchParams();
       if (liveVersion) params.set("v", liveVersion);
       const newest = newestTime();
-      if (newest) params.set("since", new Date(newest - OVERLAP).toISOString());
+      // While starting, cover at least the last 12 hours: fills any gap in the
+      // saved history (e.g. a newly added source, or a late history update).
+      if (newest) params.set("since", new Date(quiet ? Math.min(newest - OVERLAP, Date.now() - START_WINDOW) : newest - OVERLAP).toISOString());
       const data = await getJSON(LIVE_URL + "?" + params);
       liveVersion = data.v || "";
       oldWorker = !data.v;
@@ -953,9 +986,18 @@ button{font:inherit;color:inherit}
   $("#sitePanel").addEventListener("click", e => {
     e.stopPropagation();
     const chip = e.target.closest("[data-site]");
-    if (chip) { const x = chip.dataset.site; sites.has(x) ? sites.delete(x) : sites.add(x); renderFilters(); renderFeed(); return; }
+    if (chip) {
+      const x = chip.dataset.site;
+      const all = [...new Set([...knownSites, ...Object.keys(siteCounts)])];
+      if (!sites.size) all.forEach(n => n !== x && sites.add(n)); // untick one of "all"
+      else if (sites.has(x)) sites.delete(x);
+      else sites.add(x);
+      if (!sites.size || all.every(n => sites.has(n))) sites.clear(); // everything ticked = no filter
+      renderFilters(); renderFeed(); return;
+    }
     const b = e.target.closest("[data-tp]");
     if (b?.dataset.tp === "clear") { sites.clear(); renderFilters(); renderFeed(); }
+    if (b?.dataset.tp === "all") { sites.clear(); renderFilters(); renderFeed(); } // all sources = no source filter
     if (b?.dataset.tp === "done") openPicker("site", false);
   });
   $("#viewBtn").addEventListener("click", e => { e.stopPropagation(); openPicker("view", $("#viewPanel").hidden); });

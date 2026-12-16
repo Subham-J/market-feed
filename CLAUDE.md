@@ -59,8 +59,12 @@ README.md describes the features; this file holds what the code doesn't say.
 
 ## Page behaviour worth knowing
 
-- Start-up: history (`feed.json`) first → render → Worker `?since=` quietly
+- Start-up: history (`feed.json`) first → render → Worker `?since=` (at
+  least the last 12 h, `START_WINDOW`, so new sources / a stale history are
+  filled in) quietly
   (no alerts / ⚡ / highlight for those). Badge: Connecting… → Live / Delayed.
+- Sources panel: every source the data lists (`sites`), grouped in
+  `SOURCE_GROUPS` — add new sources there too. All ticked = no filter.
 - A BREAKING label was tried and **removed at the owner's request** — don't
   bring it back. (Stories still carry `fast` from breaking feeds; unused.)
 - ⚡ lag = arrival time − publish time, only for headlines seen arriving.
