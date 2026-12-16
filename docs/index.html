@@ -390,6 +390,18 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   // A headline counts as "important" if it matches any of these.
   const IMPORTANT = /\b(sensex|nifty|rbi|repo rate|monetary policy|mpc|sebi|rate (cut|hike)s?|gdp|inflation|cpi|wpi|fii|fiis|fpi|fpis|budget|gst council|fed|federal reserve|record high|all-time high|crash(es|ed)?|plunges?|tanks?|slumps?|soars?|surges?|circuit|block deal|bulk deal|stocks to watch|closing bell|opening bell)\b/i;
 
+  // Off-topic headlines never reach the page (dropped in ingest()). Hard
+  // politics goes unless the headline is market-tagged/important; soft
+  // items (entertainment, sport, general crime, civic) go unless the
+  // headline carries any market signal. Patterns are for headlines, the
+  // same rule as tags: summaries mention things in passing.
+  const OFFTOPIC_HARD = /\b(lok sabha|rajya sabha|parliament|election commission|chief electoral|exit polls?|opinion polls?|bjp|trinamool|shiv sena|aam aadmi party|samajwadi party|congress party|bahujan samaj|rashtriya lok dal|janata dal|nationalist congress|opposition party|leader of the opposition|ruling party|floor test|horse trading|counting of votes|cast (their|his|her) votes?|election (campaign|rally|dates|schedule)|poll (campaign|rally|dates|schedule))\b/i;
+  const OFFTOPIC_SOFT = /\b(bollywood|box office|film|movie|cinema|actor|actress|web series|reality show|singer|music album|cricket|football|fifa|ipl|olympics?|kabaddi|wedding|bride|groom|dating|astrolog\w*|horoscope|zodiac|viral (?:[a-z]+ )?(?:video|post|clip|trend|photo)|influencer|arrested|sent to jail|sentenced|murder\w*|shot dead|molested|kidnapped|abducted|special trains?|flight cancellations?|flight delays?|traffic snarls?|waterlogging|heatwave|cold wave|pilgrims?|kumbh|magh mela)\b/i;
+  const MARKET_SIGNAL = /\b(sensex|nifty|stocks?|shares?|markets?|sebi|rbi|earnings|net profit|dividend|ipo|buyback|stake|merger|acquisition|fund|insurance|crore|₹)\b/i;
+  // Crime headlines: a tag alone (e.g. "drug" matching pharma) must not
+  // rescue them; only an important/market-signal headline survives.
+  const OFFTOPIC_CRIME = /\b(arrested|sent to jail|sentenced)\b/i;
+
   // Topic tags: [label, pattern matched against the headline, colour group].
   const TOPICS = [
     // Company events (green)
@@ -558,6 +570,11 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     it.timeSec = ft.slice(5);
     it.searchText = `${it.title} ${it.summary || ""}`.toLowerCase();
     it.wordSet = new Set(it.words);
+    const strongSignal = it.ownHot || it.ownTags.length > 0;
+    const crimeDrop = OFFTOPIC_CRIME.test(text) && !it.ownHot && !MARKET_SIGNAL.test(text);
+    it.offtopic = (OFFTOPIC_HARD.test(text) && !strongSignal)
+      || (!strongSignal && !MARKET_SIGNAL.test(text) && OFFTOPIC_SOFT.test(text))
+      || crimeDrop;
     return it;
   }
 
@@ -928,7 +945,9 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
       it.sources = it.sources || [];
       const had = byId.get(it.id);
       if (had) { for (const s of it.sources) if (!had.sources.includes(s)) had.sources.push(s); continue; }
-      byId.set(it.id, enrich(it));
+      const e = enrich(it);
+      if (e.offtopic) continue; // political / off-topic headline: never shown
+      byId.set(it.id, e);
       incoming.push(it);
     }
     if (incoming.length) regroup();

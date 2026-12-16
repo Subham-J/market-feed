@@ -23,6 +23,8 @@ across 8 sources, newest first, with exact times in IST.
 **Finding what matters**
 - Important news in red (RBI, SEBI, Sensex, Nifty, rates, inflation, FII
   flows, big moves…), with an **Important only** switch
+- Politics and off-topic stories (entertainment, sport, general crime,
+  festivals) are filtered out by headline keywords; market-led politics stays
 - 70+ topic tags from the headline, in 7 colour groups: company events,
   policy & economy, indices & market, global, commodities
   (**COMMODITY - GOLD**, **- OIL**…), money flows, sectors

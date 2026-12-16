@@ -74,6 +74,11 @@ README.md describes the features; this file holds what the code doesn't say.
   passing: "Sky Gold", "earnings growth"). Ambiguous words need context
   (war of words, retail inflation, power bank, IOC, Jio Credit, "road to",
   "banking on", silver lining, film "debut").
+- Political and off-topic headlines are dropped in `ingest()` by the
+  `OFFTOPIC_HARD`/`OFFTOPIC_SOFT` patterns in `enrich()` (tested by
+  `test/check-offtopic.mjs`): hard politics unless market-tagged; soft
+  entertainment/sport/crime/civic items unless any market signal. Feeds
+  themselves are unchanged — the filter is headline-based and reversible.
 - A story is a **Commodity story** (Commodities section, not Markets/
   Economy) when a commodity tag matches *first* in the headline.
 - "Latest" is not a section: it was only two sites' feeds. "All" is newest
