@@ -127,6 +127,8 @@ button{font:inherit;color:inherit}
 .tp-head{display:flex;gap:8px;align-items:center;padding:12px;border-bottom:1px solid var(--line)}
 .tp-head input{flex:1;min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
 .tp-head button{min-height:38px;padding:4px 12px;border:0;border-radius:10px;background:var(--chip);cursor:pointer;font-size:14px}
+.tp-head button[aria-pressed=true]{background:var(--ink);color:var(--panel);font-weight:600}
+@media(max-width:400px){#sitePanel .tp-title{display:none}}
 .tp-body{overflow:auto;padding:4px 12px 12px}
 .tp-group h4{margin:12px 0 8px;font-size:12px;font-weight:600;color:var(--grey);display:flex;align-items:center;gap:6px}
 .tp-group h4 i{width:8px;height:8px;border-radius:50%}
@@ -373,7 +375,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   <button id="toTop" title="Back to the newest headlines" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span class="dot" hidden></span></button>
   <main id="feed"></main>
   <p class="foot" id="speed" hidden></p>
-  <p class="foot">Headlines and summaries from the RSS feeds of CNBC-TV18, Economic Times, Livemint, Business Standard, Hindu BusinessLine, The Hindu, Business Today, Times of India, CNBC (US), NDTV Profit, RBI and SEBI. Each item links to the original article. Times in IST. “Important” and topic tags are matched by keywords, not editorial judgement.</p>
+  <p class="foot">Headlines and summaries from the RSS feeds of CNBC-TV18, Economic Times, Livemint, Business Standard, Hindu BusinessLine, The Hindu, Business Today, Times of India, Indian Express, Hindustan Times, ThePrint, CNBC (US), NDTV Profit, RBI and SEBI. Each item links to the original article. Times in IST. “Important” and topic tags are matched by keywords, not editorial judgement.</p>
 </div>
 <div id="toast" role="status"></div>
 
@@ -794,10 +796,18 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   // Sources: one chip per site with its count; several can be chosen.
   // Sources, grouped; every known source is listed, even with no stories now.
   const SOURCE_GROUPS = [
-    ["Indian business news", ["CNBC-TV18", "Economic Times", "Livemint", "Business Standard", "Hindu BusinessLine", "The Hindu", "Business Today", "Times of India", "NDTV Profit"]],
+    ["Indian business news", ["CNBC-TV18", "Economic Times", "Livemint", "Business Standard", "Hindu BusinessLine", "The Hindu", "Business Today", "Times of India", "Indian Express", "Hindustan Times", "ThePrint", "NDTV Profit"]],
     ["Regulators", ["RBI", "SEBI"]],
     ["Global", ["CNBC (US)"]],
   ];
+  // "Business papers only" preset: newspaper/magazine sites (no TV
+  // channels, no regulators), even though every feed here is business news.
+  const PAPER_SITES = new Set(["Economic Times", "Livemint", "Business Standard", "Hindu BusinessLine", "The Hindu", "Business Today", "Times of India", "Indian Express", "Hindustan Times", "ThePrint"]);
+  const papersActive = () => {
+    if (!sites.size) return false;
+    const present = [...knownSites].filter(n => PAPER_SITES.has(n));
+    return present.length > 0 && present.every(n => sites.has(n)) && [...sites].every(n => PAPER_SITES.has(n));
+  };
   const SOURCE_COLOURS = ["#c0392f", "#2f5d9e", "#2f7637", "#8f5f17", "#69479e", "#1f7469", "#9c3a5a", "#4b5563"];
   const badgeColour = name => SOURCE_COLOURS[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % SOURCE_COLOURS.length];
   const initials = name => name.replace(/\(.*?\)/g, "").split(/[\s-]+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase();
@@ -810,7 +820,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     const row = n => `<button class="srow" data-site="${esc(n)}" aria-pressed="${!sites.size || sites.has(n)}">
         <i style="background:${badgeColour(n)}">${esc(initials(n))}</i><span>${esc(n)}</span><small>${siteCounts[n] || 0}</small><b></b></button>`;
     $("#sitePanel").innerHTML = `<div class="tp-grip"></div><div class="tp-head"><span class="tp-title">Sources</span>` +
-      `<button data-tp="all">Select all</button><button data-tp="done">Done</button></div>` +
+      `<button data-tp="papers" aria-pressed="${papersActive()}">Business papers</button><button data-tp="all">Select all</button><button data-tp="done">Done</button></div>` +
       `<div class="tp-body">${grouped.filter(([, n]) => n.length).map(([g, names]) =>
         `<div class="tp-group"><h4>${esc(g)}</h4><div class="srows">${names.map(row).join("")}</div></div>`).join("")}</div>`;
   }
@@ -876,6 +886,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     const sbtn = $("#siteBtn");
     sbtn.classList.toggle("on", sites.size > 0);
     sbtn.innerHTML = sites.size === 0 ? "All sources"
+      : papersActive() ? "Business papers"
       : sites.size === 1 ? esc([...sites][0])
       : `Sources <span class="n">${sites.size}</span>`;
     if (!$("#sitePanel").hidden) renderSitePanel();
@@ -1150,6 +1161,11 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     }
     const b = e.target.closest("[data-tp]");
     if (b?.dataset.tp === "clear") { sites.clear(); renderFilters(); renderFeed(); }
+    if (b?.dataset.tp === "papers") {
+      if (papersActive()) sites.clear();
+      else { sites.clear(); [...knownSites].filter(n => PAPER_SITES.has(n)).forEach(n => sites.add(n)); }
+      renderFilters(); renderFeed();
+    }
     if (b?.dataset.tp === "all") { sites.clear(); renderFilters(); renderFeed(); } // all sources = no source filter
     if (b?.dataset.tp === "done") openPicker("site", false);
   });

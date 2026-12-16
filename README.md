@@ -1,6 +1,6 @@
 # Market Flash
 
-A live, flash-style news feed for Indian markets. Headlines from 20 RSS feeds
+A live, flash-style news feed for Indian markets. Headlines from 35 RSS feeds
 across 8 sources, newest first, with exact times in IST.
 
 **Live site:** https://vedansh-hub.github.io/market-feed/
@@ -9,8 +9,9 @@ across 8 sources, newest first, with exact times in IST.
 
 **Speed**
 - Headlines from CNBC-TV18, Economic Times, Livemint, Business Standard,
-  Hindu BusinessLine, The Hindu, Business Today, Times of India, CNBC (US),
-  NDTV Profit, RBI and SEBI (29 RSS feeds)
+  Hindu BusinessLine, The Hindu, Business Today, Times of India, Indian
+  Express, Hindustan Times, ThePrint, CNBC (US), NDTV Profit, RBI and SEBI
+  (35 RSS feeds)
 - Each site's breaking feed is read every 5 seconds and the page checks every
   3 seconds, so a headline reaches you a few seconds after it appears in a
   site's RSS feed (a green **Live** badge shows it's working)
@@ -51,7 +52,7 @@ across 8 sources, newest first, with exact times in IST.
 
 ```
                    every 3 s                        fast feeds every 5 s
-  Web page  ───────────────────▶  Cloudflare Worker  ──▶  20 RSS feeds
+  Web page  ───────────────────▶  Cloudflare Worker  ──▶  35 RSS feeds
  (docs/)    ◀── only what's new ──  (worker/worker.js)     others every 20 s
      │
      │ on load, then every 10 min

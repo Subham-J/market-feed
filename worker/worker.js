@@ -29,6 +29,9 @@ export const FEEDS = [
   { site: "Economic Times", section: "Markets", url: "https://economictimes.indiatimes.com/markets/stocks/news/rssfeeds/2146842.cms", fast: true },
   { site: "Economic Times", section: "Economy", url: "https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms" },
   { site: "Economic Times", section: "Markets", url: "https://economictimes.indiatimes.com/markets/ipos/fpos/rssfeeds/14655708.cms" },
+  { site: "Economic Times", section: "Markets", url: "https://economictimes.indiatimes.com/markets/commodities/rssfeeds/1808152121.cms" },
+  { site: "Economic Times", section: "Economy", url: "https://economictimes.indiatimes.com/markets/forex/rssfeeds/1150221130.cms" },
+  { site: "Economic Times", section: "Business", url: "https://economictimes.indiatimes.com/industry/rssfeeds/13352306.cms" },
 
   { site: "Livemint", section: "Markets",  url: "https://www.livemint.com/rss/markets", fast: true },
   { site: "Livemint", section: "Economy",  url: "https://www.livemint.com/rss/economy" },
@@ -49,6 +52,10 @@ export const FEEDS = [
   { site: "Business Today", section: "Markets", url: "https://www.businesstoday.in/rssfeeds/?id=225346", fast: true },
 
   { site: "Times of India", section: "Business", url: "https://timesofindia.indiatimes.com/rssfeeds/1898055.cms" },
+
+  { site: "Indian Express", section: "Business", url: "https://indianexpress.com/section/business/feed/" },
+  { site: "Hindustan Times", section: "Business", url: "https://www.hindustantimes.com/feeds/rss/business/rssfeed.xml" },
+  { site: "ThePrint", section: "Economy", url: "https://theprint.in/category/economy/feed/" },
 
   { site: "CNBC (US)", section: "Markets", url: "https://www.cnbc.com/id/100003114/device/rss/rss.html", fast: true },
 

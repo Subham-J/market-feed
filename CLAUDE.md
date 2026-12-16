@@ -22,7 +22,7 @@ README.md describes the features; this file holds what the code doesn't say.
 ## How it fits together
 
 ```
-29 RSS feeds ──▶ Cloudflare Worker (worker/worker.js) ◀── page asks every 3 s
+35 RSS feeds ──▶ Cloudflare Worker (worker/worker.js) ◀── page asks every 3 s
      │              fast feeds every 5 s, others 20 s          (docs/index.html)
      │                                                              ▲
      └──▶ GitHub Action every ~30 min (scripts/fetch-feeds.mjs) ──▶ docs/feed.json
