@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Market Flash">
@@ -27,8 +27,7 @@
   --ink2:light-dark(#454b53,#b7bdc5);
   --grey:light-dark(#5d6269,#9aa1a9);--line:light-dark(#e2e5e9,#23282e);--chip:light-dark(#eceef1,#1d2126);
   --red:light-dark(#b3271e,#e07a72);--hot:light-dark(#fdf3ee,#201a17);--on:#b3271e;
-  --font:system-ui,-apple-system,"Segoe UI",sans-serif;
-  --serif:"Newsreader","Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --font:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;
   --rule:light-dark(#22252a,#454c55);
   --go:light-dark(#14663a,#63ce8f)}
 *{box-sizing:border-box;min-width:0}
@@ -40,7 +39,7 @@ button{font:inherit;color:inherit}
 /* Top bar */
 .top{position:sticky;top:0;z-index:5;background:var(--panel);display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;border-bottom:2px solid var(--rule)}
 /* Logo: "Market" + a red FLASH tag with a lightning bolt */
-.brand{display:inline-flex;align-items:center;gap:7px;font-family:var(--serif);font-weight:800;letter-spacing:-.01em;font-size:22px;line-height:1;margin:0;white-space:nowrap}
+.brand{display:inline-flex;align-items:center;gap:7px;font-family:var(--font);font-weight:800;letter-spacing:-.02em;font-size:22px;line-height:1;margin:0;white-space:nowrap}
 .brand em{font-style:normal;display:inline-flex;align-items:center;gap:4px;background:#c0392f;color:#fff;border-radius:4px;padding:4px 8px 4px 6px;font-size:.8em;letter-spacing:.03em;text-transform:uppercase}
 .brand em svg{width:.62em;height:.86em;flex:none}
 .status{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -115,14 +114,14 @@ button{font:inherit;color:inherit}
   background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 .tpanel[hidden]{display:none}
 .tpanel.narrow{width:min(380px,calc(100vw - 32px))}
-.tp-title{flex:1;font-family:var(--serif);font-size:16px;font-weight:700}
+.tp-title{flex:1;font-family:var(--font);font-size:16px;font-weight:700}
 .tchip.plain{background:var(--chip);color:var(--ink)}
 /* Sources: a grouped list with a badge, name, count and checkbox */
 @media(min-width:721px){#sitePanel{width:min(580px,calc(100vw - 32px))}}
 .srows{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
 .srow{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;align-items:center;gap:10px;min-height:44px;padding:8px 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;cursor:pointer;font-size:14px}
 .srow:hover{background:var(--chip)}
-.srow span{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow span{font-family:var(--font);font-size:15px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .srow[aria-pressed=true] span{color:var(--ink)}
 .srow small{color:var(--ink2);font-variant-numeric:tabular-nums}
 .srow b{width:16px;height:16px;border-radius:3px;border:1.5px solid var(--grey)}
@@ -182,17 +181,17 @@ button{font:inherit;color:inherit}
 mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padding:0 1px}
 #more{position:sticky;top:76px;z-index:4;display:block;margin:10px auto;min-height:40px;padding:8px 20px;border:0;border-radius:20px;background:var(--red);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #more[hidden]{display:none}
-.day{margin:0;padding:12px 20px;color:var(--ink2);font-family:var(--serif);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.day{margin:0;padding:12px 20px;color:var(--ink2);font-family:var(--font);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--line)}
 .item{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 110px}
 .item:hover{background:var(--chip)}
 .item.hot{background:var(--hot)}
 .t{color:var(--ink2);font-variant-numeric:tabular-nums;padding-top:2px;font-size:13px;font-weight:500}
-.item h3{margin:0;font-family:var(--serif);font-size:17.5px;font-weight:700;line-height:1.38;letter-spacing:-.005em;text-wrap:balance}
+.item h3{margin:0;font-family:var(--font);font-size:17.5px;font-weight:700;line-height:1.32;letter-spacing:-.015em;text-wrap:balance}
 .item h3 a{color:inherit;text-decoration:none}
 .item h3 a:hover{text-decoration:underline}
-.item.hot h3{color:var(--red);font-weight:700}
+.item.hot h3{color:var(--red);font-weight:800}
 .item.hot h3::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:8px;vertical-align:2px}
-.item p{margin:5px 0 0;color:var(--ink2);font-size:14.5px;line-height:1.58;overflow-wrap:anywhere;text-wrap:pretty;max-width:58ch}
+.item p{margin:5px 0 0;color:var(--ink2);font-size:14.5px;line-height:1.58;overflow-wrap:anywhere;text-wrap:pretty;max-width:52ch}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:12.5px}
 #feedEnd{height:1px}
 .lag{display:block;font-size:12px;font-weight:600;color:var(--go);margin-top:2px}
@@ -284,7 +283,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 .vopt[aria-pressed=true]{border-color:var(--ink)}
 .vopt::before{content:"";grid-row:span 2;width:16px;height:16px;border-radius:50%;border:2px solid var(--grey)}
 .vopt[aria-pressed=true]::before{border:5px solid var(--ink)}
-.vopt b{font-family:var(--serif);font-size:15px;font-weight:700}
+.vopt b{font-family:var(--font);font-size:15px;font-weight:700}
 .vopt small{color:var(--ink2);font-size:13px}
 
 :root[data-view=large] .item{padding:20px 20px;gap:18px}
