@@ -25,8 +25,8 @@ README.md describes the features; this file holds what the code doesn't say.
 35 RSS feeds ──▶ Cloudflare Worker (worker/worker.js) ◀── page asks every 3 s
      │              fast feeds every 5 s, others 20 s          (docs/index.html)
      │                                                              ▲
-     └──▶ GitHub Action every ~30 min (scripts/fetch-feeds.mjs) ──▶ docs/feed.json
-                                                                  (history, 800 items)
+     └──▶ GitHub Action every ~30 min (scripts/fetch-feeds.mjs) ──▶ docs/feed.json (history, 800 items)
+                                                                  + docs/archive/ (daily shards, last 30 days)
 ```
 
 - **worker/worker.js** is the single source of truth for the **feed list**
@@ -36,6 +36,12 @@ README.md describes the features; this file holds what the code doesn't say.
 - **docs/index.html** is the whole page (HTML + CSS + JS in one file):
   tags (`TOPICS`), important rule (`IMPORTANT`), sections, pickers, views,
   market status (`HOLIDAYS`), merging of duplicate stories (`regroup`).
+- **docs/archive/** (`news-wire-v5`): `fetch-feeds.mjs` also writes daily IST
+  shards `YYYY-MM-DD.json` for the last 30 days (older files are pruned) plus
+  `index.json` (`{dates:[{date,count}]}`). `feed.json` stays the ~800-item
+  hot startup file. The page's `Live | 7D | 30D` selector lazy-loads shards
+  in batches of 6 and caches them; shard-only ids are tracked (`archiveIds`)
+  so Live hides them again. The Worker is untouched by all of this.
 - **Pushing to `main` deploys everything**: GitHub Pages serves `docs/`;
   the "Deploy worker" workflow deploys the Worker to Cloudflare (secrets
   `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` are set). Never ask the
@@ -67,6 +73,11 @@ README.md describes the features; this file holds what the code doesn't say.
   `SOURCE_GROUPS` — add new sources there too. All ticked = no filter.
 - A BREAKING label was tried and **removed at the owner's request** — don't
   bring it back. (Stories still carry `fast` from breaking feeds; unused.)
+- Read state: headlines scrolled past the top (or clicked) settle into
+  `--ink2` (`.item.read`); ids live in localStorage `read`, capped at 4000.
+  The Important tab is `sel === "__imp"` (pill after All, only when hot items
+  exist). Topic-panel groups (`TOPIC_GROUPS`) are display-only — `TOPICS` and
+  `KINDS` headline matching is unchanged.
 - ⚡ lag = arrival time − publish time, only for headlines seen arriving.
   Mostly reflects each **site's** RSS delay (CNBC-TV18 caches ~2 min, ET up
   to 13 min, Livemint 30 s, RBI 20 s). Don't bypass sites' caches.

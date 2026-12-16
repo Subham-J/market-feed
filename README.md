@@ -17,6 +17,9 @@ across 8 sources, newest first, with exact times in IST.
   site's RSS feed (a green **Live** badge shows it's working)
 - Fast start: the saved history shows in ~0.3 s, then only newer headlines
   are fetched; the Worker answers within 0.7 s even when a site is slow
+- **30-day history**: the `Live | 7D | 30D` selector loads daily archive
+  shards (`docs/archive/`) only when you ask for them; the startup file stays
+  the last ~800 headlines, so first paint stays instant
 - **⚡ Speed labels**: each live headline shows how long after its publish
   time it reached you, with a per-source speed summary at the bottom
 - Light on data: a check with nothing new is 32 bytes
@@ -69,7 +72,9 @@ across 8 sources, newest first, with exact times in IST.
   (`?v=`) and gets `{"same":true}` if nothing changed, or asks only for
   headlines after a time (`?since=`).
 - **`scripts/fetch-feeds.mjs`**: runs every ~30 minutes and uses the same feed list and reader to keep
-  a history of the last 800 headlines in `docs/feed.json`. If the Worker is
+  a history of the last 800 headlines in `docs/feed.json`, plus daily shards
+  under `docs/archive/` covering the last 30 days (older shards are deleted
+  automatically). If the Worker is
   unreachable, the page falls back to this and shows **Delayed**.
 - **`docs/index.html`**: the whole web page, served by GitHub Pages.
 

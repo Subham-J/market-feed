@@ -104,6 +104,10 @@ button{font:inherit;color:inherit}
 .pill:hover{background:var(--line)}
 .pill.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.winsel{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;flex:none}
+.winsel button{min-height:38px;padding:6px 12px;border:0;background:transparent;cursor:pointer;font-size:12.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
+.winsel button+button{border-left:1px solid var(--line)}
+.winsel button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 /* Topic picker */
 .tpk{position:relative}
 #topicBtn,#siteBtn{display:inline-flex;align-items:center;gap:8px}
@@ -192,6 +196,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 .item h3 a:hover{text-decoration:underline}
 .item.hot h3{color:var(--red);font-weight:800}
 .item.hot h3::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:8px;vertical-align:2px}
+.item.read:not(.hot) h3{color:var(--ink2);font-weight:600}
 .item p{margin:5px 0 0;color:var(--ink2);font-size:14.5px;line-height:1.58;overflow-wrap:anywhere;text-wrap:pretty;max-width:52ch}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:12.5px}
 #feedEnd{height:1px}
@@ -215,7 +220,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 .tag.sec{background:light-dark(color-mix(in srgb,#4b5563 7%,var(--panel)),color-mix(in srgb,#b4bcc8 14%,var(--panel)));color:light-dark(#4b5563,#b4bcc8)}
 .tag.corp{background:light-dark(color-mix(in srgb,#2f7637 7%,var(--panel)),color-mix(in srgb,#93cf9a 14%,var(--panel)));color:light-dark(#2f7637,#93cf9a)}
 .secs{color:var(--ink2);margin-right:4px;text-transform:uppercase;letter-spacing:.04em;font-size:12px;font-weight:600}
-.site{color:var(--ink);font-weight:600}
+.site{display:inline-block;color:var(--ink);font-weight:600;border:1px solid var(--line);border-radius:4px;padding:1px 7px;margin-right:2px}
 .acts{display:flex;gap:2px;align-items:start;opacity:.55}
 .item:hover .acts,.acts:focus-within{opacity:1}
 .acts .icon{width:36px;height:36px}
@@ -254,6 +259,8 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   .tpk{flex:1 1 0}
   .tpk .pill{width:100%;justify-content:space-between}
   .filters .pill{min-height:34px;padding:5px 13px;font-size:14px}
+  .winsel{order:-1;flex:1 0 100%}
+  .winsel button{flex:1;min-height:34px;font-size:13px}
   .item{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:14px 12px}
   .t{grid-column:1/-1;font-size:13px}
   .lag{display:inline;margin:0 0 0 8px}
@@ -364,6 +371,9 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   </header>
 
   <nav class="filters" aria-label="Filters">
+    <div class="winsel" role="group" aria-label="Time window">
+      <button data-win="0" aria-pressed="true">Live</button><button data-win="7" aria-pressed="false">7D</button><button data-win="30" aria-pressed="false">30D</button>
+    </div>
     <div id="sections" class="scroller" role="group" aria-label="Sections"></div>
     <span class="sep"></span>
     <div class="tpk">
@@ -532,6 +542,19 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 
   let items = [], pending = [], byId = new Map(), sites = new Set(), siteCounts = {}, knownSites = new Set();
   let sel = "All", topics = new Set(), topicSearch = "", q = "", impOnly = store("impOnly") === "1", alerts = store("alerts") === "1";
+  // Time window: 0 = Live (hot feed + Worker), 7/30 = also load archive shards.
+  let winDays = 0;
+  const shardCache = new Map();
+  const archiveIds = new Set(); // ids that arrived from shards (hidden again in Live)
+  let archiveIndex = null;
+  // Read state: headline ids passed while scrolling or clicked, so read
+  // stories settle into the secondary ink (the benchmark wire's unread cue).
+  let readMap = {};
+  try { readMap = JSON.parse(store("read") || "{}"); } catch {}
+  function saveRead() {
+    readMap = Object.fromEntries(Object.entries(readMap).sort((a, b) => b[1] - a[1]).slice(0, 4000));
+    store("read", JSON.stringify(readMap));
+  }
   let audio = null;
 
   // Section buttons, in this order (others go at the end).
@@ -584,6 +607,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     it.offtopic = (OFFTOPIC_HARD.test(text) && !strongSignal)
       || (!strongSignal && !MARKET_SIGNAL.test(text) && OFFTOPIC_SOFT.test(text))
       || crimeDrop;
+    it.read = readMap[it.id] != null;
     return it;
   }
 
@@ -633,7 +657,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   // summary of what arrived and a marker in the feed where you left off.
   const AWAY_MIN = 60 * 1000;
   let awayMark = 0, hiddenAt = 0;
-  function leaving() { hiddenAt = Date.now(); store("lastSeen", String(hiddenAt)); }
+  function leaving() { hiddenAt = Date.now(); store("lastSeen", String(hiddenAt)); saveRead(); }
   function showAway(since) {
     const fresh = [...byId.values()].filter(it => it.group === it && !it.dateOnly && it.date.getTime() > since);
     if (!fresh.length) return;
@@ -650,8 +674,10 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 
   function shown() {
     const s = q.trim().toLowerCase();
+    const winCutoff = winDays ? Date.now() - winDays * 864e5 : 0;
     const pass = it =>
-      (sel === "All" || sectionsOf(it).includes(sel)) &&
+      (sel === "All" || (sel === "__imp" ? it.hot : sectionsOf(it).includes(sel))) &&
+      (winDays ? it.ts >= winCutoff : !archiveIds.has(it.id)) &&
       (!sites.size || sites.has(it.site)) &&
       (!topics.size || it.tags.some(t => topics.has(t))) &&
       (!impOnly || it.hot) &&
@@ -689,7 +715,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
       if (i === 0 || it.dayKey !== shownList[i - 1].dayKey) head += `<h2 class="day">${esc(dayLabel(it, todayKey, yestKey))}</h2>`;
       const secs = sectionsOf(it);
       const tags = it.tagList || it.tags.slice().sort((a, b) => tagRank(it, a) - tagRank(it, b)).slice(0, MAX_TAGS);
-      html += head + `<article class="item${it.hot ? " hot" : ""}${it.fresh ? " fresh" : ""}" data-id="${esc(it.id)}">
+      html += head + `<article class="item${it.hot ? " hot" : ""}${it.fresh ? " fresh" : ""}${it.read ? " read" : ""}" data-id="${esc(it.id)}">
         ${it.dateOnly
           ? `<time class="t" datetime="${it.date.toISOString()}" title="This source gives the date but not the time">—</time>`
           : `<time class="t" datetime="${it.date.toISOString()}">${it.timeHM}<span class="tsec">${it.timeSec}</span>${it.lag != null ? `<span class="lag" title="Reached you ${fmtLag(it.lag)} after its publish time">⚡ ${fmtLag(it.lag)}</span>` : ""}</time>`}
@@ -708,12 +734,33 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     return html;
   }
 
+  // Mark headlines read as they pass above the top of the screen (and on
+  // click, in the feed handler below); saved debounced, capped in saveRead.
+  let readObserver = null, readSaveTimer = 0;
+  function markRead(el) {
+    const id = el && el.dataset.id;
+    if (!id || readMap[id] != null) return;
+    readMap[id] = Date.now();
+    el.classList.add("read");
+    if (readObserver) readObserver.unobserve(el);
+    clearTimeout(readSaveTimer);
+    readSaveTimer = setTimeout(saveRead, 800);
+  }
+  function watchReadItems(scope) {
+    if (!scope || !("IntersectionObserver" in window)) return;
+    readObserver ??= new IntersectionObserver(entries => {
+      for (const e of entries) if (!e.isIntersecting && e.boundingClientRect.bottom < 0) markRead(e.target);
+    }, { rootMargin: "-8px 0px 0px 0px" });
+    scope.querySelectorAll(".item:not(.read)").forEach(el => readObserver.observe(el));
+  }
+
   function appendFeed() {
     if (shownCount >= shownList.length) { if (feedObserver) feedObserver.disconnect(); return; }
     const end = document.getElementById("feedEnd");
     if (!end) return;
     const to = Math.min(shownCount + PAGE_SIZE, shownList.length);
     end.insertAdjacentHTML("beforebegin", feedChunk(shownCount, to));
+    watchReadItems(end.parentElement);
     shownCount = to;
     if (shownCount >= shownList.length && feedObserver) feedObserver.disconnect();
   }
@@ -755,6 +802,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
       ? feedChunk(0, shownCount) + `<div id="feedEnd"></div>`
       : `<p class="none">${items.length ? "No headlines match these filters." : "Loading headlines…"}</p>`;
     items.forEach(it => it.fresh = false);
+    watchReadItems($("#feed"));
     if (pageable && shownCount < shownList.length) {
       feedObserver = new IntersectionObserver(entries => {
         if (!entries.some(en => en.isIntersecting)) return;
@@ -785,12 +833,21 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   // ---------- Topic picker: coloured chips by group, several can be chosen ----------
   let topicCounts = {};
   const KIND_DOT = { corp: "#2f7637", pol: "#69479e", idx: "#2f5d9e", glb: "#9c3a5a", com: "#8f5f17", fx: "#1f7469", sec: "#6b7280" };
+  // Panel grouping only: KINDS/TOPICS matching is unchanged. Group labels read
+  // as plain English sections of the wire instead of internal kind names.
+  const TOPIC_GROUPS = [
+    ["Events & catalysts", ["corp"]],
+    ["Markets & sectors", ["idx", "sec"]],
+    ["Policy & macro", ["pol"]],
+    ["Commodities, currency & trade", ["com", "fx"]],
+    ["Global", ["glb"]],
+  ];
   function renderTopicPanel(keepFocus) {
     const f = topicSearch.trim().toLowerCase();
-    const groups = KINDS.map(([k, name]) => {
-      const chips = TOPICS.filter(([l, , kind]) => kind === k && (topicCounts[l] || topics.has(l)) && (!f || l.toLowerCase().includes(f)))
-        .map(([l]) => `<button class="tchip tag ${k}" data-t="${esc(l)}" aria-pressed="${topics.has(l)}">${esc(l)} <small>${topicCounts[l] || 0}</small></button>`).join("");
-      return chips ? `<div class="tp-group"><h4><i style="background:${KIND_DOT[k]}"></i>${esc(name)}</h4><div class="tp-chips">${chips}</div></div>` : "";
+    const groups = TOPIC_GROUPS.map(([name, kinds]) => {
+      const chips = TOPICS.filter(([l, , kind]) => kinds.includes(kind) && (topicCounts[l] || topics.has(l)) && (!f || l.toLowerCase().includes(f)))
+        .map(([l, , kind]) => `<button class="tchip tag ${kind}" data-t="${esc(l)}" aria-pressed="${topics.has(l)}">${esc(l)} <small>${topicCounts[l] || 0}</small></button>`).join("");
+      return chips ? `<div class="tp-group"><h4><i style="background:${KIND_DOT[kinds[0]]}"></i>${esc(name)}</h4><div class="tp-chips">${chips}</div></div>` : "";
     }).join("");
     const panel = $("#topicPanel");
     if (!panel.firstChild) {
@@ -874,8 +931,10 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   function renderFilters() {
     const rank = s => (SECTION_ORDER.indexOf(s) + 1) || 99;
     const sections = [...new Set(items.flatMap(sectionsOf))].sort((a, b) => rank(a) - rank(b));
-    $("#sections").innerHTML = ["All", ...sections].map(s =>
-      `<button class="pill${sel === s ? " on" : ""}" data-s="${esc(s)}" aria-pressed="${sel === s}">${esc(s)}</button>`).join("");
+    const hasImp = items.some(it => it.hot);
+    const tabList = ["All", ...(hasImp || sel === "__imp" ? ["__imp"] : []), ...sections];
+    $("#sections").innerHTML = tabList.map(s =>
+      `<button class="pill${sel === s ? " on" : ""}" data-s="${esc(s)}" aria-pressed="${sel === s}">${s === "__imp" ? "Important" : esc(s)}</button>`).join("");
     const counts = Object.fromEntries(TOPICS.map(([l]) => [l, 0]));
     for (const it of items) for (const t of it.tags) if (t in counts) counts[t]++;
     topicCounts = counts;
@@ -1130,10 +1189,51 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     setInterval(checkHistory, HISTORY_EVERY);
   }
 
+  // ---------- Time window (7D / 30D archive shards) ----------
+  const fIstDay = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+  const istDayOf = ms => fIstDay.format(new Date(ms));
+  // Lazy-load the daily shards covering the window once, cache them, and
+  // merge through ingest() like any other payload (dedupe/regroup included).
+  // Live polling keeps working; window filtering happens in shown().
+  async function loadWindow(days) {
+    winDays = days;
+    document.querySelectorAll(".winsel button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.win === days)));
+    if (!days) { renderFeed(); return; }
+    const feedEl = $("#feed");
+    feedEl.setAttribute("aria-busy", "true");
+    feedEl.firstElementChild && (feedEl.firstElementChild.textContent = "Loading…");
+    try {
+      archiveIndex ??= await getJSON("archive/index.json").catch(() => ({ dates: [] }));
+      const dates = (archiveIndex.dates || []).map(d => d.date).filter(d => d >= istDayOf(Date.now() - days * 864e5));
+      const missing = dates.filter(d => !shardCache.has(d));
+      // Fetch in small batches: gentler on phone connections than 30 at once,
+      // and only successful shards are cached, so a re-tap retries failures.
+      const payloads = [];
+      for (let i = 0; i < missing.length; i += 6) {
+        payloads.push(...await Promise.all(missing.slice(i, i + 6).map(d => getJSON(`archive/${d}.json`).catch(() => null))));
+      }
+      let added = 0;
+      const beforeIds = new Set(byId.keys());
+      missing.forEach((d, i) => {
+        if (payloads[i]) shardCache.set(d, payloads[i]);
+        if (payloads[i] && payloads[i].items) added += ingest(payloads[i]).length;
+      });
+      for (const id of byId.keys()) if (!beforeIds.has(id)) archiveIds.add(id);
+      items = [...byId.values()];
+      toast(added ? `Loaded ${added.toLocaleString("en-IN")} more headlines` : "Archive loaded");
+    } catch { toast("Archive unavailable offline"); }
+    feedEl.removeAttribute("aria-busy");
+    renderFilters(); renderFeed();
+  }
+
   // ---------- Events ----------
   $("#sections").addEventListener("click", e => {
     const b = e.target.closest(".pill");
     if (b) { sel = b.dataset.s; renderFilters(); renderFeed(); }
+  });
+  document.querySelector(".winsel").addEventListener("click", e => {
+    const b = e.target.closest("button[data-win]");
+    if (b) loadWindow(+b.dataset.win);
   });
   $("#topicBtn").addEventListener("click", e => { e.stopPropagation(); openTopics($("#topicPanel").hidden); });
   $("#topicPanel").addEventListener("click", e => {
@@ -1235,6 +1335,8 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   }, { passive: true });
 
   $("#feed").addEventListener("click", async e => {
+    const anchor = e.target.closest("a");
+    if (anchor) markRead(anchor.closest(".item"));
     const b = e.target.closest("[data-act]");
     if (!b) return;
     const it = items.find(x => x.id === b.closest(".item").dataset.id);
