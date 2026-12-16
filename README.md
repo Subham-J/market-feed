@@ -25,6 +25,8 @@ across 12 sources, newest first, with exact times in IST.
 - Light on data: a check with nothing new is 32 bytes
 - Reading undisturbed: scrolled down, new headlines wait behind a blue
   "↑ 3 new headlines" pill (tap it or scroll up); the page never jumps
+- "Just in" tray: the newest arrivals listed on top (late feeds marked
+  "⚡ 13m late"), while the timeline keeps strict publish-time order
 
 **Finding what matters**
 - Important news in red, with an **Important only** switch: a points score
