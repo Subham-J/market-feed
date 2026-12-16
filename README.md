@@ -16,7 +16,6 @@ across 8 sources, newest first, with exact times in IST.
   site's RSS feed (a green **Live** badge shows it's working)
 - Fast start: the saved history shows in ~0.3 s, then only newer headlines
   are fetched; the Worker answers within 0.7 s even when a site is slow
-- **BREAKING** label on stories from breaking feeds for their first 30 minutes
 - **⚡ Speed labels**: each live headline shows how long after its publish
   time it reached you, with a per-source speed summary at the bottom
 - Light on data: a check with nothing new is 32 bytes
