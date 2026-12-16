@@ -172,6 +172,9 @@ branch `vN` at the current commit (and update the README first).
   each session and tell the owner proactively if the timer is needed**
   (they asked to be told; don't set it up without their go-ahead).
 
+- **Future: move to a proper database and website** (owner's plan). The
+  Worker wake-up wait ("Connecting…" for a few seconds after a quiet spell)
+  is deferred until then — don't work on it before, unless the owner asks.
 - **NSE holidays 2027**: add to `HOLIDAYS` in docs/index.html once NSE
   publishes them (only 2026-12-25 is listed).
 - **Speed review**: after a trading day, ask the owner for the ⚡ speed
