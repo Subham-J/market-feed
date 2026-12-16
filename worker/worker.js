@@ -291,7 +291,13 @@ function merged() {
   }
   const items = [...byId.values()].filter(x => x.published)
     .sort((a, b) => b.published.localeCompare(a.published));
-  for (const it of items) sortSections(it.sources);
+  for (const it of items) {
+    sortSections(it.sources);
+    // Numeric timestamp cached once, so answer()'s ?since= filter compares
+    // numbers instead of Date.parse-ing every item on every request.
+    // Non-enumerable: JSON output is byte-identical to before.
+    Object.defineProperty(it, "ts", { value: Date.parse(it.published), enumerable: false, configurable: true });
+  }
   return items;
 }
 
@@ -331,7 +337,7 @@ function answer(url) {
   if (isNaN(since)) return (cache.full ||= JSON.stringify({ ...data, v }));
   const recent = Date.now() - DATE_ONLY_DAYS * 864e5;
   const items = data.items.filter(it => {
-    const t = Date.parse(it.published);
+    const t = it.ts ?? Date.parse(it.published);
     return it.dateOnly ? t > recent : t > since;
   });
   return JSON.stringify({ ...data, items, v, since: new Date(since).toISOString() });

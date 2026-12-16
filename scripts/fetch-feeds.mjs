@@ -57,7 +57,9 @@ async function main() {
   for (const it of items) sortSections(it.sources);
 
   const sites = process.env.FEEDS_FILE ? [...new Set(feeds.map(f => f.site))] : SITES;
-  await writeFile(OUT_FILE, JSON.stringify({ updated: now, sections: SECTIONS, sites, errors, items }, null, 1) + "\n");
+  // Compact JSON: this file is downloaded by every visitor on load and
+  // hourly history checks, so pretty-printing would just waste bandwidth.
+  await writeFile(OUT_FILE, JSON.stringify({ updated: now, sections: SECTIONS, sites, errors, items }) + "\n");
   console.log(`Saved ${items.length} items (${added} new, ${corrected} times corrected) to ${OUT_FILE}`);
   if (errors.length === feeds.length) process.exitCode = 1;
 }

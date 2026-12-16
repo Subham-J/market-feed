@@ -15,35 +15,53 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
   const v = localStorage.getItem("view"); if (["large", "compact", "headlines"].includes(v)) document.documentElement.dataset.view = v; } catch {}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wdth,wght@112,800&display=swap" rel="stylesheet">
+
 <style>
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 :root{color-scheme:light dark;
-  --bg:light-dark(#f2f1ee,#101214);--panel:light-dark(#fdfcfa,#171a1e);--ink:light-dark(#2b2d31,#d9dbde);
-  --grey:light-dark(#686c72,#8f949b);--line:light-dark(#ebe9e5,#262a30);--chip:light-dark(#f1efeb,#20242a);
-  --red:light-dark(#b83a34,#e07a72);--hot:light-dark(#fbf7f5,#1b1a1c);--on:#b83a34}
+  --bg:light-dark(#f3f4f6,#0f1114);--panel:light-dark(#ffffff,#16191d);--ink:light-dark(#22252a,#dde0e4);
+  --grey:light-dark(#5d6269,#9aa1a9);--line:light-dark(#e5e7eb,#262b31);--chip:light-dark(#eff1f4,#1e2329);
+  --red:light-dark(#b83a34,#e07a72);--hot:light-dark(#fdf8f5,#1e1a19);--on:#b83a34;
+  --font:system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);overflow-x:clip}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;background:var(--panel);min-height:100vh;border-top:4px solid var(--red)}
+.wrap{max-width:1240px;margin:0 auto;background:var(--panel);min-height:100vh}
 
 /* Top bar */
 .top{position:sticky;top:0;z-index:5;background:var(--panel);display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line)}
 /* Logo: "Market" + a red FLASH tag with a lightning bolt */
-.brand{display:inline-flex;align-items:center;gap:7px;font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;font-size:22px;line-height:1;margin:0;white-space:nowrap}
+.brand{display:inline-flex;align-items:center;gap:7px;font-family:var(--font);font-weight:800;letter-spacing:-.02em;font-size:22px;line-height:1;margin:0;white-space:nowrap}
 .brand em{font-style:normal;display:inline-flex;align-items:center;gap:4px;background:#c0392f;color:#fff;border-radius:7px;padding:4px 8px 4px 6px;font-size:.8em;letter-spacing:.03em;text-transform:uppercase}
 .brand em svg{width:.62em;height:.86em;flex:none}
 .status{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #clock{color:var(--grey);font-variant-numeric:tabular-nums;font-size:16px;white-space:nowrap}
-/* Desktop: search on its own row, centred, just above the filter bar */
+/* Below wide desktop: search on its own row, centred, just above the filter bar */
 .search{order:10;flex:1 0 100%;display:flex;justify-content:center}
 .search #q{max-width:560px}
 .search #q{padding-left:40px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f949b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px 50%/17px}
-#searchBtn{display:none}
+/* Wide desktop: search sits inline in the single top bar, so the sticky
+   header is one row shorter and more headlines fit above the fold. */
+@media(min-width:1080px){
+  .top{flex-wrap:nowrap}
+  .search{order:0;flex:0 1 240px;max-width:240px;margin-left:auto}
+  .search #q{max-width:none}
+  .tools{margin-left:0}
+  /* Status chips never shrink under the search box; the search absorbs
+     the squeeze instead (it is briefly narrower while "Connecting…"). */
+  .status{flex:none}
+  .status>*{flex:none}
+}
+/* Very wide: the status line also fits on one line (the clock date is
+   already shown in the day headers, as at 721–1150px), so the whole top
+   bar is a single row. Between 1080 and 1200px it wraps to two lines
+   inside the row instead of overflowing. */
+@media(min-width:1200px){
+  .status{flex-wrap:nowrap}
+  .cdate{display:none}
+}
 /* Light/dark toggle: shows the mode you'd switch to */
 #themeBtn .sun{display:none}
 .is-dark #themeBtn .sun{display:block}
@@ -53,11 +71,9 @@ button{font:inherit;color:inherit}
 .mkt.open{color:#1f8a4c;background:light-dark(#e9f6ee,#16261d)}
 .mkt.pre,.mkt.post{color:light-dark(#9a6212,#e4b56a);background:light-dark(#fbf1e2,#2b2417)}
 .livetag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#1f8a4c;background:light-dark(#e9f6ee,#16261d);padding:3px 10px;border-radius:12px}
-.livetag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 2s infinite}
+.livetag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .livetag.down{color:var(--grey);background:var(--chip)}
-.livetag.down::before{animation:none}
 .livetag[hidden]{display:none}
-@keyframes pulse{50%{opacity:.3}}
 .tools{display:flex;align-items:center;gap:6px;margin-left:auto}
 .switch{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--grey);white-space:nowrap;padding:6px 4px}
 .switch input{position:absolute;opacity:0;width:1px;height:1px}
@@ -158,16 +174,18 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 #more{position:sticky;top:76px;z-index:4;display:block;margin:10px auto;min-height:40px;padding:8px 20px;border:0;border-radius:20px;background:var(--red);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #more[hidden]{display:none}
 .day{margin:0;padding:12px 20px;color:var(--grey);font-size:14px;font-weight:500;border-bottom:1px solid var(--line)}
-.item{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line);border-left:4px solid transparent}
+.item{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 110px}
 .item:hover{background:var(--chip)}
-.item.hot{border-left-color:var(--red);background:var(--hot)}
-.t{color:var(--grey);font-variant-numeric:tabular-nums;padding-top:1px}
-.item h3{margin:0;font-size:16.5px;font-weight:600;line-height:1.45}
+.item.hot{background:var(--hot)}
+.t{color:var(--grey);font-variant-numeric:tabular-nums;padding-top:2px;font-size:13px}
+.item h3{margin:0;font-size:16.5px;font-weight:600;line-height:1.42;letter-spacing:-.01em}
 .item h3 a{color:inherit;text-decoration:none}
 .item h3 a:hover{text-decoration:underline}
 .item.hot h3{color:var(--red);font-weight:700}
-.item p{margin:6px 0 0;color:var(--grey);line-height:1.65;overflow-wrap:anywhere}
-.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px}
+.item.hot h3::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:8px;vertical-align:2px}
+.item p{margin:5px 0 0;color:var(--grey);font-size:14.5px;line-height:1.58;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:12.5px}
+#feedEnd{height:1px}
 .lag{display:block;font-size:12px;font-weight:600;color:#1f8a4c;margin-top:2px}
 .first{font-size:11px;font-weight:700;color:#1f8a4c;background:light-dark(#e9f6ee,#16261d);padding:1px 6px;border-radius:4px;margin-left:2px}
 .dupbtn{margin-top:8px;padding:4px 10px;min-height:30px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--grey);font-size:13px;cursor:pointer}
@@ -178,7 +196,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 .dups a:hover{color:var(--ink)}
 .dups b{color:var(--ink)}
 .later{font-size:12px}
-.tag{padding:2px 8px;border-radius:4px;background:var(--chip);font-weight:600;letter-spacing:.02em}
+.tag{padding:2px 7px;border-radius:4px;background:var(--chip);font-weight:600;font-size:11.5px;letter-spacing:.02em}
 /* Topic tags, coloured by kind: indices, policy, commodities, currency & flows, companies */
 .tag.idx{background:light-dark(#e8effa,#1a2433);color:light-dark(#2f5d9e,#93b5e6)}
 .tag.pol{background:light-dark(#f0ebf8,#251f30);color:light-dark(#69479e,#bfa6e4)}
@@ -250,7 +268,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   .mkt{font-size:10.5px;padding:2px 6px}
 }
 /* ---------- Reading density: large / normal / compact / headlines only ---------- */
-.aa{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:16px;letter-spacing:-.01em;line-height:1;font-stretch:normal}
+.aa{font-family:var(--font);font-weight:600;font-size:16px;letter-spacing:-.01em;line-height:1;font-stretch:normal}
 .vopts{display:grid;gap:6px;padding:12px 0 4px}
 .vopt{display:grid;grid-template-columns:22px 1fr;gap:2px 10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:none;cursor:pointer}
 .vopt:hover{background:var(--chip)}
@@ -261,16 +279,16 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 .vopt small{color:var(--grey);font-size:13px}
 
 :root[data-view=large] .item{padding:20px 20px;gap:18px}
-:root[data-view=large] .item h3{font-size:19.5px;line-height:1.4}
-:root[data-view=large] .item p{font-size:16.5px}
-:root[data-view=large] .meta{font-size:14px}
+:root[data-view=large] .item h3{font-size:19px;line-height:1.38}
+:root[data-view=large] .item p{font-size:15.5px}
+:root[data-view=large] .meta{font-size:13.5px}
 :root[data-view=large] .t{font-size:16px}
 
 :root[data-view=compact] .item{padding:9px 20px;gap:12px}
 :root[data-view=compact] .item h3{font-size:15px;line-height:1.35}
-:root[data-view=compact] .item p{margin-top:3px;font-size:13.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-:root[data-view=compact] .meta{margin-top:5px;font-size:12px;gap:5px}
-:root[data-view=compact] .tag{font-size:11px;padding:1px 6px}
+:root[data-view=compact] .item p{margin-top:3px;font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+:root[data-view=compact] .meta{margin-top:5px;font-size:11.5px;gap:5px}
+:root[data-view=compact] .tag{font-size:10.5px;padding:1px 6px}
 :root[data-view=compact] .t{font-size:13px}
 :root[data-view=compact] .dupbtn{min-height:24px;margin-top:4px;padding:2px 9px;font-size:12px}
 :root[data-view=compact] .acts .icon{width:30px;height:30px}
@@ -315,13 +333,12 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   <header class="top">
     <h1 class="brand" aria-label="Market Flash">Market<em><svg viewBox="0 0 26 54" aria-hidden="true"><path d="M24 0 0 32h12L8 54 34 20H20L26 0z" transform="scale(.76 1)" fill="#fff"/></svg>Flash</em></h1>
     <div class="status">
-      <span id="clock">IST</span>
+      <span id="clock"><span class="cdate"></span><span class="ctime"></span><span class="csec"></span> IST</span>
       <span id="mkt" class="mkt"></span>
       <span id="live" class="livetag" hidden>Live</span>
     </div>
     <div class="search"><input id="q" type="search" placeholder="Search headlines" aria-label="Search headlines"></div>
     <div class="tools">
-      <button class="icon" id="searchBtn" aria-expanded="false" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <label class="switch" title="Show only important news">
         <span class="lbl">Important<span class="x"> only</span></span>
         <input type="checkbox" id="imp"><span class="track"></span>
@@ -488,10 +505,9 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   const fDayKey = new Intl.DateTimeFormat("en-CA", { timeZone: TZ });
   const fDay = new Intl.DateTimeFormat("en-IN", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" });
   const fClock = new Intl.DateTimeFormat("en-IN", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" });
-  const dayLabel = d => {
-    const k = fDayKey.format(d), today = fDayKey.format(new Date()), yest = fDayKey.format(new Date(Date.now() - 864e5));
-    return (k === today ? "Today · " : k === yest ? "Yesterday · " : "") + fDay.format(d);
-  };
+  // today/yest keys are passed in: computed once per render, not per item.
+  const dayLabel = (it, today, yest) =>
+    (it.dayKey === today ? "Today · " : it.dayKey === yest ? "Yesterday · " : "") + fDay.format(it.date);
 
   let items = [], pending = [], byId = new Map(), sites = new Set(), siteCounts = {}, knownSites = new Set();
   let sel = "All", topics = new Set(), topicSearch = "", q = "", impOnly = store("impOnly") === "1", alerts = store("alerts") === "1";
@@ -534,6 +550,14 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     it.tags = it.ownTags;
     it.words = keyWords(it.title);
     it.date = new Date(it.published);
+    // Pre-computed once per item, so rendering never reformats or rescans it.
+    it.ts = it.date.getTime();
+    it.dayKey = fDayKey.format(it.date);
+    const ft = fTime.format(it.date);
+    it.timeHM = ft.slice(0, 5);
+    it.timeSec = ft.slice(5);
+    it.searchText = `${it.title} ${it.summary || ""}`.toLowerCase();
+    it.wordSet = new Set(it.words);
     return it;
   }
 
@@ -560,7 +584,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
         const f = firsts[i];
         if (it.date - f.date > SAME_WINDOW) break;
         if (f.dateOnly || f.siteSet.has(it.site)) continue;
-        const fw = new Set(f.words);
+        const fw = f.wordSet || new Set(f.words);
         const shared = it.words.filter(w => fw.has(w)).length;
         const score = shared / (it.words.length + f.words.length - shared);
         if (shared >= SAME_MIN_WORDS && score >= SAME_OVERLAP && score > bestScore) { best = f; bestScore = score; }
@@ -572,6 +596,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     for (const it of all) {
       it.hot = it.ownHot || it.dups.some(d => d.ownHot);
       it.tags = [...new Set([it.ownTags, ...it.dups.map(d => d.ownTags)].flat())];
+      it.tagList = it.tags.slice().sort((a, b) => tagRank(it, a) - tagRank(it, b)).slice(0, MAX_TAGS);
     }
   }
   const expanded = new Set();
@@ -604,11 +629,11 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
       (!sites.size || sites.has(it.site)) &&
       (!topics.size || it.tags.some(t => topics.has(t))) &&
       (!impOnly || it.hot) &&
-      (!s || (it.title + " " + it.summary).toLowerCase().includes(s));
+      (!s || (it.searchText || "").includes(s)); // searchText set in enrich(), the only item path
     const onPage = new Set(items);
     // A later copy of a story is hidden when the first one is shown.
     return items.filter(it => pass(it) && !(it.group !== it && onPage.has(it.group) && pass(it.group)))
-      .sort((a, b) => b.date - a.date);
+      .sort((a, b) => b.ts - a.ts);
   }
 
   const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>';
@@ -616,54 +641,119 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
 
   // Search words highlighted in headlines and summaries. The text is split
   // around the matches first and each piece escaped, so it stays safe.
+  // Compiled once per renderFeed() (hlRe), not once per headline.
+  let hlRe = null;
   function hl(text) {
-    const s = q.trim();
-    if (!s) return esc(text);
-    const re = new RegExp(`(${s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
-    return String(text).split(re).map((part, i) => i % 2 ? `<mark>${esc(part)}</mark>` : esc(part)).join("");
+    if (!hlRe) return esc(text);
+    return String(text).split(hlRe).map((part, i) => i % 2 ? `<mark>${esc(part)}</mark>` : esc(part)).join("");
   }
 
-  function renderFeed() {
-    const list = shown();
-    let last = "", marked = !awayMark || !list.length || list[0].date.getTime() <= awayMark;
-    $("#feed").innerHTML = list.length ? list.map(it => {
-      const k = fDayKey.format(it.date);
-      let head = k !== last ? `<h2 class="day">${esc(dayLabel(it.date))}</h2>` : "";
-      last = k;
-      if (!marked && it.date.getTime() <= awayMark) {
-        marked = true;
-        head = `<p class="since">▲ New since you left at ${esc(fTime.format(new Date(awayMark)).slice(0, 5))}</p>` + head;
-      }
-      return head + `<article class="item${it.hot ? " hot" : ""}${it.fresh ? " fresh" : ""}" data-id="${esc(it.id)}">
+  // Incremental rendering: only the first PAGE_SIZE headlines enter the DOM;
+  // scrolling near the end appends the next batch (see appendFeed). A full
+  // renderFeed() still runs whenever filters, search or new items change.
+  const PAGE_SIZE = 80;
+  let shownList = [], shownCount = 0, awayIdx = -1, todayKey = "", yestKey = "", feedObserver = null;
+
+  function feedChunk(from, to) {
+    let html = "";
+    for (let i = from; i < to; i++) {
+      const it = shownList[i];
+      let head = "";
+      if (i === awayIdx) head = `<p class="since">▲ New since you left at ${esc(fTime.format(new Date(awayMark)).slice(0, 5))}</p>`;
+      if (i === 0 || it.dayKey !== shownList[i - 1].dayKey) head += `<h2 class="day">${esc(dayLabel(it, todayKey, yestKey))}</h2>`;
+      const secs = sectionsOf(it);
+      const tags = it.tagList || it.tags.slice().sort((a, b) => tagRank(it, a) - tagRank(it, b)).slice(0, MAX_TAGS);
+      html += head + `<article class="item${it.hot ? " hot" : ""}${it.fresh ? " fresh" : ""}" data-id="${esc(it.id)}">
         ${it.dateOnly
           ? `<time class="t" datetime="${it.date.toISOString()}" title="This source gives the date but not the time">—</time>`
-          : `<time class="t" datetime="${it.date.toISOString()}">${fTime.format(it.date).slice(0, 5)}<span class="tsec">${fTime.format(it.date).slice(5)}</span>${it.lag != null ? `<span class="lag" title="Reached you ${fmtLag(it.lag)} after its publish time">⚡ ${fmtLag(it.lag)}</span>` : ""}</time>`}
+          : `<time class="t" datetime="${it.date.toISOString()}">${it.timeHM}<span class="tsec">${it.timeSec}</span>${it.lag != null ? `<span class="lag" title="Reached you ${fmtLag(it.lag)} after its publish time">⚡ ${fmtLag(it.lag)}</span>` : ""}</time>`}
         <div>
           <h3><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${hl(it.title)}</a></h3>
           ${it.summary ? `<p>${hl(it.summary)}</p>` : ""}
           ${dupsHtml(it)}
-          <div class="meta"><span class="secs"><b class="site">${esc(it.site)}</b>${it.dups.length ? ' <span class="first">first</span>' : ""}${sectionsOf(it).length ? " · " + esc(sectionsOf(it).join(" · ")) : ""}</span>${it.tags.slice().sort((a, b) => tagRank(it, a) - tagRank(it, b)).slice(0, MAX_TAGS).map(t => `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span>`).join("")}</div>
+          <div class="meta"><span class="secs"><b class="site">${esc(it.site)}</b>${it.dups.length ? ' <span class="first">first</span>' : ""}${secs.length ? " · " + esc(secs.join(" · ")) : ""}</span>${tags.map(t => `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span>`).join("")}</div>
         </div>
         <div class="acts">
           <button class="icon" data-act="share" title="Share" aria-label="Share">${ICON_SHARE}</button>
           <button class="icon" data-act="copy" title="Copy headline and link" aria-label="Copy">${ICON_COPY}</button>
         </div>
       </article>`;
-    }).join("") : `<p class="none">${items.length ? "No headlines match these filters." : "Loading headlines…"}</p>`;
+    }
+    return html;
+  }
+
+  function appendFeed() {
+    if (shownCount >= shownList.length) { if (feedObserver) feedObserver.disconnect(); return; }
+    const end = document.getElementById("feedEnd");
+    if (!end) return;
+    const to = Math.min(shownCount + PAGE_SIZE, shownList.length);
+    end.insertAdjacentHTML("beforebegin", feedChunk(shownCount, to));
+    shownCount = to;
+    if (shownCount >= shownList.length && feedObserver) feedObserver.disconnect();
+  }
+
+  // Put the headline with this id back at the same screen offset. Done
+  // twice: heights estimated by content-visibility settle shortly after.
+  function anchorTo(id, top) {
+    const place = () => {
+      const el = [...document.querySelectorAll("#feed .item")].find(e => e.dataset.id === id);
+      if (el) window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - top);
+    };
+    place();
+    setTimeout(place, 150);
+  }
+
+  // Re-render (batches restart at 80) without losing the reader's place:
+  // grow back down to the first visible headline and put it back where it was.
+  function renderFeedKeepPlace() {
+    const anchor = [...document.querySelectorAll("#feed .item")].find(el => el.getBoundingClientRect().bottom > 0);
+    const top = anchor ? anchor.getBoundingClientRect().top : 0;
+    renderFeed();
+    if (!anchor) return;
+    const idx = shownList.findIndex(x => x.id === anchor.dataset.id);
+    while (idx >= 0 && shownCount <= idx && shownCount < shownList.length) appendFeed();
+    anchorTo(anchor.dataset.id, top);
+  }
+
+  function renderFeed() {
+    shownList = shown();
+    todayKey = fDayKey.format(new Date());
+    yestKey = fDayKey.format(new Date(Date.now() - 864e5));
+    awayIdx = (awayMark && shownList.length && shownList[0].ts > awayMark) ? shownList.findIndex(it => it.ts <= awayMark) : -1;
+    const s = q.trim();
+    hlRe = s ? new RegExp(`(${s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi") : null;
+    const pageable = "IntersectionObserver" in window;
+    shownCount = pageable ? Math.min(PAGE_SIZE, shownList.length) : shownList.length;
+    if (feedObserver) { feedObserver.disconnect(); feedObserver = null; }
+    $("#feed").innerHTML = shownList.length
+      ? feedChunk(0, shownCount) + `<div id="feedEnd"></div>`
+      : `<p class="none">${items.length ? "No headlines match these filters." : "Loading headlines…"}</p>`;
     items.forEach(it => it.fresh = false);
+    if (pageable && shownCount < shownList.length) {
+      feedObserver = new IntersectionObserver(entries => {
+        if (!entries.some(en => en.isIntersecting)) return;
+        appendFeed();
+        // Jump-to-bottom case: the sentinel can stay intersecting after an
+        // append (scroll anchoring), so no new entry would ever fire.
+        // Keep appending while it is still within the 800px margin.
+        const end = document.getElementById("feedEnd");
+        while (end && shownCount < shownList.length && end.getBoundingClientRect().top < innerHeight + 800) appendFeed();
+      }, { rootMargin: "800px 0px" });
+      feedObserver.observe($("#feedEnd"));
+    }
   }
 
   // "+2 more sources" under a story, and the list when opened.
   function dupsHtml(it) {
     if (!it.dups.length) return "";
-    const others = it.dups.slice().sort((a, b) => a.date - b.date);
+    const others = it.dups.slice().sort((a, b) => a.ts - b.ts);
     const names = [...new Set(others.map(d => d.site))].join(", ");
     const open = expanded.has(it.id);
     const btn = `<button class="dupbtn" data-act="dups" aria-expanded="${open}">+${others.length} more · ${esc(names)} ${open ? "▴" : "▾"}</button>`;
     if (!open) return btn;
     return btn + `<ul class="dups">${others.map(d => `<li>
-      <a href="${esc(safeUrl(d.link))}" target="_blank" rel="noopener"><b>${esc(d.site)}</b> · ${d.dateOnly ? "—" : fTime.format(d.date)}
-      <span class="later">+${fmtLag(d.date - it.date)} later</span> — ${esc(d.title)}</a></li>`).join("")}</ul>`;
+      <a href="${esc(safeUrl(d.link))}" target="_blank" rel="noopener"><b>${esc(d.site)}</b> · ${d.dateOnly ? "—" : `${d.timeHM}${d.timeSec}`}
+      <span class="later">+${fmtLag(d.ts - it.ts)} later</span> — ${esc(d.title)}</a></li>`).join("")}</ul>`;
   }
 
   // ---------- Topic picker: coloured chips by group, several can be chosen ----------
@@ -755,7 +845,8 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     const sections = [...new Set(items.flatMap(sectionsOf))].sort((a, b) => rank(a) - rank(b));
     $("#sections").innerHTML = ["All", ...sections].map(s =>
       `<button class="pill${sel === s ? " on" : ""}" data-s="${esc(s)}" aria-pressed="${sel === s}">${esc(s)}</button>`).join("");
-    const counts = Object.fromEntries(TOPICS.map(([l]) => [l, items.filter(it => it.tags.includes(l)).length]));
+    const counts = Object.fromEntries(TOPICS.map(([l]) => [l, 0]));
+    for (const it of items) for (const t of it.tags) if (t in counts) counts[t]++;
     topicCounts = counts;
     const btn = $("#topicBtn");
     btn.classList.toggle("on", topics.size > 0);
@@ -850,7 +941,12 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     // joins that story ("+1 more").
     const copies = incoming.filter(it => it.group !== it && byId.has(it.group.id) && items.includes(it.group));
     const fresh = incoming.filter(it => !copies.includes(it));
-    if (copies.length) { items.push(...copies); renderFeed(); }
+    if (copies.length) {
+      items.push(...copies);
+      // At the top a plain re-render is fine; scrolled down, keep the
+      // reader's place instead of truncating back to the first batch.
+      if (window.scrollY < 200) renderFeed(); else renderFeedKeepPlace();
+    }
     if (!fresh.length) return;
     alertFor(fresh.filter(it => it.group === it));
     // At the top of the page: slide new headlines straight in. Scrolled down: offer a button.
@@ -902,7 +998,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     let max = 0;
     const limit = Date.now() + 5 * 60000;
     for (const it of byId.values()) {
-      const t = it.date.getTime();
+      const t = it.ts;
       if (!it.dateOnly && t > max && t <= limit) max = t;
     }
     return max;
@@ -966,6 +1062,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return leaving();
+    tick(); // back on the tab: clock right away (tick is defined below; events only fire after this script has run)
     poll(); // back on the tab: check right away
     if (hiddenAt && Date.now() - hiddenAt > AWAY_MIN) setTimeout(() => showAway(hiddenAt), 1500); // after that check lands
   });
@@ -1048,15 +1145,13 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   document.addEventListener("click", e => { if (anyPickerOpen() && !e.target.closest(".tpk")) openPicker(null, false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && anyPickerOpen()) openPicker(null, false); });
 
-  // Phones: the search box opens from the 🔍 button.
-  $("#searchBtn").addEventListener("click", () => {
-    const on = !$(".top").classList.contains("searching");
-    $(".top").classList.toggle("searching", on);
-    $("#searchBtn").setAttribute("aria-expanded", on);
-    if (on) $("#q").focus();
-    else if (q) { q = ""; $("#q").value = ""; renderFeed(); }
+  // Debounced: typing fires many input events; render once typing pauses.
+  let qTimer = 0;
+  $("#q").addEventListener("input", e => {
+    const v = e.target.value;
+    clearTimeout(qTimer);
+    qTimer = setTimeout(() => { q = v; renderFeed(); }, 80);
   });
-  $("#q").addEventListener("input", e => { q = e.target.value; renderFeed(); });
   $("#imp").checked = impOnly;
   $("#imp").addEventListener("change", e => { impOnly = e.target.checked; store("impOnly", impOnly ? "1" : "0"); renderFeed(); });
 
@@ -1105,7 +1200,17 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     if (!b) return;
     const it = items.find(x => x.id === b.closest(".item").dataset.id);
     if (!it) return;
-    if (b.dataset.act === "dups") { expanded.has(it.id) ? expanded.delete(it.id) : expanded.add(it.id); renderFeed(); return; }
+    if (b.dataset.act === "dups") {
+      expanded.has(it.id) ? expanded.delete(it.id) : expanded.add(it.id);
+      // Rendering restarts at the first batch: grow back down to this story
+      // and put it back at the same screen position.
+      const top = b.closest(".item").getBoundingClientRect().top;
+      renderFeed();
+      const idx = shownList.findIndex(x => x.id === it.id);
+      while (idx >= 0 && shownCount <= idx && shownCount < shownList.length) appendFeed();
+      anchorTo(it.id, top);
+      return;
+    }
     const text = `${it.title}\n${it.link}`;
     if (b.dataset.act === "share" && navigator.share) {
       try { await navigator.share({ title: it.title, url: it.link }); return; } catch (err) { if (err.name === "AbortError") return; }
@@ -1148,14 +1253,27 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     el.title = "NSE and BSE equity market hours, in Indian time";
   }
 
-  const tick = () => { const d = new Date(); const hms = fTime.format(d); $("#clock").innerHTML = `<span class="cdate">${fClock.format(d)} · </span>${hms.slice(0, 5)}<span class="csec">${hms.slice(5)}</span> IST`; renderMarket(d); };
+  // Clock: update text nodes only (the date string is cached per day),
+  // and do nothing at all while the tab is hidden.
+  let clockEls = null, clockDay = "";
+  const tick = () => {
+    if (document.hidden) return;
+    const d = new Date();
+    if (!clockEls) clockEls = { date: $("#clock .cdate"), time: $("#clock .ctime"), sec: $("#clock .csec") };
+    const day = fDayKey.format(d);
+    if (day !== clockDay) { clockDay = day; if (clockEls.date) clockEls.date.textContent = `${fClock.format(d)} · `; }
+    const hms = fTime.format(d);
+    if (clockEls.time) clockEls.time.textContent = hms.slice(0, 5);
+    if (clockEls.sec) clockEls.sec.textContent = hms.slice(5);
+    renderMarket(d);
+  };
 
   // ---------- Light / dark mode: follows the device until you choose ----------
   const darkQuery = matchMedia("(prefers-color-scheme: dark)");
   const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : darkQuery.matches; };
   const paintTheme = () => {
     document.documentElement.classList.toggle("is-dark", isDark());
-    $("#themeColor").content = isDark() ? "#171a1e" : "#fdfcfa"; // phone status bar matches the page
+    $("#themeColor").content = isDark() ? "#16191d" : "#ffffff"; // phone status bar matches the page
   };
   paintTheme();
   darkQuery.addEventListener("change", paintTheme);
@@ -1172,6 +1290,7 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
   // Android / desktop Chrome & Edge offer a one-tap install; iPhone needs
   // Share → Add to Home Screen. Nothing is shown inside the installed app.
   const SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>';
+  const PHONE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>';
   const inApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let installPrompt = null;
@@ -1186,8 +1305,8 @@ mark{background:light-dark(#fde68a,#6b5414);color:inherit;border-radius:3px;padd
     if (inApp || store("installDismissed") === "1") return;
     const el = $("#install");
     el.innerHTML = installPrompt
-      ? `<span>📲 <b>Install Market Flash</b> as an app: an icon on your home screen, full screen</span><button data-i="install">Install</button><button data-i="close">Not now</button>`
-      : `<span>📲 <b>Get the app:</b> ${iosSteps}</span><button data-i="close">Not now</button>`;
+      ? `<span>${PHONE_ICON} <b>Install Market Flash</b> as an app: an icon on your home screen, full screen</span><button data-i="install">Install</button><button data-i="close">Not now</button>`
+      : `<span>${PHONE_ICON} <b>Get the app:</b> ${iosSteps}</span><button data-i="close">Not now</button>`;
     el.hidden = false;
   }
   async function installApp() {
