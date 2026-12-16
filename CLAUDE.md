@@ -22,7 +22,7 @@ README.md describes the features; this file holds what the code doesn't say.
 ## How it fits together
 
 ```
-20 RSS feeds ──▶ Cloudflare Worker (worker/worker.js) ◀── page asks every 3 s
+29 RSS feeds ──▶ Cloudflare Worker (worker/worker.js) ◀── page asks every 3 s
      │              fast feeds every 5 s, others 20 s          (docs/index.html)
      │                                                              ▲
      └──▶ GitHub Action every ~30 min (scripts/fetch-feeds.mjs) ──▶ docs/feed.json
@@ -61,6 +61,10 @@ README.md describes the features; this file holds what the code doesn't say.
 
 - Start-up: history (`feed.json`) first → render → Worker `?since=` quietly
   (no alerts / ⚡ / highlight for those). Badge: Connecting… → Live / Delayed.
+- **BREAKING** label: stories from `fast: true` feeds (marked `fast` by
+  parseFeed/mergeInto) during their first 30 minutes (`BREAKING_FOR`); a
+  1-minute timer removes expired labels. Not on every fast-feed story: those
+  are about half of all stories, so a permanent label would be noise.
 - ⚡ lag = arrival time − publish time, only for headlines seen arriving.
   Mostly reflects each **site's** RSS delay (CNBC-TV18 caches ~2 min, ET up
   to 13 min, Livemint 30 s, RBI 20 s). Don't bypass sites' caches.

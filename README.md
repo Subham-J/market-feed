@@ -9,12 +9,14 @@ across 8 sources, newest first, with exact times in IST.
 
 **Speed**
 - Headlines from CNBC-TV18, Economic Times, Livemint, Business Standard,
-  Hindu BusinessLine, NDTV Profit, RBI and SEBI (20 RSS feeds)
+  Hindu BusinessLine, The Hindu, Business Today, Times of India, CNBC (US),
+  NDTV Profit, RBI and SEBI (29 RSS feeds)
 - Each site's breaking feed is read every 5 seconds and the page checks every
   3 seconds, so a headline reaches you a few seconds after it appears in a
   site's RSS feed (a green **Live** badge shows it's working)
 - Fast start: the saved history shows in ~0.3 s, then only newer headlines
   are fetched; the Worker answers within 0.7 s even when a site is slow
+- **BREAKING** label on stories from breaking feeds for their first 30 minutes
 - **⚡ Speed labels**: each live headline shows how long after its publish
   time it reached you, with a per-source speed summary at the bottom
 - Light on data: a check with nothing new is 32 bytes

@@ -142,6 +142,10 @@ button{font:inherit;color:inherit}
 .item h3 a{color:inherit;text-decoration:none}
 .item h3 a:hover{text-decoration:underline}
 .item.hot h3{color:var(--red);font-weight:700}
+/* BREAKING: stories from breaking feeds, for their first 30 minutes */
+.brk{display:inline-flex;align-items:center;gap:5px;margin-right:8px;padding:2px 7px 2px 6px;border-radius:4px;background:#d92b2b;color:#fff;
+  font-family:Archivo,Inter,sans-serif;font-weight:800;font-stretch:112%;font-size:.68em;letter-spacing:.06em;text-transform:uppercase;vertical-align:.12em;line-height:1.35;white-space:nowrap}
+.brk::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite}
 .item p{margin:6px 0 0;color:var(--grey);line-height:1.65;overflow-wrap:anywhere}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px}
 .lag{display:block;font-size:12px;font-weight:600;color:#1f8a4c;margin-top:2px}
@@ -322,7 +326,7 @@ button{font:inherit;color:inherit}
   <button id="more" hidden></button>
   <main id="feed"></main>
   <p class="foot" id="speed" hidden></p>
-  <p class="foot">Headlines and summaries from the RSS feeds of CNBC-TV18, Economic Times, Livemint, Business Standard, Hindu BusinessLine, NDTV Profit, RBI and SEBI. Each item links to the original article. Times in IST. “Important” and topic tags are matched by keywords, not editorial judgement.</p>
+  <p class="foot">Headlines and summaries from the RSS feeds of CNBC-TV18, Economic Times, Livemint, Business Standard, Hindu BusinessLine, The Hindu, Business Today, Times of India, CNBC (US), NDTV Profit, RBI and SEBI. Each item links to the original article. Times in IST. “Important” and topic tags are matched by keywords, not editorial judgement.</p>
 </div>
 <div id="toast" role="status"></div>
 
@@ -541,6 +545,20 @@ button{font:inherit;color:inherit}
   }
   const expanded = new Set();
 
+  // BREAKING: a story from one of the "fast" (breaking) feeds, during its
+  // first 30 minutes after publishing. The label goes away by itself.
+  const BREAKING_FOR = 30 * 60 * 1000;
+  function isBreaking(it) {
+    if (it.dateOnly || !(it.fast || it.dups?.some(d => d.fast))) return false;
+    const age = Date.now() - it.date.getTime();
+    return age < BREAKING_FOR && age > -5 * 60 * 1000;
+  }
+  let breakingShown = 0;
+  setInterval(() => { // once a minute: drop labels that are now older than 30 minutes
+    const n = items.filter(isBreaking).length;
+    if (n || breakingShown) { breakingShown = n; renderFeed(); }
+  }, 60 * 1000);
+
   // ---------- While you were away ----------
   // Leaving the tab (or closing the page) for over a minute: on return, a
   // summary of what arrived and a marker in the feed where you left off.
@@ -594,7 +612,7 @@ button{font:inherit;color:inherit}
           ? `<time class="t" datetime="${it.date.toISOString()}" title="This source gives the date but not the time">—</time>`
           : `<time class="t" datetime="${it.date.toISOString()}">${fTime.format(it.date).slice(0, 5)}<span class="tsec">${fTime.format(it.date).slice(5)}</span>${it.lag != null ? `<span class="lag" title="Reached you ${fmtLag(it.lag)} after its publish time">⚡ ${fmtLag(it.lag)}</span>` : ""}</time>`}
         <div>
-          <h3><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
+          <h3>${isBreaking(it) ? '<span class="brk">Breaking</span>' : ""}<a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
           ${it.summary ? `<p>${esc(it.summary)}</p>` : ""}
           ${dupsHtml(it)}
           <div class="meta"><span class="secs"><b class="site">${esc(it.site)}</b>${it.dups.length ? ' <span class="first">first</span>' : ""}${sectionsOf(it).length ? " · " + esc(sectionsOf(it).join(" · ")) : ""}</span>${it.tags.slice().sort((a, b) => tagRank(it, a) - tagRank(it, b)).slice(0, MAX_TAGS).map(t => `<span class="tag ${TAG_KIND[t] || ""}">${esc(t)}</span>`).join("")}</div>

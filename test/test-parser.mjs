@@ -40,4 +40,12 @@ mergeInto(byId, parseFeed(`<rss><channel><item><title>t</title><link>https://a.b
 const added = mergeInto(byId, parseFeed(`<rss><channel><item><title>t</title><link>https://a.b/1</link></item></channel></rss>`, { site: "S", section: "Markets" }));
 check("same story in two sections kept once", () => { assert.equal(added, 0); assert.deepEqual(byId.get("https://a.b/1").sources, ["Latest", "Markets"]); });
 
+const fastItem = parseFeed(`<rss><channel><item><title>t</title><link>https://a.b/f</link></item></channel></rss>`, { site: "S", section: "Markets", fast: true })[0];
+check("story from a breaking feed is marked", () => assert.equal(fastItem.fast, true));
+check("story from a normal feed is not", () => assert.equal(a[0].fast, undefined));
+const byId2 = new Map();
+mergeInto(byId2, parseFeed(`<rss><channel><item><title>t</title><link>https://a.b/2</link></item></channel></rss>`, { site: "S", section: "Business" }));
+mergeInto(byId2, parseFeed(`<rss><channel><item><title>t</title><link>https://a.b/2</link></item></channel></rss>`, { site: "S", section: "Markets", fast: true }));
+check("also found in a breaking feed: marked", () => assert.equal(byId2.get("https://a.b/2").fast, true));
+
 console.log(`\nAll ${n} checks passed`);
