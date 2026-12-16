@@ -1,8 +1,7 @@
 {
   "feeds": [
-    { "site": "PIB", "name": "lang=1 reg=3", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3&lang=1&reg=3" },
-    { "site": "PIB", "name": "lowercase only", "url": "https://pib.gov.in/RssMain.aspx?modid=6&lang=1&regid=3" },
-    { "site": "PIB", "name": "Release page lang=1", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2350148&reg=3&lang=1", "find": "\\d{1,2} [A-Za-z]{3} \\d{4},? \\d{1,2}:\\d{2} ?[AP]M.{0,30}" },
-    { "site": "PIB", "name": "Release page hi", "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2350148", "find": "\\d{1,2} [A-Za-z]{3} \\d{4},? \\d{1,2}:\\d{2} ?[AP]M.{0,30}" }
+    { "site": "PIB", "name": "Accept-Language en", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3", "headers": { "Accept-Language": "en-IN,en;q=0.9" } },
+    { "site": "PIB", "name": "Cookie lang en", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3", "headers": { "Cookie": "PIB_Lang=1; lang=1; Lang=1; ckLang=1" } },
+    { "site": "PIB", "name": "Browser UA + en", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3", "headers": { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36", "Accept-Language": "en-US,en;q=0.9" } }
   ]
 }
