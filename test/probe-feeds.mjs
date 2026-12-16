@@ -33,6 +33,8 @@ const rows = await Promise.all(feeds.map(async f => {
     r.dateOnly = items.filter(x => x.dateOnly).length;
     r.sample = items[0]?.title?.slice(0, 90) || "";
     if (!items.length) r.head = xml.slice(0, 160).replace(/\s+/g, " ");
+    // A web page (not a feed) with "find": print the text around that pattern
+    if (f.find) { const m = new RegExp(f.find, "i").exec(xml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")); r.head = `found: ${m ? m[0] : "(not found)"} | lang=${/lang="(\w+)/i.exec(xml)?.[1] || "?"} | title: ${(/<title>([^<]{0,90})/i.exec(xml)?.[1] || "").trim()}`; }
     if (items.length && !dated.length) r.rawDates = [...new Set([...xml.matchAll(/<(pubDate|dc:date|published|updated)[^>]*>([^<]{0,80})/gi)].map(m => m[0]))].slice(0, 3).join("  ");
     if (detail) r.allDates = [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].slice(0, 10).map(m => {
       const d = /<pubDate>([^<]*)<\/pubDate>/i.exec(m[0])?.[1] || "?"; const t = (/<title>(?:<!\[CDATA\[)?([^<\]]*)/i.exec(m[0])?.[1] || "").slice(0, 60);

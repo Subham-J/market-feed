@@ -1,8 +1,8 @@
 {
   "feeds": [
+    { "site": "PIB", "name": "Lang 1, Delhi (again)", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3" },
     { "site": "PIB", "name": "Lang 2, Delhi", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=3" },
-    { "site": "PIB", "name": "Lang 1, Mumbai", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=2" },
-    { "site": "PIB", "name": "Lang 2, region 1", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=1" },
-    { "site": "PIB", "name": "Lang 1, all", "url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1" }
+    { "site": "PIB", "name": "Release page", "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2350148", "find": "(posted on|release date|date)\\s*:?\\s*.{0,40}" },
+    { "site": "PIB", "name": "Release page (normal)", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2350148", "find": "(posted on|release date)\\s*:?\\s*.{0,40}" }
   ]
 }
