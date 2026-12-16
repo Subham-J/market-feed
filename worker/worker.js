@@ -149,6 +149,12 @@ export function parseDate(s) {
     return { date: istDate(m[3], m[2], m[1]), dateOnly: true };
   if ((m = /^(\d{1,2})-([a-z]{3,})-(\d{4}) (\d{1,2}):(\d{2})(?::(\d{2}))?$/i.exec(s))) // 16-Dec-2026 01:41:01
     return { date: istDate(m[3], m[2], m[1], m[4], m[5], m[6] || 0), dateOnly: false };
+  // A time with no time zone after it (RBI: "Wed, 16 Dec 2026 10:30:00") is
+  // Indian time; read as-is it would count as GMT and land 5½ hours late.
+  if (/(\s|T)\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(s)) {
+    const n = new Date(s.includes("T") ? s + "Z" : s + " GMT");
+    if (!isNaN(n)) return { date: new Date(n.getTime() - IST * 60000), dateOnly: false };
+  }
   const d = new Date(s);
   return { date: isNaN(d) ? null : d, dateOnly: false };
 }

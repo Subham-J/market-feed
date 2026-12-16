@@ -28,6 +28,10 @@ check("SEBI date without time", () => { assert.equal(sebi.dateOnly, true); asser
 const nse = parseDate("16-Dec-2026 01:41:01");
 check("NSE date is Indian time", () => { assert.equal(nse.dateOnly, false); assert.equal(nse.date.toISOString(), "2026-12-15T20:11:01.000Z"); });
 check("bad date gives no date", () => assert.equal(parseDate("soon").date, null));
+check("RBI date without a time zone is Indian time", () => assert.equal(parseDate("Wed, 16 Dec 2026 10:30:00").date.toISOString(), "2026-12-16T05:00:00.000Z"));
+check("date with GMT stays GMT", () => assert.equal(parseDate("Tue, 15 Dec 2026 23:55:00 GMT").date.toISOString(), "2026-12-15T23:55:00.000Z"));
+check("ISO date with +05:30 is read as given", () => assert.equal(parseDate("2026-12-16T10:30:00+05:30").date.toISOString(), "2026-12-16T05:00:00.000Z"));
+check("ISO date without a zone is Indian time", () => assert.equal(parseDate("2026-12-16T10:30:00").date.toISOString(), "2026-12-16T05:00:00.000Z"));
 
 const long = parseFeed(`<rss><channel><item><title>x</title><link>https://a.b/c</link><description>${"word ".repeat(100)}</description></item></channel></rss>`, feed)[0].summary;
 check("long summary ends at a whole word", () => { assert.ok(long.endsWith("word…")); assert.ok(long.length <= 301); });

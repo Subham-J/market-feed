@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T00:04:40.114Z",
+ "updated": "2026-12-16T05:39:42.267Z",
  "sections": [
   "Latest",
   "Markets",
@@ -23,7 +23,37 @@
   "RBI",
   "SEBI"
  ],
- "errors": [],
+ "errors": [
+  "CNBC-TV18 Latest",
+  "CNBC-TV18 Markets",
+  "CNBC-TV18 Economy",
+  "CNBC-TV18 Business",
+  "CNBC-TV18 Tech",
+  "CNBC-TV18 India",
+  "Economic Times Markets",
+  "Economic Times Markets",
+  "Economic Times Economy",
+  "Economic Times Markets",
+  "Livemint Markets",
+  "Livemint Economy",
+  "Livemint Business",
+  "Business Standard Markets",
+  "Business Standard Economy",
+  "Business Standard Business",
+  "Hindu BusinessLine Markets",
+  "Hindu BusinessLine Economy",
+  "Hindu BusinessLine Business",
+  "Hindu BusinessLine Economy",
+  "Hindu BusinessLine Markets",
+  "The Hindu Business",
+  "Business Today Markets",
+  "Times of India Business",
+  "CNBC (US) Markets",
+  "NDTV Profit Latest",
+  "RBI Regulators",
+  "RBI Regulators",
+  "SEBI Regulators"
+ ],
  "items": [
   {
    "id": "https://www.cnbctv18.com/market/nvidia-share-price-50-percent-fall-from-peak-market-cap-erosion-all-jensen-huang-return-gains-wiped-out-20055223.htm",

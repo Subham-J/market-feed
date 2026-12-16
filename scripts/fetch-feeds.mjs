@@ -28,7 +28,7 @@ async function main() {
   const byId = new Map(old.map(x => [x.id, upgrade(x)]));
   const now = new Date().toISOString();
   const errors = [];
-  let added = 0;
+  let added = 0, corrected = 0;
   const results = await Promise.allSettled(feeds.map(async f => parseFeed(await fetchFeed(f), f)));
   results.forEach((r, i) => {
     const f = feeds[i];
@@ -42,6 +42,12 @@ async function main() {
     // version of a feed). The Worker does the same.
     const dated = r.value.filter(it => it.published);
     if (dated.length < r.value.length) console.log(`  skipped ${r.value.length - dated.length} without a readable date`);
+    // A story saved before with a different time (e.g. RBI's, read 5½ hours
+    // off before the time-zone fix) gets the time the feed gives now.
+    for (const it of dated) {
+      const had = byId.get(it.id);
+      if (had && had.published !== it.published) { had.published = it.published; corrected++; }
+    }
     added += mergeInto(byId, dated);
   });
 
@@ -52,7 +58,7 @@ async function main() {
 
   const sites = process.env.FEEDS_FILE ? [...new Set(feeds.map(f => f.site))] : SITES;
   await writeFile(OUT_FILE, JSON.stringify({ updated: now, sections: SECTIONS, sites, errors, items }, null, 1) + "\n");
-  console.log(`Saved ${items.length} items (${added} new) to ${OUT_FILE}`);
+  console.log(`Saved ${items.length} items (${added} new, ${corrected} times corrected) to ${OUT_FILE}`);
   if (errors.length === feeds.length) process.exitCode = 1;
 }
 
